@@ -47,6 +47,8 @@ import '../global.css'
 // centre into place) and hides the splash itself; this is only a backstop so a deep
 // link straight to the player can't get stuck on the splash if the landing never mounts.
 void SplashScreen.preventAutoHideAsync()
+// Android fades the splash out over 400ms by default, so its logo would ghost over the landing's moving one.
+SplashScreen.setOptions({duration: 0})
 
 export default function RootLayout() {
   useEffect(() => {

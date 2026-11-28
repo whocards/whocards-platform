@@ -114,6 +114,7 @@ jest.mock('../global.css', () => ({}))
 
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn().mockResolvedValue(true),
+  setOptions: jest.fn(),
   hideAsync: jest.fn().mockResolvedValue(true),
 }))
 

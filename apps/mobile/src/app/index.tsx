@@ -7,6 +7,7 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import type {HostInstance} from 'react-native'
 import {
   Image as NativeImage,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -62,6 +63,8 @@ const CARDS_CLIP_WIDTH = LOGO_WIDTH - CARDS_CLIP_LEFT
 // in (FADE_MS) so nothing crosses the moving logo. The background fades with the logo.
 const LOGO_MS = 450
 const FADE_MS = 350
+// Android can redraw its splash for a frame after hiding it; the pinned logo holds still over it until then.
+const SPLASH_GONE_MS = Platform.OS === 'android' ? 100 : 0
 
 // react-native-css's safe-area adapter provides the inset environment but
 // re-exports the platform SafeAreaView, which does not consume className.
@@ -219,10 +222,10 @@ export default function LandingScreen() {
     }
     // logo glides up + background fades in together; tagline/Play wait until the logo
     // has settled so they never overlap the moving mark
-    logoShift.set(withTiming(0, {duration: LOGO_MS}))
-    logoScale.set(withTiming(1, {duration: LOGO_MS}))
-    bgOpacity.set(withTiming(1, {duration: LOGO_MS}))
-    contentOpacity.set(withDelay(LOGO_MS, withTiming(1, {duration: FADE_MS})))
+    logoShift.set(withDelay(SPLASH_GONE_MS, withTiming(0, {duration: LOGO_MS})))
+    logoScale.set(withDelay(SPLASH_GONE_MS, withTiming(1, {duration: LOGO_MS})))
+    bgOpacity.set(withDelay(SPLASH_GONE_MS, withTiming(1, {duration: LOGO_MS})))
+    contentOpacity.set(withDelay(SPLASH_GONE_MS + LOGO_MS, withTiming(1, {duration: FADE_MS})))
   }, [reduceMotion, logoShift, logoScale, contentOpacity, bgOpacity])
 
   const runEntrance = useCallback(() => {
