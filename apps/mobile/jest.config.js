@@ -36,6 +36,5 @@ module.exports = {
     '^react-native-reanimated$': '<rootDir>/node_modules/react-native-reanimated/mock',
     // SwiftUI / Compose views don't exist under jest.
     '^@expo/ui(/.*)?$': '<rootDir>/src/test-utils/expo-ui-mock.tsx',
-    '^react-native-date-picker$': '<rootDir>/src/test-utils/date-picker-mock.tsx',
   },
 }
