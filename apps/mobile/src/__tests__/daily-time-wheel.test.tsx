@@ -14,22 +14,22 @@ describe('Daily question time wheels', () => {
     expect(fromTwelve(twelve, period)).toBe(hour)
   })
 
-  it('Done hands back the time it opened on; Cancel and the backdrop do not', async () => {
-    const onDone = jest.fn()
-    const onCancel = jest.fn()
+  it('has no buttons of its own; a tap outside closes it without changing the time', async () => {
+    const onChange = jest.fn()
+    const onClose = jest.fn()
     await render(
       <DailyTimeWheel
         hour={18}
         minute={5}
         uses24Hour={false}
         isDark={false}
-        onCancel={onCancel}
-        onDone={onDone}
+        onChange={onChange}
+        onClose={onClose}
       />
     )
-    await fireEvent.press(screen.getByText('Done'))
-    expect(onDone).toHaveBeenCalledWith({hour: 18, minute: 5})
-    await fireEvent.press(screen.getByText('Cancel'))
-    expect(onCancel).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('Done')).toBeNull()
+    await fireEvent.press(screen.getByLabelText('close'))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(onChange).not.toHaveBeenCalled()
   })
 })

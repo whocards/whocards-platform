@@ -511,11 +511,8 @@ export const SettingsModal = ({
                       minute={daily.minute}
                       uses24Hour={uses24Hour()}
                       isDark={isDark}
-                      onCancel={() => setTimeOpen(false)}
-                      onDone={({hour, minute}) => {
-                        setTimeOpen(false)
-                        changeDaily({...daily, hour, minute})
-                      }}
+                      onChange={({hour, minute}) => changeDaily({...daily, hour, minute})}
+                      onClose={() => setTimeOpen(false)}
                     />
                   ) : null}
                   {daily.enabled && !allowed ? (

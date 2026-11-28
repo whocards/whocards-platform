@@ -62,7 +62,5 @@
   "error.body": "Váratlan hiba történt az alkalmazásban.",
   "error.tryAgain": "Próbáld újra",
   "a11y.tryAgain": "Próbáld újra",
-  "deck.notFound": "A pakli nem található.",
-  "common.cancel": "Mégse",
-  "common.done": "Kész"
+  "deck.notFound": "A pakli nem található."
 }

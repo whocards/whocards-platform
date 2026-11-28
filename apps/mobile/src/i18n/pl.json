@@ -62,7 +62,5 @@
   "error.body": "W aplikacji wystąpił nieoczekiwany błąd.",
   "error.tryAgain": "Spróbuj ponownie",
   "a11y.tryAgain": "Spróbuj ponownie",
-  "deck.notFound": "Nie znaleziono talii.",
-  "common.cancel": "Anuluj",
-  "common.done": "Gotowe"
+  "deck.notFound": "Nie znaleziono talii."
 }

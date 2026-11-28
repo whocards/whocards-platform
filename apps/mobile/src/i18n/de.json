@@ -62,7 +62,5 @@
   "error.body": "In der App ist ein unerwarteter Fehler aufgetreten.",
   "error.tryAgain": "Noch mal versuchen",
   "a11y.tryAgain": "Noch mal versuchen",
-  "deck.notFound": "Deck nicht gefunden.",
-  "common.cancel": "Abbrechen",
-  "common.done": "Fertig"
+  "deck.notFound": "Deck nicht gefunden."
 }

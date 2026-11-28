@@ -1,6 +1,6 @@
 import WheelPicker from '@quidone/react-native-wheel-picker'
 import {useState} from 'react'
-import {Modal, Pressable, Text, View} from 'react-native'
+import {Modal, Pressable, Text} from 'react-native'
 import {colors} from '@whocards/tokens'
 
 import {selection} from '@/lib/haptics'
@@ -26,26 +26,29 @@ type Props = {
   minute: number
   uses24Hour: boolean
   isDark: boolean
-  onCancel: () => void
-  onDone: (time: {hour: number; minute: number}) => void
+  onChange: (time: {hour: number; minute: number}) => void
+  onClose: () => void
 }
 
-/** Android's Daily question time: wheels in a small dialog over the Settings sheet (a wheel inside the draggable sheet would fight its swipe). */
-export const DailyTimeWheel = ({hour, minute, uses24Hour, isDark, onCancel, onDone}: Props) => {
+/** Android's Daily question time, like iOS's popover: just the wheels, saved as each settles; a tap outside closes. In a Modal so the wheel never fights the sheet's swipe. */
+export const DailyTimeWheel = ({hour, minute, uses24Hour, isDark, onChange, onClose}: Props) => {
   const t = useT()
   // Mounted only while open, so each open starts from the saved time.
   const [draft, setDraft] = useState({hour, minute})
+  const pick = (next: {hour: number; minute: number}) => {
+    setDraft(next)
+    onChange(next)
+  }
 
   const twelve = toTwelve(draft.hour)
   const textColor = isDark ? colors.white : colors.darker
   const wheel = {
+    width: 72,
     itemHeight: 44,
     visibleItemCount: 5,
     itemTextStyle: {color: textColor, fontFamily: 'golos-text', fontSize: 22},
-    overlayItemStyle: {
-      backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : colors.gray.lighter,
-      opacity: 1,
-    },
+    // The selection band sits over the text, so it must stay see-through.
+    overlayItemStyle: {backgroundColor: isDark ? '#ffffff' : colors.gray.DEFAULT, opacity: 0.12},
     onValueChanging: () => selection(),
   }
 
@@ -56,92 +59,55 @@ export const DailyTimeWheel = ({hour, minute, uses24Hour, isDark, onCancel, onDo
       animationType="fade"
       statusBarTranslucent
       navigationBarTranslucent
-      onRequestClose={onCancel}
+      onRequestClose={onClose}
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('common.cancel')}
-        onPress={onCancel}
-        className="flex-1 items-center justify-center bg-black/50 px-8"
+        accessibilityLabel={t('a11y.close')}
+        onPress={onClose}
+        className="flex-1 items-center justify-center bg-black/20"
       >
-        {/* Swallows taps so only the dimmed backdrop cancels. */}
+        {/* Swallows taps so only the backdrop closes. */}
         <Pressable
           onPress={() => {}}
           accessible={false}
-          className="w-full max-w-sm rounded-3xl px-6 pb-3 pt-6"
+          className="flex-row items-center gap-2 rounded-3xl px-4 py-2"
           style={{backgroundColor: isDark ? colors.dark : colors.white}}
         >
-          <Text className="text-darker dark:text-white mb-4 font-sans text-xl">
-            {t('settings.dailyQuestion')}
-          </Text>
-          <View className="flex-row items-center justify-center gap-2">
-            {uses24Hour ? (
-              <WheelPicker
-                {...wheel}
-                width={72}
-                data={HOURS_24}
-                value={draft.hour}
-                onValueChanged={({item}) => setDraft((d) => ({...d, hour: item.value}))}
-              />
-            ) : (
-              <WheelPicker
-                {...wheel}
-                width={72}
-                data={HOURS_12}
-                value={twelve.hour}
-                onValueChanged={({item}) =>
-                  setDraft((d) => ({...d, hour: fromTwelve(item.value, toTwelve(d.hour).period)}))
-                }
-              />
-            )}
-            <Text style={{color: textColor, fontSize: 22}}>:</Text>
+          {uses24Hour ? (
             <WheelPicker
               {...wheel}
-              width={72}
-              data={MINUTES}
-              value={draft.minute}
-              onValueChanged={({item}) => setDraft((d) => ({...d, minute: item.value}))}
+              data={HOURS_24}
+              value={draft.hour}
+              onValueChanged={({item}) => pick({...draft, hour: item.value})}
             />
-            {uses24Hour ? null : (
-              <WheelPicker
-                {...wheel}
-                width={72}
-                data={PERIODS}
-                value={twelve.period}
-                onValueChanged={({item}) =>
-                  setDraft((d) => ({...d, hour: fromTwelve(toTwelve(d.hour).hour, item.value)}))
-                }
-              />
-            )}
-          </View>
-          <View className="mt-3 flex-row justify-end gap-2">
-            <Pressable
-              accessibilityRole="button"
-              onPress={onCancel}
-              hitSlop={8}
-              className="px-4 py-3"
-            >
-              <Text
-                className="font-sans text-base font-semibold"
-                style={{color: isDark ? colors.accentOnDark : colors.accentOnLight}}
-              >
-                {t('common.cancel')}
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => onDone(draft)}
-              hitSlop={8}
-              className="px-4 py-3"
-            >
-              <Text
-                className="font-sans text-base font-semibold"
-                style={{color: isDark ? colors.accentOnDark : colors.accentOnLight}}
-              >
-                {t('common.done')}
-              </Text>
-            </Pressable>
-          </View>
+          ) : (
+            <WheelPicker
+              {...wheel}
+              data={HOURS_12}
+              value={twelve.hour}
+              onValueChanged={({item}) =>
+                pick({...draft, hour: fromTwelve(item.value, twelve.period)})
+              }
+            />
+          )}
+          <Text style={{color: textColor, fontSize: 22}}>:</Text>
+          <WheelPicker
+            {...wheel}
+            data={MINUTES}
+            value={draft.minute}
+            onValueChanged={({item}) => pick({...draft, minute: item.value})}
+          />
+          {uses24Hour ? null : (
+            <WheelPicker
+              {...wheel}
+              data={PERIODS}
+              value={twelve.period}
+              onValueChanged={({item}) =>
+                pick({...draft, hour: fromTwelve(twelve.hour, item.value)})
+              }
+            />
+          )}
         </Pressable>
       </Pressable>
     </Modal>

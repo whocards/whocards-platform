@@ -62,7 +62,5 @@
   "error.body": "The app hit an unexpected error.",
   "error.tryAgain": "Try again",
   "a11y.tryAgain": "try again",
-  "deck.notFound": "Deck not found.",
-  "common.cancel": "Cancel",
-  "common.done": "Done"
+  "deck.notFound": "Deck not found."
 }

@@ -62,7 +62,5 @@
   "error.body": "Aplicația a întâmpinat o eroare neașteptată.",
   "error.tryAgain": "Încearcă din nou",
   "a11y.tryAgain": "Încearcă din nou",
-  "deck.notFound": "Pachetul nu a fost găsit.",
-  "common.cancel": "Anulează",
-  "common.done": "Gata"
+  "deck.notFound": "Pachetul nu a fost găsit."
 }

@@ -62,7 +62,5 @@
   "error.body": "App 發生未預期的錯誤。",
   "error.tryAgain": "再試一次",
   "a11y.tryAgain": "再試一次",
-  "deck.notFound": "找不到牌組。",
-  "common.cancel": "取消",
-  "common.done": "完成"
+  "deck.notFound": "找不到牌組。"
 }

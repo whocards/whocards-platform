@@ -62,7 +62,5 @@
   "error.body": "予期しないエラーが発生しました。",
   "error.tryAgain": "もう一度試す",
   "a11y.tryAgain": "もう一度試す",
-  "deck.notFound": "デッキが見つかりません。",
-  "common.cancel": "キャンセル",
-  "common.done": "完了"
+  "deck.notFound": "デッキが見つかりません。"
 }

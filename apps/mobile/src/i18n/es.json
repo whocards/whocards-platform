@@ -62,7 +62,5 @@
   "error.body": "La app tuvo un error inesperado.",
   "error.tryAgain": "Reintentar",
   "a11y.tryAgain": "Reintentar",
-  "deck.notFound": "Baraja no encontrada.",
-  "common.cancel": "Cancelar",
-  "common.done": "Listo"
+  "deck.notFound": "Baraja no encontrada."
 }

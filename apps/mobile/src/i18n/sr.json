@@ -62,7 +62,5 @@
   "error.body": "Апликација је наишла на неочекивану грешку.",
   "error.tryAgain": "Покушај поново",
   "a11y.tryAgain": "Покушај поново",
-  "deck.notFound": "Шпил није пронађен.",
-  "common.cancel": "Откажи",
-  "common.done": "Готово"
+  "deck.notFound": "Шпил није пронађен."
 }

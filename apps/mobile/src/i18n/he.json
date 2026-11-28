@@ -62,7 +62,5 @@
   "error.body": "אירעה באפליקציה שגיאה לא צפויה.",
   "error.tryAgain": "לנסות שוב",
   "a11y.tryAgain": "לנסות שוב",
-  "deck.notFound": "החפיסה לא נמצאה.",
-  "common.cancel": "ביטול",
-  "common.done": "סיום"
+  "deck.notFound": "החפיסה לא נמצאה."
 }

@@ -62,7 +62,5 @@
   "error.body": "O app encontrou um erro inesperado.",
   "error.tryAgain": "Tentar de novo",
   "a11y.tryAgain": "Tentar de novo",
-  "deck.notFound": "Baralho não encontrado.",
-  "common.cancel": "Cancelar",
-  "common.done": "Concluir"
+  "deck.notFound": "Baralho não encontrado."
 }

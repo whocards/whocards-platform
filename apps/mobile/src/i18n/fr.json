@@ -62,7 +62,5 @@
   "error.body": "L'app a rencontré une erreur inattendue.",
   "error.tryAgain": "Réessayer",
   "a11y.tryAgain": "Réessayer",
-  "deck.notFound": "Paquet introuvable.",
-  "common.cancel": "Annuler",
-  "common.done": "OK"
+  "deck.notFound": "Paquet introuvable."
 }

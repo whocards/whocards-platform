@@ -62,7 +62,5 @@
   "error.body": "Appen stødte på en uventet fejl.",
   "error.tryAgain": "Prøv igen",
   "a11y.tryAgain": "Prøv igen",
-  "deck.notFound": "Bunken blev ikke fundet.",
-  "common.cancel": "Annuller",
-  "common.done": "Færdig"
+  "deck.notFound": "Bunken blev ikke fundet."
 }
