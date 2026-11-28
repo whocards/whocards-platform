@@ -1,6 +1,6 @@
 import WheelPicker from '@quidone/react-native-wheel-picker'
 import {useState} from 'react'
-import {Modal, Pressable, Text} from 'react-native'
+import {Modal, Pressable, StyleSheet, Text, View} from 'react-native'
 import {colors} from '@whocards/tokens'
 
 import {selection} from '@/lib/haptics'
@@ -61,16 +61,16 @@ export const DailyTimeWheel = ({hour, minute, uses24Hour, isDark, onChange, onCl
       navigationBarTranslucent
       onRequestClose={onClose}
     >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('a11y.close')}
-        onPress={onClose}
-        className="flex-1 items-center justify-center bg-black/20"
-      >
-        {/* Swallows taps so only the backdrop closes. */}
+      <View className="flex-1 items-center justify-center">
+        {/* A sibling behind the card, not its parent: a touchable above the wheels takes a slow drag away from their scroll on Android. */}
         <Pressable
-          onPress={() => {}}
-          accessible={false}
+          accessibilityRole="button"
+          accessibilityLabel={t('a11y.close')}
+          onPress={onClose}
+          style={StyleSheet.absoluteFill}
+          className="bg-black/20"
+        />
+        <View
           className="flex-row items-center gap-2 rounded-3xl px-4 py-2"
           style={{backgroundColor: isDark ? colors.dark : colors.white}}
         >
@@ -108,8 +108,8 @@ export const DailyTimeWheel = ({hour, minute, uses24Hour, isDark, onChange, onCl
               }
             />
           )}
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   )
 }
