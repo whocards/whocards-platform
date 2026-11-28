@@ -1,6 +1,8 @@
 import {join} from 'node:path'
 
 import {test} from '@e2e-dev/mobile'
+import {pool} from '@whocards/decks/pool'
+import type {Screen} from 'e2e'
 import {expect} from 'e2e'
 
 import {screenshot} from '../scripts/devices.mjs'
@@ -48,6 +50,14 @@ const shoot = (name: string) => {
 const isLanguage = (value: string | undefined): value is Language =>
   value !== undefined && Object.hasOwn(PAIR_LANGUAGE, value)
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+// Android's openQuestion doesn't wait for the Card, so a cold launch could shoot the loading screen.
+const expectQuestion = (screen: Screen, q: number, lang: Language) =>
+  expect(
+    screen.getByText(new RegExp(escapeRegExp(pool[String(q)][lang].split('\n')[0]))).first()
+  ).toBeVisible({timeout: 10_000})
+
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 test('Store listing frames', {tags: ['screenshots']}, async (fixtures) => {
@@ -59,6 +69,7 @@ test('Store listing frames', {tags: ['screenshots']}, async (fixtures) => {
   await launchClean(fixtures)
   if (lang !== 'en') await pickLanguage(screen, lang)
   await openQuestion(fixtures, Q_KNOW_BETTER)
+  await expectQuestion(screen, Q_KNOW_BETTER, lang)
   await revealControls(screen)
   await tapUntil(button(screen, t('a11y.openSettings')), button(screen, t('settings.gameplay')))
   const cardSegment = button(screen, `${t('settings.view')}: ${t('settings.viewCard')}`)
@@ -86,6 +97,7 @@ test('Store listing frames', {tags: ['screenshots']}, async (fixtures) => {
   await pickView(screen, 'Full')
   await pickSecondLanguage(screen, pairLang)
   await openQuestion(fixtures, Q_BILINGUAL)
+  await expectQuestion(screen, Q_BILINGUAL, lang)
   await expect(button(screen, t('a11y.nextQuestion'))).toBeHidden({timeout: 10_000})
   shoot('02-bilingual')
 
@@ -96,6 +108,7 @@ test('Store listing frames', {tags: ['screenshots']}, async (fixtures) => {
   await pickView(screen, 'Full')
   await toggleTabletop(screen)
   await openQuestion(fixtures, Q_TABLETOP)
+  await expectQuestion(screen, Q_TABLETOP, lang)
   await expect(button(screen, t('a11y.nextQuestion'))).toBeHidden({timeout: 10_000})
   shoot('03-tabletop')
 
@@ -103,6 +116,7 @@ test('Store listing frames', {tags: ['screenshots']}, async (fixtures) => {
   await launchClean(fixtures)
   if (lang !== 'en') await pickLanguage(screen, lang)
   await openQuestion(fixtures, Q_SHARE)
+  await expectQuestion(screen, Q_SHARE, lang)
   await revealControls(screen)
   await tapUntil(button(screen, t('a11y.shareQuestion')), button(screen, t('share.ask')))
   await button(screen, t('share.ask')).tap()
