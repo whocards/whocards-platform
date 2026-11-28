@@ -205,16 +205,23 @@ export async function pickTheme(screen: Screen, theme: 'System' | 'Light' | 'Dar
 
 /** Opens Settings → Gameplay, picks a Second language (or None), and closes Settings. */
 export async function pickSecondLanguage(screen: Screen, to: Language | null) {
-  const trigger = picker(screen, t('settings.secondLanguage'))
+  await openSettings(screen)
+  await tapUntil(
+    button(screen, t('settings.gameplay')),
+    picker(screen, t('settings.secondLanguage'))
+  )
+  await chooseSecondLanguage(screen, to)
+  await button(screen, t('settings.backToSettings')).tap()
+  await closeSettings(screen)
+}
+
+/** On the Gameplay page, picks a Second language (or None). */
+export async function chooseSecondLanguage(screen: Screen, to: Language | null) {
   const name = to ? languageName(to) : t('settings.none')
   // iOS lists buttons (with a text twin inside); Android's picker is radio rows whose name is only text.
   const option = button(screen, name).or(screen.getByText(name)).first()
-  await openSettings(screen)
-  await tapUntil(button(screen, t('settings.gameplay')), trigger)
-  await tapUntil(trigger, option)
+  await tapUntil(picker(screen, t('settings.secondLanguage')), option)
   await option.tap()
-  await button(screen, t('settings.backToSettings')).tap()
-  await closeSettings(screen)
 }
 
 /** Opens Settings → Gameplay, flips Tabletop mode, and closes Settings. */

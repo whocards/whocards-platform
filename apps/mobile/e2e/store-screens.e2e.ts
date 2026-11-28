@@ -9,12 +9,11 @@ import {screenshot} from '../scripts/devices.mjs'
 import type {Language} from './support'
 import {
   button,
+  chooseSecondLanguage,
   launchClean,
   openQuestion,
   pickLanguage,
-  pickSecondLanguage,
   pickTheme,
-  pickView,
   revealControls,
   t,
   tapUntil,
@@ -69,6 +68,19 @@ const expectQuestion = (screen: Screen, q: number, lang: Language) =>
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
+// A deep link always opens Full view, so Card view (and a second language) is picked in the player after it.
+async function switchToCardView(screen: Screen, secondLanguage?: Language) {
+  await revealControls(screen)
+  await tapUntil(button(screen, t('a11y.openSettings')), button(screen, t('settings.gameplay')))
+  const cardSegment = button(screen, `${t('settings.view')}: ${t('settings.viewCard')}`)
+  await tapUntil(button(screen, t('settings.gameplay')), cardSegment)
+  await cardSegment.tap()
+  if (secondLanguage) await chooseSecondLanguage(screen, secondLanguage)
+  await button(screen, t('settings.backToSettings')).tap()
+  await screen.tapAt({x: 40, y: 120})
+  await pause(800)
+}
+
 test('Store listing frames', {tags: ['screenshots']}, async (fixtures) => {
   const {screen} = fixtures
   const lang: Language = isLanguage(process.env.STORE_LANG) ? process.env.STORE_LANG : 'en'
@@ -79,14 +91,7 @@ test('Store listing frames', {tags: ['screenshots']}, async (fixtures) => {
   if (lang !== 'en') await pickLanguage(screen, lang)
   await openQuestion(fixtures, Q_KNOW_BETTER)
   await expectQuestion(screen, Q_KNOW_BETTER, lang)
-  await revealControls(screen)
-  await tapUntil(button(screen, t('a11y.openSettings')), button(screen, t('settings.gameplay')))
-  const cardSegment = button(screen, `${t('settings.view')}: ${t('settings.viewCard')}`)
-  await tapUntil(button(screen, t('settings.gameplay')), cardSegment)
-  await cardSegment.tap()
-  await button(screen, t('settings.backToSettings')).tap()
-  await screen.tapAt({x: 40, y: 120})
-  await pause(800)
+  await switchToCardView(screen)
   // In Card view, tapping the table above the Card toggles the toolbar.
   const exitBtn = button(screen, t('a11y.exitDeck'))
   const barVisible = await exitBtn.waitFor({state: 'visible', timeout: 300}).then(
@@ -103,18 +108,16 @@ test('Store listing frames', {tags: ['screenshots']}, async (fixtures) => {
   // 02-bilingual: Card view with the closest-mixture language pair, controls hidden.
   await launchClean(fixtures)
   if (lang !== 'en') await pickLanguage(screen, lang)
-  await pickView(screen, 'Card')
-  await pickSecondLanguage(screen, pairLang)
   await openQuestion(fixtures, Q_BILINGUAL)
   await expectQuestion(screen, Q_BILINGUAL, lang)
+  await switchToCardView(screen, pairLang)
   await expect(button(screen, t('a11y.nextQuestion'))).toBeHidden({timeout: 10_000})
   shoot('02-bilingual')
 
-  // 03-tabletop: Light mode, Full view (no card outline), short question, controls hidden.
+  // 03-tabletop: Light mode, Full view (the deep link's own; no card outline), short question, controls hidden.
   await launchClean(fixtures)
   if (lang !== 'en') await pickLanguage(screen, lang)
   await pickTheme(screen, 'Light')
-  await pickView(screen, 'Full')
   await toggleTabletop(screen)
   await openQuestion(fixtures, Q_TABLETOP)
   await expectQuestion(screen, Q_TABLETOP, lang)

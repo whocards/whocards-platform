@@ -5,7 +5,7 @@
 //   node scripts/devices.mjs                 create any that are missing, and list them
 //   node scripts/devices.mjs prepare <key>   also boot it (and slim an iOS one), then print its id
 import {execFileSync, spawn} from 'node:child_process'
-import {appendFileSync, existsSync, writeFileSync} from 'node:fs'
+import {appendFileSync, copyFileSync, existsSync, rmSync, statSync, writeFileSync} from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -79,7 +79,7 @@ const statusbarDisable = (id, ...flags) =>
 
 /** Saves the device's screen to `file` as a PNG; on Android without the status bar icons or gesture handle. */
 export function screenshot(id, file) {
-  if (platformOf(id) === 'ios') simctl('io', id, 'screenshot', file)
+  if (platformOf(id) === 'ios') iosScreenshot(id, file)
   else {
     // A foldable has a display per panel, and screencap would pick the first, lit or not.
     const lit = /uniqueId="local:(\d+)".*state ON/.exec(
@@ -97,6 +97,25 @@ export function screenshot(id, file) {
     } finally {
       statusbarDisable(id, 'none')
     }
+  }
+}
+
+// A foldable iPhone has a display per panel and simctl won't pick one; the unlit panel captures solid black, the smallest PNG.
+function iosScreenshot(id, file) {
+  try {
+    simctl('io', id, 'screenshot', file)
+    return
+  } catch (error) {
+    const displays = [...String(error.stderr).matchAll(/--display=(\d+)/g)].map((m) => m[1])
+    if (displays.length < 2) throw error
+    const shots = displays.map((display) => {
+      const shot = path.join(os.tmpdir(), `whocards-${id}-${display}.png`)
+      simctl('io', id, 'screenshot', `--display=${display}`, shot)
+      return shot
+    })
+    const lit = shots.reduce((a, b) => (statSync(b).size > statSync(a).size ? b : a))
+    copyFileSync(lit, file)
+    for (const shot of shots) rmSync(shot)
   }
 }
 
