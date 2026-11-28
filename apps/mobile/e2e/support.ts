@@ -104,10 +104,11 @@ async function card(screen: Screen) {
   return box
 }
 
-/** A tap on the card's question, which brings back the player's auto-hiding controls. */
+/** A tap in the bottom menu zone, which brings back the player's auto-hiding controls (tapping the Question advances). */
 export async function revealControls(screen: Screen) {
   const box = await card(screen)
-  await screen.tapAt({x: box.x + box.width / 2, y: box.y + box.height / 2})
+  // The Question is vertically centred, so ~1.85× its midpoint lands in the bottom strip (below menuZoneTop, above the home indicator).
+  await screen.tapAt({x: box.x + box.width / 2, y: Math.round((box.y + box.height / 2) * 1.85)})
 }
 
 /** Swipes the card left (on to the next question) or right (back). */

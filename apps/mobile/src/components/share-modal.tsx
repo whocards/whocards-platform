@@ -120,6 +120,9 @@ export const ShareModal = ({
       : []),
   ]
 
+  const appStateSubRef = useRef<{remove: () => void} | null>(null)
+  useEffect(() => () => appStateSubRef.current?.remove(), [])
+
   // Android's Share.share resolves as its chooser opens, so there the close waits for the app to return.
   const closeAfterShare = useCallback(
     (resolvedOnOpen = false) => {
@@ -127,22 +130,30 @@ export const ShareModal = ({
         onClose()
         return
       }
+      appStateSubRef.current?.remove()
       const sub = AppState.addEventListener('change', (state) => {
         if (state !== 'active') return
         sub.remove()
+        if (appStateSubRef.current === sub) appStateSubRef.current = null
         onClose()
       })
+      appStateSubRef.current = sub
     },
     [onClose]
   )
 
-  // Bumped on every open, so a download from an earlier session can't close or reset this one.
+  // Bumped on every open, so a download or storage read from an earlier session can't touch this one.
   const sessionRef = useRef(0)
+  const nameEditedRef = useRef(false)
   useEffect(() => {
     if (!visible) return
-    sessionRef.current += 1
-    // Never over a name typed while the read was pending.
-    void getStoredAskerName().then((saved) => setAskerName((typed) => typed || saved))
+    const session = (sessionRef.current += 1)
+    nameEditedRef.current = false
+    // Never overwrite a name edited (or cleared) while the read was pending.
+    void getStoredAskerName().then((saved) => {
+      if (session !== sessionRef.current || nameEditedRef.current) return
+      setAskerName(saved)
+    })
   }, [visible])
 
   // Clear stale state whenever the sheet is (re)opened for a (possibly new) card.
@@ -286,7 +297,10 @@ export const ShareModal = ({
                   <Ionicons name={row.icon} size={22} color={iconColor} />
                   <TextInput
                     value={askerName}
-                    onChangeText={setAskerName}
+                    onChangeText={(value) => {
+                      nameEditedRef.current = true
+                      setAskerName(value)
+                    }}
                     onSubmitEditing={sendAsk}
                     placeholder={t('share.namePlaceholder')}
                     placeholderTextColor={spinnerColor}

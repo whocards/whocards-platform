@@ -6,6 +6,7 @@ import type {AppStateStatus, LayoutChangeEvent} from 'react-native'
 import {AppState, Image, Pressable, StyleSheet, Text, useWindowDimensions, View} from 'react-native'
 import {Gesture, GestureDetector} from 'react-native-gesture-handler'
 import Animated, {
+  cancelAnimation,
   interpolate,
   runOnJS,
   useAnimatedStyle,
@@ -341,6 +342,10 @@ export const UnifiedPlayer = ({
     void readSettings(linkLanguage !== undefined).then(() => setLanguageReady(true))
   }, [readSettings, linkLanguage])
 
+  // Bumped on warm deep-link resets so any already-queued runOnJS nav callback from before the link is dropped.
+  const navEpochRef = useRef(0)
+  const cancelInFlightRef = useRef<() => void>(() => {})
+
   // Warm deep link handling for both Games (deep links always show Classic).
   useEffect(() => {
     const sub = Linking.addEventListener('url', ({url}) => {
@@ -352,6 +357,8 @@ export const UnifiedPlayer = ({
       }
       // Like a cold link: any `q` opens Classic, a removed one on a fresh shuffle.
       if (link.q !== undefined) {
+        navEpochRef.current += 1
+        cancelInFlightRef.current()
         lastNavActionRef.current = {type: 'reset', startId: link.q}
         setGame('wh')
         morph.set(0)
@@ -748,7 +755,8 @@ export const UnifiedPlayer = ({
 
   // --- Classic navigation (continuous 0°→180° flip OR full-travel slide) ---
   const commitClassicNav = useCallback(
-    (dir: 1 | -1) => {
+    (dir: 1 | -1, epoch: number) => {
+      if (epoch !== navEpochRef.current) return
       const action: NavAction =
         dir === 1 ? {type: 'next', cycle: upcomingCycle} : {type: 'previous'}
       lastNavActionRef.current = action
@@ -780,10 +788,11 @@ export const UnifiedPlayer = ({
       classicBusy.set(true)
       if (withHaptic) selection()
       setClassicPeerDir(dir)
+      const epoch = navEpochRef.current
       // A deep link mid-step resets the offsets and cancels this; committing then would skip past the linked Question.
       const finish = (finished?: boolean) => {
         'worklet'
-        if (finished) runOnJS(commitClassicNav)(dir)
+        if (finished) runOnJS(commitClassicNav)(dir, epoch)
         else runOnJS(releaseClassicStep)()
       }
       if (turnsClassic) {
@@ -868,8 +877,35 @@ export const UnifiedPlayer = ({
     pickBusy.set(false)
   }, [pickBusy])
 
+  const releasePickDeck = useCallback(() => {
+    setDeckPeek(false)
+    deckPeekSV.set(false)
+    pickBusy.set(false)
+  }, [deckPeekSV, pickBusy])
+
   // A Question and a Card move never land in the same frame: the Question (or phase) commits, the Card moves a frame later, then held faces let go.
   const pickAfterCommit = useRef<(() => void) | null>(null)
+  cancelInFlightRef.current = () => {
+    classicQueueRef.current = 0
+    setClassicPeerDir(0)
+    classicBusy.set(false)
+    cancelAnimation(classicFlip)
+    cancelAnimation(classicSlideX)
+    classicFlip.set(0)
+    classicSlideX.set(0)
+    pickAfterCommit.current = null
+    setHeldUnder(undefined)
+    setHeldPrev(undefined)
+    setDeckPeek(false)
+    deckPeekSV.set(false)
+    pickBusy.set(false)
+    cancelAnimation(dragX)
+    cancelAnimation(cardFlip)
+    cancelAnimation(backIn)
+    dragX.set(0)
+    cardFlip.set(1)
+    backIn.set(0)
+  }
   useLayoutEffect(() => {
     const move = pickAfterCommit.current
     if (!move) return
@@ -892,7 +928,8 @@ export const UnifiedPlayer = ({
   )
 
   const commitPickNext = useCallback(
-    (advanceSeen: boolean) => {
+    (advanceSeen: boolean, epoch: number) => {
+      if (epoch !== navEpochRef.current) return
       viewTracker.endView('advanced')
       if (!advanceSeen) {
         // The Card stays off-screen until the Deck replaces it; the next deal re-centres it.
@@ -936,9 +973,11 @@ export const UnifiedPlayer = ({
     flipSign.set(1)
     selection()
     const advanceSeen = hasSeenNext
-    const done = () => {
+    const epoch = navEpochRef.current
+    const done = (finished?: boolean) => {
       'worklet'
-      runOnJS(commitPickNext)(advanceSeen)
+      if (finished) runOnJS(commitPickNext)(advanceSeen, epoch)
+      else runOnJS(releasePick)()
     }
     if (slidesPick) {
       const fullDur = motionDuration(MOTION_DURATION.slide, reduceMotion)
@@ -978,13 +1017,15 @@ export const UnifiedPlayer = ({
     reduceMotion,
     cardFlip,
     commitPickNext,
+    releasePick,
     pickDuration,
     pickBusy,
     flipSign,
   ])
 
   const commitPickPrevious = useCallback(
-    (slid: boolean) => {
+    (slid: boolean, epoch: number) => {
+      if (epoch !== navEpochRef.current) return
       lastNavActionRef.current = {type: 'previous'}
       viewTracker.endView('previous')
       // The faces on screen keep their Questions until the Card has moved over or off them.
@@ -1015,17 +1056,22 @@ export const UnifiedPlayer = ({
     ]
   )
 
-  const commitPickBackFromDeck = useCallback(() => {
-    // The Deck hint stays faded until the Deck is hidden.
-    pickAfterCommit.current = () => deckPeekSV.set(false)
-    setDeckPeek(false)
-    pickBusy.set(false)
-    dispatch({type: 'pick_previous'})
-  }, [deckPeekSV, pickBusy])
+  const commitPickBackFromDeck = useCallback(
+    (epoch: number) => {
+      if (epoch !== navEpochRef.current) return
+      // The Deck hint stays faded until the Deck is hidden.
+      pickAfterCommit.current = () => deckPeekSV.set(false)
+      setDeckPeek(false)
+      pickBusy.set(false)
+      dispatch({type: 'pick_previous'})
+    },
+    [deckPeekSV, pickBusy]
+  )
 
   const pickGoPrevious = useCallback(() => {
     if (pickBusy.get()) return
     const backDur = pickDuration(MOTION_DURATION.pickBack)
+    const epoch = navEpochRef.current
     if (phase === 'pick') {
       // Back on the Deck turns or slides the put-down Card back up; a drag has already started it.
       if (!dealt) return
@@ -1035,9 +1081,10 @@ export const UnifiedPlayer = ({
       const fromDrag = deckPeekSV.get()
       deckPeekSV.set(true)
       setDeckPeek(true)
-      const land = () => {
+      const land = (finished?: boolean) => {
         'worklet'
-        runOnJS(commitPickBackFromDeck)()
+        if (finished) runOnJS(commitPickBackFromDeck)(epoch)
+        else runOnJS(releasePickDeck)()
       }
       if (slidesPick) {
         if (!fromDrag) {
@@ -1077,9 +1124,10 @@ export const UnifiedPlayer = ({
       const duration = Math.round(backDur * Math.max(0.25, 1 - backIn.get()))
       dragX.set(withTiming(0, {duration, easing: MOTION_EASING.enter}))
       backIn.set(
-        withTiming(1, {duration, easing: MOTION_EASING.enter}, () => {
+        withTiming(1, {duration, easing: MOTION_EASING.enter}, (finished) => {
           'worklet'
-          runOnJS(commitPickPrevious)(true)
+          if (finished) runOnJS(commitPickPrevious)(true, epoch)
+          else runOnJS(releasePick)()
         })
       )
     } else {
@@ -1090,9 +1138,10 @@ export const UnifiedPlayer = ({
         withTiming(
           0.5,
           {duration: Math.round(half * remaining), easing: MOTION_EASING.exit},
-          () => {
+          (finished) => {
             'worklet'
-            runOnJS(commitPickPrevious)(false)
+            if (finished) runOnJS(commitPickPrevious)(false, epoch)
+            else runOnJS(releasePick)()
           }
         )
       )
@@ -1109,6 +1158,8 @@ export const UnifiedPlayer = ({
     prevQuestionId,
     commitPickPrevious,
     commitPickBackFromDeck,
+    releasePick,
+    releasePickDeck,
     backIn,
     pickBusy,
     flipSign,
