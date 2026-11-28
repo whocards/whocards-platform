@@ -14,6 +14,7 @@ import {
   openQuestion,
   pickLanguage,
   pickTheme,
+  pickView,
   revealControls,
   t,
   tapUntil,
@@ -114,10 +115,11 @@ test('Store listing frames', {tags: ['screenshots']}, async (fixtures) => {
   await expect(button(screen, t('a11y.nextQuestion'))).toBeHidden({timeout: 10_000})
   shoot('02-bilingual')
 
-  // 03-tabletop: Light mode, Full view (the deep link's own; no card outline), short question, controls hidden.
+  // 03-tabletop: Light mode, Full view (no card outline), short question, controls hidden.
   await launchClean(fixtures)
   if (lang !== 'en') await pickLanguage(screen, lang)
   await pickTheme(screen, 'Light')
+  await pickView(screen, 'Full')
   await toggleTabletop(screen)
   await openQuestion(fixtures, Q_TABLETOP)
   await expectQuestion(screen, Q_TABLETOP, lang)
@@ -127,6 +129,7 @@ test('Store listing frames', {tags: ['screenshots']}, async (fixtures) => {
   // 04-share: Share sheet open with "Ask someone" expanded (placeholder shown, keyboard closed).
   await launchClean(fixtures)
   if (lang !== 'en') await pickLanguage(screen, lang)
+  await pickView(screen, 'Full')
   await openQuestion(fixtures, Q_SHARE)
   await expectQuestion(screen, Q_SHARE, lang)
   await revealControls(screen)
