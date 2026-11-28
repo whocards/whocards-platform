@@ -3,13 +3,11 @@
   "home.count": "{cards} карата · {languages} језика",
   "home.play": "Играј",
   "home.settings": "Подешавања",
-
   "bar.back": "Назад",
   "bar.exit": "Изађи",
   "bar.settings": "Подешавања",
   "bar.share": "Подели",
   "bar.next": "Даље",
-
   "a11y.previousQuestion": "Претходно питање",
   "a11y.exitDeck": "Изађи из шпила",
   "a11y.openSettings": "Отвори подешавања",
@@ -17,9 +15,7 @@
   "a11y.nextQuestion": "Следеће питање",
   "a11y.close": "Затвори",
   "a11y.pickACard": "Извуци карту",
-
   "pick.tapToPick": "Додирни да извучеш карту",
-
   "settings.title": "Подешавања",
   "settings.language": "Језик",
   "settings.gameplay": "Игра",
@@ -44,7 +40,6 @@
   "settings.cardAnimation": "Анимација карте",
   "settings.slide": "Клизање",
   "settings.flip": "Окретање",
-
   "share.title": "Подели",
   "share.link": "Подели линк",
   "share.ask": "Питај некога",
@@ -55,21 +50,19 @@
   "share.sendAsk": "Пошаљи питање",
   "share.askIntro": "Желим да чујем твој одговор на ово:",
   "share.imageError": "Слика није учитана — провери везу и покушај поново.",
-
   "prompt.title": "Желиш питање дана?",
   "prompt.body": "Једно питање дневно, у време које изабереш у Подешавањима.",
   "prompt.notNow": "Не сада",
   "prompt.yes": "Да",
   "notifications.channel": "Питање дана",
-
   "update.title": "Ажурирај WhoCards",
   "update.body": "Ова верзија апликације је застарела. Ажурирај је да наставиш да играш.",
   "update.button": "Ажурирај",
-
   "error.title": "Нешто није у реду",
   "error.body": "Апликација је наишла на неочекивану грешку.",
   "error.tryAgain": "Покушај поново",
   "a11y.tryAgain": "Покушај поново",
-
-  "deck.notFound": "Шпил није пронађен."
+  "deck.notFound": "Шпил није пронађен.",
+  "common.cancel": "Откажи",
+  "common.done": "Готово"
 }

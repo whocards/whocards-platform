@@ -3,13 +3,11 @@
   "home.count": "{cards} cartas · {languages} idiomas",
   "home.play": "Jogar",
   "home.settings": "Ajustes",
-
   "bar.back": "Voltar",
   "bar.exit": "Sair",
   "bar.settings": "Ajustes",
   "bar.share": "Compartilhar",
   "bar.next": "Próxima",
-
   "a11y.previousQuestion": "Pergunta anterior",
   "a11y.exitDeck": "Sair do baralho",
   "a11y.openSettings": "Abrir ajustes",
@@ -17,9 +15,7 @@
   "a11y.nextQuestion": "Próxima pergunta",
   "a11y.close": "Fechar",
   "a11y.pickACard": "Tirar uma carta",
-
   "pick.tapToPick": "Toque para tirar uma carta",
-
   "settings.title": "Ajustes",
   "settings.language": "Idioma",
   "settings.gameplay": "Jogo",
@@ -44,7 +40,6 @@
   "settings.cardAnimation": "Animação das cartas",
   "settings.slide": "Deslizar",
   "settings.flip": "Virar",
-
   "share.title": "Compartilhar",
   "share.link": "Compartilhar link",
   "share.ask": "Perguntar a alguém",
@@ -55,21 +50,19 @@
   "share.sendAsk": "Enviar pergunta",
   "share.askIntro": "Quero ouvir sua resposta para esta:",
   "share.imageError": "Não foi possível carregar a imagem — confira sua conexão e tente de novo.",
-
   "prompt.title": "Quer uma pergunta diária?",
   "prompt.body": "Uma pergunta por dia, no horário que você escolher nos Ajustes.",
   "prompt.notNow": "Agora não",
   "prompt.yes": "Sim",
   "notifications.channel": "Pergunta diária",
-
   "update.title": "Atualize o WhoCards",
   "update.body": "Esta versão do app está desatualizada. Atualize para continuar jogando.",
   "update.button": "Atualizar",
-
   "error.title": "Algo deu errado",
   "error.body": "O app encontrou um erro inesperado.",
   "error.tryAgain": "Tentar de novo",
   "a11y.tryAgain": "Tentar de novo",
-
-  "deck.notFound": "Baralho não encontrado."
+  "deck.notFound": "Baralho não encontrado.",
+  "common.cancel": "Cancelar",
+  "common.done": "Concluir"
 }

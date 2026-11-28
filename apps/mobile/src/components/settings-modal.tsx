@@ -27,6 +27,7 @@ import Animated, {
 import {colors} from '@whocards/tokens'
 
 import {Choice} from '@/components/choice'
+import {DailyTimeWheel} from '@/components/daily-time-wheel'
 import {SegmentedControl} from '@/components/segmented-control'
 import {useIsDark} from '@/lib/color-scheme'
 import {buildFeedbackUrl} from '@/lib/feedback-url'
@@ -504,17 +505,17 @@ export const SettingsModal = ({
                       isDark={isDark}
                     />
                   </Row>
-                  {timeOpen ? (
-                    <DateTimePicker
-                      value={time}
-                      mode="time"
-                      is24Hour={uses24Hour()}
-                      themeVariant={isDark ? 'dark' : 'light'}
-                      onValueChange={(_, date) => {
+                  {Platform.OS === 'android' && timeOpen ? (
+                    <DailyTimeWheel
+                      hour={daily.hour}
+                      minute={daily.minute}
+                      uses24Hour={uses24Hour()}
+                      isDark={isDark}
+                      onCancel={() => setTimeOpen(false)}
+                      onDone={({hour, minute}) => {
                         setTimeOpen(false)
-                        changeTime(date)
+                        changeDaily({...daily, hour, minute})
                       }}
-                      onDismiss={() => setTimeOpen(false)}
                     />
                   ) : null}
                   {daily.enabled && !allowed ? (

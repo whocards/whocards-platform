@@ -3,13 +3,11 @@
   "home.count": "{cards} de cărți · {languages} limbi",
   "home.play": "Joacă",
   "home.settings": "Setări",
-
   "bar.back": "Înapoi",
   "bar.exit": "Ieșire",
   "bar.settings": "Setări",
   "bar.share": "Distribuie",
   "bar.next": "Înainte",
-
   "a11y.previousQuestion": "Întrebarea anterioară",
   "a11y.exitDeck": "Ieși din pachet",
   "a11y.openSettings": "Deschide setările",
@@ -17,9 +15,7 @@
   "a11y.nextQuestion": "Întrebarea următoare",
   "a11y.close": "Închide",
   "a11y.pickACard": "Trage o carte",
-
   "pick.tapToPick": "Atinge ca să tragi o carte",
-
   "settings.title": "Setări",
   "settings.language": "Limbă",
   "settings.gameplay": "Joc",
@@ -44,7 +40,6 @@
   "settings.cardAnimation": "Animația cărților",
   "settings.slide": "Glisare",
   "settings.flip": "Întoarcere",
-
   "share.title": "Distribuie",
   "share.link": "Distribuie linkul",
   "share.ask": "Întreabă pe cineva",
@@ -55,21 +50,19 @@
   "share.sendAsk": "Trimite întrebarea",
   "share.askIntro": "Vreau să aud răspunsul tău la asta:",
   "share.imageError": "Imaginea nu s-a putut încărca — verifică-ți conexiunea și încearcă din nou.",
-
   "prompt.title": "Vrei o întrebare pe zi?",
   "prompt.body": "O întrebare pe zi, la ora pe care o alegi în Setări.",
   "prompt.notNow": "Nu acum",
   "prompt.yes": "Da",
   "notifications.channel": "Întrebarea zilei",
-
   "update.title": "Actualizează WhoCards",
   "update.body": "Această versiune a aplicației e învechită. Actualizeaz-o ca să joci în continuare.",
   "update.button": "Actualizează",
-
   "error.title": "Ceva n-a mers bine",
   "error.body": "Aplicația a întâmpinat o eroare neașteptată.",
   "error.tryAgain": "Încearcă din nou",
   "a11y.tryAgain": "Încearcă din nou",
-
-  "deck.notFound": "Pachetul nu a fost găsit."
+  "deck.notFound": "Pachetul nu a fost găsit.",
+  "common.cancel": "Anulează",
+  "common.done": "Gata"
 }

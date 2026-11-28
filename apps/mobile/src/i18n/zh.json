@@ -3,13 +3,11 @@
   "home.count": "{cards} 張卡片 · {languages} 種語言",
   "home.play": "開始",
   "home.settings": "設定",
-
   "bar.back": "返回",
   "bar.exit": "離開",
   "bar.settings": "設定",
   "bar.share": "分享",
   "bar.next": "下一張",
-
   "a11y.previousQuestion": "上一個問題",
   "a11y.exitDeck": "離開牌組",
   "a11y.openSettings": "開啟設定",
@@ -17,9 +15,7 @@
   "a11y.nextQuestion": "下一個問題",
   "a11y.close": "關閉",
   "a11y.pickACard": "抽一張卡",
-
   "pick.tapToPick": "點一下，抽一張卡",
-
   "settings.title": "設定",
   "settings.language": "語言",
   "settings.gameplay": "玩法",
@@ -44,7 +40,6 @@
   "settings.cardAnimation": "卡片動畫",
   "settings.slide": "滑動",
   "settings.flip": "翻轉",
-
   "share.title": "分享",
   "share.link": "分享連結",
   "share.ask": "問問別人",
@@ -55,21 +50,19 @@
   "share.sendAsk": "送出提問",
   "share.askIntro": "我想聽聽你對這個問題的回答：",
   "share.imageError": "無法載入圖片，請檢查網路連線後再試一次。",
-
   "prompt.title": "要接收每日一問嗎？",
   "prompt.body": "每天一個問題，時間可在設定中選擇。",
   "prompt.notNow": "以後再說",
   "prompt.yes": "好",
   "notifications.channel": "每日一問",
-
   "update.title": "更新 WhoCards",
   "update.body": "這個版本的 App 已過時，請更新後繼續玩。",
   "update.button": "更新",
-
   "error.title": "發生錯誤",
   "error.body": "App 發生未預期的錯誤。",
   "error.tryAgain": "再試一次",
   "a11y.tryAgain": "再試一次",
-
-  "deck.notFound": "找不到牌組。"
+  "deck.notFound": "找不到牌組。",
+  "common.cancel": "取消",
+  "common.done": "完成"
 }

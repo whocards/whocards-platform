@@ -3,13 +3,11 @@
   "home.count": "{cards} kart · {languages} języków",
   "home.play": "Graj",
   "home.settings": "Ustawienia",
-
   "bar.back": "Wstecz",
   "bar.exit": "Wyjdź",
   "bar.settings": "Ustawienia",
   "bar.share": "Udostępnij",
   "bar.next": "Dalej",
-
   "a11y.previousQuestion": "Poprzednie pytanie",
   "a11y.exitDeck": "Wyjdź z talii",
   "a11y.openSettings": "Otwórz ustawienia",
@@ -17,9 +15,7 @@
   "a11y.nextQuestion": "Następne pytanie",
   "a11y.close": "Zamknij",
   "a11y.pickACard": "Wyciągnij kartę",
-
   "pick.tapToPick": "Dotknij, aby wyciągnąć kartę",
-
   "settings.title": "Ustawienia",
   "settings.language": "Język",
   "settings.gameplay": "Rozgrywka",
@@ -44,7 +40,6 @@
   "settings.cardAnimation": "Animacja kart",
   "settings.slide": "Przesuwanie",
   "settings.flip": "Obracanie",
-
   "share.title": "Udostępnij",
   "share.link": "Udostępnij link",
   "share.ask": "Zapytaj kogoś",
@@ -55,21 +50,19 @@
   "share.sendAsk": "Wyślij pytanie",
   "share.askIntro": "Chcę usłyszeć twoją odpowiedź na to pytanie:",
   "share.imageError": "Nie udało się wczytać obrazu — sprawdź połączenie i spróbuj ponownie.",
-
   "prompt.title": "Chcesz codzienne pytanie?",
   "prompt.body": "Jedno pytanie dziennie, o godzinie, którą wybierzesz w Ustawieniach.",
   "prompt.notNow": "Nie teraz",
   "prompt.yes": "Tak",
   "notifications.channel": "Pytanie dnia",
-
   "update.title": "Zaktualizuj WhoCards",
   "update.body": "Ta wersja aplikacji jest nieaktualna. Zaktualizuj ją, aby grać dalej.",
   "update.button": "Aktualizuj",
-
   "error.title": "Coś poszło nie tak",
   "error.body": "W aplikacji wystąpił nieoczekiwany błąd.",
   "error.tryAgain": "Spróbuj ponownie",
   "a11y.tryAgain": "Spróbuj ponownie",
-
-  "deck.notFound": "Nie znaleziono talii."
+  "deck.notFound": "Nie znaleziono talii.",
+  "common.cancel": "Anuluj",
+  "common.done": "Gotowe"
 }

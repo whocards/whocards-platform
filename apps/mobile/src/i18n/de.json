@@ -3,13 +3,11 @@
   "home.count": "{cards} Karten · {languages} Sprachen",
   "home.play": "Spielen",
   "home.settings": "Einstellungen",
-
   "bar.back": "Zurück",
   "bar.exit": "Beenden",
   "bar.settings": "Optionen",
   "bar.share": "Teilen",
   "bar.next": "Weiter",
-
   "a11y.previousQuestion": "Vorherige Frage",
   "a11y.exitDeck": "Deck verlassen",
   "a11y.openSettings": "Einstellungen öffnen",
@@ -17,9 +15,7 @@
   "a11y.nextQuestion": "Nächste Frage",
   "a11y.close": "Schließen",
   "a11y.pickACard": "Karte ziehen",
-
   "pick.tapToPick": "Tippe, um eine Karte zu ziehen",
-
   "settings.title": "Einstellungen",
   "settings.language": "Sprache",
   "settings.gameplay": "Spielweise",
@@ -44,7 +40,6 @@
   "settings.cardAnimation": "Kartenanimation",
   "settings.slide": "Schieben",
   "settings.flip": "Drehen",
-
   "share.title": "Teilen",
   "share.link": "Link teilen",
   "share.ask": "Jemanden fragen",
@@ -55,21 +50,19 @@
   "share.sendAsk": "Frage senden",
   "share.askIntro": "Darauf will ich deine Antwort hören:",
   "share.imageError": "Das Bild konnte nicht geladen werden – prüf deine Verbindung und versuch es noch mal.",
-
   "prompt.title": "Tägliche Frage erhalten?",
   "prompt.body": "Eine Frage pro Tag, zu einer Uhrzeit, die du in den Einstellungen wählst.",
   "prompt.notNow": "Nicht jetzt",
   "prompt.yes": "Ja",
   "notifications.channel": "Tägliche Frage",
-
   "update.title": "WhoCards aktualisieren",
   "update.body": "Diese App-Version ist veraltet. Aktualisiere sie, um weiterzuspielen.",
   "update.button": "Aktualisieren",
-
   "error.title": "Etwas ist schiefgelaufen",
   "error.body": "In der App ist ein unerwarteter Fehler aufgetreten.",
   "error.tryAgain": "Noch mal versuchen",
   "a11y.tryAgain": "Noch mal versuchen",
-
-  "deck.notFound": "Deck nicht gefunden."
+  "deck.notFound": "Deck nicht gefunden.",
+  "common.cancel": "Abbrechen",
+  "common.done": "Fertig"
 }

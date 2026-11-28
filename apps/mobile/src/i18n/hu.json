@@ -3,13 +3,11 @@
   "home.count": "{cards} kártya · {languages} nyelv",
   "home.play": "Játék",
   "home.settings": "Beállítások",
-
   "bar.back": "Vissza",
   "bar.exit": "Kilépés",
   "bar.settings": "Beállítások",
   "bar.share": "Megosztás",
   "bar.next": "Tovább",
-
   "a11y.previousQuestion": "Előző kérdés",
   "a11y.exitDeck": "Kilépés a pakliból",
   "a11y.openSettings": "Beállítások megnyitása",
@@ -17,9 +15,7 @@
   "a11y.nextQuestion": "Következő kérdés",
   "a11y.close": "Bezárás",
   "a11y.pickACard": "Kártya húzása",
-
   "pick.tapToPick": "Koppints, és húzz egy kártyát",
-
   "settings.title": "Beállítások",
   "settings.language": "Nyelv",
   "settings.gameplay": "Játékmód",
@@ -44,7 +40,6 @@
   "settings.cardAnimation": "Kártyaanimáció",
   "settings.slide": "Csúsztatás",
   "settings.flip": "Megfordítás",
-
   "share.title": "Megosztás",
   "share.link": "Link megosztása",
   "share.ask": "Kérdezz meg valakit",
@@ -55,21 +50,19 @@
   "share.sendAsk": "Kérdés küldése",
   "share.askIntro": "Kíváncsi vagyok, mit válaszolsz erre:",
   "share.imageError": "Nem sikerült betölteni a képet — ellenőrizd a kapcsolatot, és próbáld újra.",
-
   "prompt.title": "Kérsz napi kérdést?",
   "prompt.body": "Napi egy kérdés, a Beállításokban választott időpontban.",
   "prompt.notNow": "Most nem",
   "prompt.yes": "Igen",
   "notifications.channel": "Napi kérdés",
-
   "update.title": "WhoCards frissítése",
   "update.body": "Az alkalmazás ezen verziója elavult. Frissítsd, hogy tovább játszhass.",
   "update.button": "Frissítés",
-
   "error.title": "Valami hiba történt",
   "error.body": "Váratlan hiba történt az alkalmazásban.",
   "error.tryAgain": "Próbáld újra",
   "a11y.tryAgain": "Próbáld újra",
-
-  "deck.notFound": "A pakli nem található."
+  "deck.notFound": "A pakli nem található.",
+  "common.cancel": "Mégse",
+  "common.done": "Kész"
 }
