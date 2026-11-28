@@ -24,6 +24,12 @@ export const DEVICES = {
     name: 'WhoCards iPhone 14 Plus',
     type: 'com.apple.CoreSimulator.SimDeviceType.iPhone-14-Plus',
   },
+  // The foldable iPhone, checked folded and unfolded.
+  iduo: {
+    platform: 'ios',
+    name: 'WhoCards iPhone Duo',
+    type: 'com.apple.CoreSimulator.SimDeviceType.iPhone-Duo',
+  },
   // Google Play phone screenshots (1344×2992, inside Play's 2.3:1 cap); the stock Pixel AVD, reused if present.
   pixel: {
     platform: 'android',
@@ -129,6 +135,24 @@ export function bootSimulator(sim) {
   }
   simctl('bootstatus', sim.udid, '-b')
   slim(sim)
+  // Store frames hide the status bar, but the iPhone Duo's floating status column can still show: pin it to Apple's marketing look.
+  simctl(
+    'status_bar',
+    sim.udid,
+    'override',
+    '--time',
+    '9:41',
+    '--batteryState',
+    'charged',
+    '--batteryLevel',
+    '100',
+    '--wifiBars',
+    '3',
+    '--cellularMode',
+    'active',
+    '--cellularBars',
+    '4'
+  )
 }
 
 function slim(sim) {

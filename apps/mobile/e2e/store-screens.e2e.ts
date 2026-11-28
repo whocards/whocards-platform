@@ -21,12 +21,21 @@ import {
   toggleTabletop,
 } from './support'
 
-// Closest-mixture second language per store language (reused across localized store captures).
+// Closest-mixture second language per store language; English where the app has no closer one.
 const PAIR_LANGUAGE: Record<Language, Language> = {
+  da: 'en',
+  de: 'en',
   en: 'es',
   es: 'en',
+  fr: 'en',
   he: 'en',
+  hu: 'en',
   jp: 'en',
+  pl: 'en',
+  pt: 'es',
+  'pt-br': 'es',
+  ro: 'en',
+  sr: 'en',
   zh: 'en',
 }
 
@@ -91,10 +100,10 @@ test('Store listing frames', {tags: ['screenshots']}, async (fixtures) => {
   await pause(400)
   shoot('01-card')
 
-  // 02-bilingual: Full phone (Full view) with closest-mixture language pair, controls hidden.
+  // 02-bilingual: Card view with the closest-mixture language pair, controls hidden.
   await launchClean(fixtures)
   if (lang !== 'en') await pickLanguage(screen, lang)
-  await pickView(screen, 'Full')
+  await pickView(screen, 'Card')
   await pickSecondLanguage(screen, pairLang)
   await openQuestion(fixtures, Q_BILINGUAL)
   await expectQuestion(screen, Q_BILINGUAL, lang)

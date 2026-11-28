@@ -9,7 +9,7 @@
 # Usage:
 #   DEVICES="<device>:<name> ..." pnpm -F mobile screenshots
 #
-# where <device> is a WhoCards device key from scripts/devices.mjs (pro, plus, pixel, duo) and
+# where <device> is a WhoCards device key from scripts/devices.mjs (pro, plus, iduo, pixel, duo) and
 # <name> is the output folder. scripts/e2e.mjs creates, boots and (iOS) slims each first.
 #
 # App Store submission needs a 6.5" Display set, so that is the DEFAULT: with no DEVICES
@@ -19,7 +19,7 @@
 #   DEVICES="plus:iphone-6.5 pro:iphone-17-pro duo:duo" pnpm -F mobile screenshots
 # Google Play's phone set:
 #   DEVICES="pixel:android-phone" pnpm -F mobile screenshots
-# STORE_LANG=es|he|jp|zh localizes the set into a subfolder, e.g. store-assets/iphone-6.5/es:
+# STORE_LANG=<any app language, e.g. es, pt-br> localizes the set into a subfolder, e.g. store-assets/iphone-6.5/es:
 #   STORE_LANG=es pnpm -F mobile screenshots
 set -euo pipefail
 cd "$(dirname "$0")/.."

@@ -3,17 +3,41 @@ import type {Device} from '@e2e-dev/mobile'
 import type {Locator, Screen, TestFixtures} from 'e2e'
 import {expect} from 'e2e'
 
+import da from '../src/i18n/da.json'
+import de from '../src/i18n/de.json'
 import en from '../src/i18n/en.json'
 import es from '../src/i18n/es.json'
+import fr from '../src/i18n/fr.json'
 import he from '../src/i18n/he.json'
+import hu from '../src/i18n/hu.json'
 import jp from '../src/i18n/jp.json'
+import pl from '../src/i18n/pl.json'
+import pt from '../src/i18n/pt.json'
+import ptbr from '../src/i18n/pt-br.json'
+import ro from '../src/i18n/ro.json'
+import sr from '../src/i18n/sr.json'
 import zh from '../src/i18n/zh.json'
 import {NATIVE_LANGUAGE_NAMES} from '../src/lib/language-names'
 
 export type Fixtures = TestFixtures & {device: Device}
 
-const CATALOGS: Record<string, Partial<Record<keyof typeof en, string>>> = {en, es, he, jp, zh}
-export type Language = 'en' | 'es' | 'he' | 'jp' | 'zh'
+const CATALOGS = {
+  da,
+  de,
+  en,
+  es,
+  fr,
+  he,
+  hu,
+  jp,
+  pl,
+  pt,
+  'pt-br': ptbr,
+  ro,
+  sr,
+  zh,
+} satisfies Record<string, Partial<Record<keyof typeof en, string>>>
+export type Language = keyof typeof CATALOGS
 // The app follows the device (English in the simulators) until a flow picks a Language.
 let uiLanguage: Language = 'en'
 
