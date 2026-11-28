@@ -248,15 +248,15 @@ const settleSheetClose = async () => {
   })
 }
 
-/** Picks a Game in the in-play Settings sheet and lets it apply. */
-/** Flips the Pick a Card switch on the in-play Settings sheet's Gameplay page and lets it apply. */
-const togglePickACard = async () => {
+/** Closes the in-play Settings sheet the way a swipe down does. */
+const closeSheet = () => fireEvent.press(screen.getByLabelText('dismiss'))
+
+/** Picks a View on the in-play Settings sheet's Gameplay page and lets it apply. */
+const pickView = async (view: 'Card' | 'Full screen') => {
   await fireEvent.press(screen.getByLabelText('open settings'))
   await fireEvent.press(await screen.findByLabelText('Gameplay'))
-  await fireEvent(screen.getByLabelText('Pick a Card'), 'accessibilityAction', {
-    nativeEvent: {actionName: 'activate'},
-  })
-  await fireEvent.press(screen.getByLabelText('close'))
+  await fireEvent.press(screen.getByLabelText(`View: ${view}`))
+  await closeSheet()
   await settleSheetClose()
 }
 
@@ -345,7 +345,7 @@ describe('Play screen', () => {
     expect(screen.getAllByText(question, {includeHiddenElements: true})).toHaveLength(1)
     await fireEvent.press(screen.getByLabelText('open settings'))
     jest.mocked(getStoredTabletopMode).mockResolvedValueOnce(true)
-    await fireEvent.press(screen.getByLabelText('close'))
+    await closeSheet()
     await settleSheetClose()
     expect(screen.getAllByText(question, {includeHiddenElements: true})).toHaveLength(2)
   })
@@ -415,12 +415,12 @@ describe('Play screen', () => {
     const question = getDeck('library')?.questions['1']?.en ?? ''
     await renderUi(<PlayScreen />)
     await settle()
-    await togglePickACard()
+    await pickView('Card')
     // The Question is now a dealt Card: Next puts it down to the draw.
     expect(screen.getByText(question)).toBeTruthy()
     await fireEvent.press(screen.getByLabelText('next question'))
     expect(screen.getByLabelText('Pick a card')).toBeTruthy()
-    await togglePickACard()
+    await pickView('Full screen')
     expect(screen.getByText(question)).toBeTruthy()
     expect(screen.queryByLabelText('Pick a card')).toBeNull()
   })
@@ -436,7 +436,7 @@ describe('Play screen', () => {
     expect(screen.getByText(linkedQuestion)).toBeTruthy()
     await fireEvent.press(screen.getByLabelText('open settings'))
     await settle()
-    await fireEvent.press(screen.getByLabelText('close'))
+    await closeSheet()
     await settle()
     expect(screen.getByText(linkedQuestion)).toBeTruthy()
   })
@@ -454,7 +454,7 @@ describe('Play screen', () => {
     )
     await settle()
     expect(screen.getByText(deck?.questions['1']?.[stored] ?? '')).toBeTruthy()
-    await fireEvent.press(screen.getByLabelText('close'))
+    await closeSheet()
     await settleSheetClose()
     expect(screen.getByText(deck?.questions['1']?.[stored] ?? '')).toBeTruthy()
   })

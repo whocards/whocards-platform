@@ -4,12 +4,13 @@ import {expect} from 'e2e'
 import {
   button,
   closeSettings,
-  closeSheet,
   languageName,
   launchClean,
   pickLanguage,
   picker,
+  pickView,
   revealControls,
+  settingsSheet,
   startPlay,
   swipeCard,
   t,
@@ -19,6 +20,7 @@ import {
 test('Play in Hebrew, swipe both ways, open Settings mid-play, and share', async (fixtures) => {
   const {screen} = fixtures
   await launchClean(fixtures)
+  await pickView(screen, 'Full screen')
   await pickLanguage(screen, 'he')
   await startPlay(screen)
 
@@ -27,7 +29,7 @@ test('Play in Hebrew, swipe both ways, open Settings mid-play, and share', async
 
   // The player's gear shows the same sheet, Gameplay included.
   await revealControls(screen)
-  await tapUntil(button(screen, t('a11y.openSettings')), closeSheet(screen))
+  await tapUntil(button(screen, t('a11y.openSettings')), settingsSheet(screen))
   await expect(screen.getByText(languageName('he'))).toBeVisible()
   await expect(picker(screen, t('settings.gameplay'))).toBeVisible()
   await closeSettings(screen)

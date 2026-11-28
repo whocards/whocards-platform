@@ -20,9 +20,6 @@
 
   "pick.tapToPick": "タップしてカードを引く",
 
-  "games.classic": "クラシック",
-  "games.pick": "カードを引く",
-
   "settings.title": "設定",
   "settings.language": "言語",
   "settings.gameplay": "ゲーム",
@@ -36,11 +33,14 @@
   "settings.allowNotifications": "通知を許可",
   "settings.notificationsOff": "WhoCardsはまだ通知を送信できません。",
   "settings.sendFeedback": "フィードバックを送る",
-  "settings.pickACard": "カードを引く",
-  "settings.pickACardHint": "デッキからカードを1枚ずつ引く",
+  "settings.view": "表示",
+  "settings.viewCard": "カード",
+  "settings.viewFullScreen": "全画面",
+  "settings.none": "なし",
+  "settings.removeSecondLanguage": "第2言語を外す",
   "settings.secondLanguage": "第2言語",
   "settings.tabletop": "テーブルモード",
-  "settings.tabletopHint": "テーブルの両側から読めます",
+  "settings.tabletopHint": "スマホの両側から読めます",
   "settings.cardAnimation": "カードのアニメーション",
   "settings.slide": "スライド",
   "settings.flip": "フリップ",

@@ -249,26 +249,16 @@ exports[`Settings sheet renders the menu 1`] = `
       <View>
         | alignItems: "center"
         | flexDirection: "row"
-        | justifyContent: "space-between"
         | paddingBottom: 7
         | paddingLeft: 18
         | paddingRight: 26
         | paddingTop: 21
-        <Text>
+        <Text accessibilityRole="header">
           | color: "#111516"
           | fontFamily: "aptly"
           | fontSize: 21
           | lineHeight: 28
           "Settings"
-        <View accessibilityRole="button" accessibilityLabel="close" accessibilityState={}>
-          | marginRight: -13.7
-          <Text>
-            | color: "#111516"
-            | fontFamily: "ionicons"
-            | fontSize: 24
-            | fontStyle: "normal"
-            | fontWeight: "normal"
-            ""
       <RCTScrollView>
         | maxHeight: 1067.2
         <View>
@@ -344,7 +334,7 @@ exports[`Settings sheet renders the menu 1`] = `
                     | fontFamily: "golos-text"
                     | fontSize: 15.75
                     | lineHeight: 24.5
-                    "Classic"
+                    "Full screen"
                   <Text>
                     | color: "#6b6d82"
                     | fontFamily: "ionicons"
@@ -499,21 +489,50 @@ exports[`Settings sheet renders the menu 1`] = `
                     | fontFamily: "golos-text"
                     | fontSize: 15.75
                     | lineHeight: 24.5
-                    "Pick a Card"
-                  <Text>
-                    | color: "#6b6d82"
-                    | fontFamily: "golos-text"
-                    | fontSize: 12.25
-                    | lineHeight: 17.5
-                    "Draw each Card from the Deck"
+                    "View"
                 <View>
                   | alignItems: "center"
                   | flexDirection: "row"
                   | gap: 10.5
-                  | marginRight: -5.7
-                  <View accessibilityRole="switch" accessibilityLabel="Pick a Card" accessibilityState={"checked":false}>
+                  | marginRight: -7.7
+                  <View>
+                    | backgroundColor: "#dcdee9"
+                    | borderRadius: 10.5
+                    | flexDirection: "row"
+                    | padding: 3.5
+                    <View accessibilityRole="button" accessibilityLabel="View: Card" accessibilityState={"selected":false}>
+                      | alignItems: "center"
+                      | borderRadius: 7
+                      | paddingBlock: 7
+                      | paddingInline: 12.25
+                      <Text>
+                        | color: "#111516"
+                        | fontFamily: "golos-text"
+                        | fontSize: 12.25
+                        | lineHeight: 17.5
+                        "Card"
+                    <View accessibilityRole="button" accessibilityLabel="View: Full screen" accessibilityState={"selected":true}>
+                      | alignItems: "center"
+                      | backgroundColor: "#f5f5f5"
+                      | borderRadius: 7
+                      | elevation: 1
+                      | paddingBlock: 7
+                      | paddingInline: 12.25
+                      | shadowColor: "#000"
+                      | shadowOffset: {"height":1,"width":0}
+                      | shadowOpacity: 0.12
+                      | shadowRadius: 2
+                      <Text>
+                        | color: "#111516"
+                        | fontFamily: "golos-text"
+                        | fontSize: 12.25
+                        | fontWeight: 700
+                        | lineHeight: 17.5
+                        "Full screen"
               <View>
                 | alignItems: "center"
+                | borderBottomStyle: "solid"
+                | borderBottomWidth: 1
                 | borderColor: "#dcdee9"
                 | flexDirection: "row"
                 | gap: 10.5
@@ -536,38 +555,14 @@ exports[`Settings sheet renders the menu 1`] = `
                   | alignItems: "center"
                   | flexDirection: "row"
                   | gap: 10.5
-                  | marginRight: -5.7
-                  <View accessibilityRole="switch" accessibilityLabel="Second language" accessibilityState={"checked":false}>
-              <View>
-                | alignItems: "center"
-                | borderBottomStyle: "solid"
-                | borderBottomWidth: 1
-                | borderColor: "#dcdee9"
-                | flexDirection: "row"
-                | gap: 10.5
-                | justifyContent: "space-between"
-                | minHeight: 49
-                | paddingBlock: 7
-                | paddingLeft: 18
-                | paddingRight: 26
-                <View>
-                  | flexBasis: "0%"
-                  | flexGrow: 1
-                  | flexShrink: 1
-                  <Text>
-                    | color: "#111516"
-                    | fontFamily: "golos-text"
-                    | fontSize: 15.75
-                    | lineHeight: 24.5
-                <View>
-                  | alignItems: "center"
-                  | flexDirection: "row"
-                  | gap: 10.5
-                  | marginRight: -21.3
+                  | marginRight: 0
                   <View>
-                    | opacity: 0.35
+                    | paddingInline: 3.5
                     <View>
-                      <View accessibilityRole="button" accessibilityLabel="Second language: עברית" accessibilityState={"disabled":true,"selected":true}>
+                      <View accessibilityRole="button" accessibilityLabel="Second language: None" accessibilityState={"disabled":false,"selected":true}>
+                        <Text>
+                          "None"
+                      <View accessibilityRole="button" accessibilityLabel="Second language: עברית" accessibilityState={"disabled":false,"selected":false}>
                         <Text>
                           "עברית"
               <View>
@@ -597,7 +592,7 @@ exports[`Settings sheet renders the menu 1`] = `
                     | fontFamily: "golos-text"
                     | fontSize: 12.25
                     | lineHeight: 17.5
-                    "Readable from both sides of the table"
+                    "Readable from both sides of the phone"
                 <View>
                   | alignItems: "center"
                   | flexDirection: "row"
@@ -675,26 +670,16 @@ exports[`Settings sheet renders the menu in the Dark Theme Display setting 1`] =
       <View>
         | alignItems: "center"
         | flexDirection: "row"
-        | justifyContent: "space-between"
         | paddingBottom: 7
         | paddingLeft: 18
         | paddingRight: 26
         | paddingTop: 21
-        <Text>
+        <Text accessibilityRole="header">
           | color: "#f5f5f5"
           | fontFamily: "aptly"
           | fontSize: 21
           | lineHeight: 28
           "Settings"
-        <View accessibilityRole="button" accessibilityLabel="close" accessibilityState={}>
-          | marginRight: -13.7
-          <Text>
-            | color: "#f5f5f5"
-            | fontFamily: "ionicons"
-            | fontSize: 24
-            | fontStyle: "normal"
-            | fontWeight: "normal"
-            ""
       <RCTScrollView>
         | maxHeight: 1067.2
         <View>
@@ -770,7 +755,7 @@ exports[`Settings sheet renders the menu in the Dark Theme Display setting 1`] =
                     | fontFamily: "golos-text"
                     | fontSize: 15.75
                     | lineHeight: 24.5
-                    "Classic"
+                    "Full screen"
                   <Text>
                     | color: "#9698af"
                     | fontFamily: "ionicons"
@@ -925,21 +910,50 @@ exports[`Settings sheet renders the menu in the Dark Theme Display setting 1`] =
                     | fontFamily: "golos-text"
                     | fontSize: 15.75
                     | lineHeight: 24.5
-                    "Pick a Card"
-                  <Text>
-                    | color: "#9698af"
-                    | fontFamily: "golos-text"
-                    | fontSize: 12.25
-                    | lineHeight: 17.5
-                    "Draw each Card from the Deck"
+                    "View"
                 <View>
                   | alignItems: "center"
                   | flexDirection: "row"
                   | gap: 10.5
-                  | marginRight: -5.7
-                  <View accessibilityRole="switch" accessibilityLabel="Pick a Card" accessibilityState={"checked":false}>
+                  | marginRight: -7.7
+                  <View>
+                    | backgroundColor: "#f5f5f51a"
+                    | borderRadius: 10.5
+                    | flexDirection: "row"
+                    | padding: 3.5
+                    <View accessibilityRole="button" accessibilityLabel="View: Card" accessibilityState={"selected":false}>
+                      | alignItems: "center"
+                      | borderRadius: 7
+                      | paddingBlock: 7
+                      | paddingInline: 12.25
+                      <Text>
+                        | color: "#f5f5f5"
+                        | fontFamily: "golos-text"
+                        | fontSize: 12.25
+                        | lineHeight: 17.5
+                        "Card"
+                    <View accessibilityRole="button" accessibilityLabel="View: Full screen" accessibilityState={"selected":true}>
+                      | alignItems: "center"
+                      | backgroundColor: "#262432"
+                      | borderRadius: 7
+                      | elevation: 1
+                      | paddingBlock: 7
+                      | paddingInline: 12.25
+                      | shadowColor: "#000"
+                      | shadowOffset: {"height":1,"width":0}
+                      | shadowOpacity: 0.12
+                      | shadowRadius: 2
+                      <Text>
+                        | color: "#f5f5f5"
+                        | fontFamily: "golos-text"
+                        | fontSize: 12.25
+                        | fontWeight: 700
+                        | lineHeight: 17.5
+                        "Full screen"
               <View>
                 | alignItems: "center"
+                | borderBottomStyle: "solid"
+                | borderBottomWidth: 1
                 | borderColor: "#f5f5f51a"
                 | flexDirection: "row"
                 | gap: 10.5
@@ -962,38 +976,14 @@ exports[`Settings sheet renders the menu in the Dark Theme Display setting 1`] =
                   | alignItems: "center"
                   | flexDirection: "row"
                   | gap: 10.5
-                  | marginRight: -5.7
-                  <View accessibilityRole="switch" accessibilityLabel="Second language" accessibilityState={"checked":false}>
-              <View>
-                | alignItems: "center"
-                | borderBottomStyle: "solid"
-                | borderBottomWidth: 1
-                | borderColor: "#f5f5f51a"
-                | flexDirection: "row"
-                | gap: 10.5
-                | justifyContent: "space-between"
-                | minHeight: 49
-                | paddingBlock: 7
-                | paddingLeft: 18
-                | paddingRight: 26
-                <View>
-                  | flexBasis: "0%"
-                  | flexGrow: 1
-                  | flexShrink: 1
-                  <Text>
-                    | color: "#f5f5f5"
-                    | fontFamily: "golos-text"
-                    | fontSize: 15.75
-                    | lineHeight: 24.5
-                <View>
-                  | alignItems: "center"
-                  | flexDirection: "row"
-                  | gap: 10.5
-                  | marginRight: -21.3
+                  | marginRight: 0
                   <View>
-                    | opacity: 0.35
+                    | paddingInline: 3.5
                     <View>
-                      <View accessibilityRole="button" accessibilityLabel="Second language: עברית" accessibilityState={"disabled":true,"selected":true}>
+                      <View accessibilityRole="button" accessibilityLabel="Second language: None" accessibilityState={"disabled":false,"selected":true}>
+                        <Text>
+                          "None"
+                      <View accessibilityRole="button" accessibilityLabel="Second language: עברית" accessibilityState={"disabled":false,"selected":false}>
                         <Text>
                           "עברית"
               <View>
@@ -1023,7 +1013,7 @@ exports[`Settings sheet renders the menu in the Dark Theme Display setting 1`] =
                     | fontFamily: "golos-text"
                     | fontSize: 12.25
                     | lineHeight: 17.5
-                    "Readable from both sides of the table"
+                    "Readable from both sides of the phone"
                 <View>
                   | alignItems: "center"
                   | flexDirection: "row"
@@ -1100,26 +1090,15 @@ exports[`Share sheet renders all three rows for a Pool-backed Deck 1`] = `
       | maxHeight: 1067.2
       <View>
         <View>
-          | alignItems: "center"
-          | flexDirection: "row"
-          | justifyContent: "space-between"
           | paddingBottom: 7
           | paddingInline: 17.5
           | paddingTop: 21
-          <Text>
+          <Text accessibilityRole="header">
             | color: "#111516"
             | fontFamily: "aptly"
             | fontSize: 21
             | lineHeight: 28
             "Share"
-          <View accessibilityLabel="close" accessibilityState={}>
-            <Text>
-              | color: "#111516"
-              | fontFamily: "ionicons"
-              | fontSize: 24
-              | fontStyle: "normal"
-              | fontWeight: "normal"
-              ""
         <View accessibilityRole="button" accessibilityLabel="Share link" accessibilityState={"busy":false,"disabled":false}>
           | alignItems: "center"
           | borderBottomStyle: "solid"
@@ -1221,26 +1200,15 @@ exports[`Share sheet renders the link row alone for an inline-source Deck 1`] = 
       | maxHeight: 1067.2
       <View>
         <View>
-          | alignItems: "center"
-          | flexDirection: "row"
-          | justifyContent: "space-between"
           | paddingBottom: 7
           | paddingInline: 17.5
           | paddingTop: 21
-          <Text>
+          <Text accessibilityRole="header">
             | color: "#111516"
             | fontFamily: "aptly"
             | fontSize: 21
             | lineHeight: 28
             "Share"
-          <View accessibilityLabel="close" accessibilityState={}>
-            <Text>
-              | color: "#111516"
-              | fontFamily: "ionicons"
-              | fontSize: 24
-              | fontStyle: "normal"
-              | fontWeight: "normal"
-              ""
         <View accessibilityRole="button" accessibilityLabel="Share link" accessibilityState={"busy":false,"disabled":false}>
           | alignItems: "center"
           | borderBottomStyle: "solid"

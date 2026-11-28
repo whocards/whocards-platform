@@ -20,9 +20,6 @@
 
   "pick.tapToPick": "Dotknij, aby wyciągnąć kartę",
 
-  "games.classic": "Klasyczna",
-  "games.pick": "Wyciągnij kartę",
-
   "settings.title": "Ustawienia",
   "settings.language": "Język",
   "settings.gameplay": "Rozgrywka",
@@ -36,11 +33,14 @@
   "settings.allowNotifications": "Zezwól na powiadomienia",
   "settings.notificationsOff": "WhoCards nie może jeszcze wysyłać ci powiadomień.",
   "settings.sendFeedback": "Wyślij opinię",
-  "settings.pickACard": "Wyciągnij kartę",
-  "settings.pickACardHint": "Wyciągaj każdą kartę z talii",
+  "settings.view": "Widok",
+  "settings.viewCard": "Karta",
+  "settings.viewFullScreen": "Pełny ekran",
+  "settings.none": "Brak",
+  "settings.removeSecondLanguage": "Usuń drugi język",
   "settings.secondLanguage": "Drugi język",
   "settings.tabletop": "Tryb stołowy",
-  "settings.tabletopHint": "Czytelne z obu stron stołu",
+  "settings.tabletopHint": "Czytelne z obu stron telefonu",
   "settings.cardAnimation": "Animacja kart",
   "settings.slide": "Przesuwanie",
   "settings.flip": "Obracanie",

@@ -31,8 +31,8 @@ export const Q5 = /What do you fear most at the moment/
 // iOS reads Play as a link, Android as a plain group; both carry its label.
 export const play = (screen: Screen) => screen.getByLabel(t('home.play'), {exact: true})
 export const button = (screen: Screen, name: string | RegExp) => screen.getByRole('button', name)
-// The sheet's X is a Pressable with no role, so only its label finds it.
-export const closeSheet = (screen: Screen) => screen.getByLabel(t('a11y.close'), {exact: true})
+// The Settings sheet has no X, so its Gameplay row tells that it is up.
+export const settingsSheet = (screen: Screen) => picker(screen, t('settings.gameplay'))
 
 const settled = (step: Promise<unknown>) =>
   step.then(
@@ -124,11 +124,16 @@ export async function swipeCard(screen: Screen, direction: 'left' | 'right') {
 
 /** Opens the Settings sheet from the landing. */
 export const openSettings = (screen: Screen) =>
-  tapUntil(button(screen, t('home.settings')), closeSheet(screen))
+  tapUntil(button(screen, t('home.settings')), settingsSheet(screen))
 
-/** Closes the Settings sheet. */
-export const closeSettings = (screen: Screen) =>
-  tapUntil(closeSheet(screen), closeSheet(screen), 'hidden')
+/** Closes the Settings sheet, from its main page, with a tap on the dimmed screen above it. */
+export async function closeSettings(screen: Screen) {
+  for (let tries = 3; tries > 0; tries--) {
+    await settled(screen.tapAt({x: 40, y: 120}))
+    if (await settled(settingsSheet(screen).waitFor({state: 'hidden', timeout: 3_000}))) return
+  }
+  await expect(settingsSheet(screen)).toBeHidden()
+}
 
 /** A Settings picker, by its row's label: "Language" on iOS, "Language: English" on Android, never Second language. */
 export const picker = (screen: Screen, label: string) =>
@@ -146,12 +151,16 @@ export async function pickLanguage(screen: Screen, to: Language, onMenuOpen?: ()
   await closeSettings(screen)
 }
 
-/** Opens Settings from the landing, turns on Pick a Card on the Gameplay page, and closes it. */
-export async function turnOnPickACard(screen: Screen) {
-  const pickACard = screen.getByLabel(t('settings.pickACard'), {exact: true})
+/** Opens Settings from the landing, picks a View on the Gameplay page, and closes it. */
+export async function pickView(screen: Screen, view: 'Card' | 'Full screen') {
+  const segment = button(
+    screen,
+    `${t('settings.view')}: ${t(view === 'Card' ? 'settings.viewCard' : 'settings.viewFullScreen')}`
+  )
   await openSettings(screen)
-  await tapUntil(button(screen, t('settings.gameplay')), pickACard)
-  await pickACard.tap()
+  await tapUntil(button(screen, t('settings.gameplay')), segment)
+  await segment.tap()
+  await button(screen, t('settings.backToSettings')).tap()
   await closeSettings(screen)
 }
 

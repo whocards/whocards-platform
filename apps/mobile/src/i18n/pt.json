@@ -20,9 +20,6 @@
 
   "pick.tapToPick": "Toca para tirar uma carta",
 
-  "games.classic": "Clássico",
-  "games.pick": "Tira uma carta",
-
   "settings.title": "Definições",
   "settings.language": "Idioma",
   "settings.gameplay": "Jogo",
@@ -36,11 +33,14 @@
   "settings.allowNotifications": "Permitir notificações",
   "settings.notificationsOff": "O WhoCards ainda não te pode enviar notificações.",
   "settings.sendFeedback": "Enviar comentários",
-  "settings.pickACard": "Tira uma carta",
-  "settings.pickACardHint": "Tira cada carta do baralho",
+  "settings.view": "Vista",
+  "settings.viewCard": "Carta",
+  "settings.viewFullScreen": "Ecrã inteiro",
+  "settings.none": "Nenhum",
+  "settings.removeSecondLanguage": "Remover segundo idioma",
   "settings.secondLanguage": "Segundo idioma",
   "settings.tabletop": "Modo mesa",
-  "settings.tabletopHint": "Legível dos dois lados da mesa",
+  "settings.tabletopHint": "Legível dos dois lados do telemóvel",
   "settings.cardAnimation": "Animação das cartas",
   "settings.slide": "Deslizar",
   "settings.flip": "Virar",

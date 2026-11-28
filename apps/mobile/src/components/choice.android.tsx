@@ -18,6 +18,8 @@ import {useState} from 'react'
 import {Pressable, Text} from 'react-native'
 import {colors} from '@whocards/tokens'
 
+import {PILL} from '@/lib/sheet-theme'
+
 import type {ChoiceProps} from './choice'
 
 /**
@@ -30,6 +32,7 @@ export const Choice = <T extends string>({
   current,
   onSelect,
   enabled = true,
+  pill = false,
   isDark,
 }: ChoiceProps<T>) => {
   const [open, setOpen] = useState(false)
@@ -44,9 +47,13 @@ export const Choice = <T extends string>({
         accessibilityLabel={`${label}: ${value}`}
         accessibilityState={{disabled: !enabled}}
         hitSlop={12}
-        className={`flex-row items-center gap-1.5 ${enabled ? '' : 'opacity-40'}`}
+        className={`flex-row items-center gap-1.5 ${pill ? `${PILL} px-3 py-1.5` : ''} ${enabled ? '' : 'opacity-40'}`}
       >
-        <Text className="text-darker dark:text-white font-sans text-lg">{value}</Text>
+        <Text
+          className={`text-darker dark:text-white font-sans ${pill ? 'text-base font-semibold' : 'text-lg'}`}
+        >
+          {value}
+        </Text>
         <Ionicons
           name="caret-down"
           size={12}

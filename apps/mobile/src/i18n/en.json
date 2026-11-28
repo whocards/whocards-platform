@@ -20,9 +20,6 @@
 
   "pick.tapToPick": "Tap to pick a card",
 
-  "games.classic": "Classic",
-  "games.pick": "Pick a Card",
-
   "settings.title": "Settings",
   "settings.language": "Language",
   "settings.gameplay": "Gameplay",
@@ -36,11 +33,14 @@
   "settings.allowNotifications": "Allow notifications",
   "settings.notificationsOff": "WhoCards can't send you notifications yet.",
   "settings.sendFeedback": "Send feedback",
-  "settings.pickACard": "Pick a Card",
-  "settings.pickACardHint": "Draw each Card from the Deck",
+  "settings.view": "View",
+  "settings.viewCard": "Card",
+  "settings.viewFullScreen": "Full screen",
+  "settings.none": "None",
+  "settings.removeSecondLanguage": "Remove second language",
   "settings.secondLanguage": "Second language",
   "settings.tabletop": "Tabletop mode",
-  "settings.tabletopHint": "Readable from both sides of the table",
+  "settings.tabletopHint": "Readable from both sides of the phone",
   "settings.cardAnimation": "Card animation",
   "settings.slide": "Slide",
   "settings.flip": "Flip",

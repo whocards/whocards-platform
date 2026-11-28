@@ -290,8 +290,8 @@ describe('ShareModal', () => {
     const onClose = jest.fn()
     await render(<ShareModal visible {...PROPS} onShareEvent={() => {}} onClose={onClose} />)
 
-    // The title sits on the sheet's own whitespace, not on a row or the close
-    // button — it must not fall through to the backdrop's dismiss handler.
+    // The title sits on the sheet's own whitespace, not on a row — it must not
+    // fall through to the backdrop's dismiss handler.
     await fireEvent.press(screen.getByText('Share'))
 
     expect(onClose).not.toHaveBeenCalled()
@@ -308,12 +308,16 @@ describe('ShareModal', () => {
     expect(onClose).toHaveBeenCalled()
   })
 
-  it('dismisses via the explicit close button', async () => {
+  it('shows no X, and closes from the screen reader: its close action or the escape gesture', async () => {
     const onClose = jest.fn()
     await render(<ShareModal visible {...PROPS} onShareEvent={() => {}} onClose={onClose} />)
 
-    await fireEvent.press(screen.getByLabelText('close'))
+    expect(screen.queryByLabelText('close')).toBeNull()
+    await fireEvent(screen.getByText('Share'), 'accessibilityAction', {
+      nativeEvent: {actionName: 'close'},
+    })
+    await fireEvent(screen.getByText('Share'), 'accessibilityEscape')
 
-    expect(onClose).toHaveBeenCalled()
+    expect(onClose).toHaveBeenCalledTimes(2)
   })
 })

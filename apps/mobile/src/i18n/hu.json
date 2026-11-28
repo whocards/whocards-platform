@@ -20,9 +20,6 @@
 
   "pick.tapToPick": "Koppints, és húzz egy kártyát",
 
-  "games.classic": "Klasszikus",
-  "games.pick": "Húzz egy kártyát",
-
   "settings.title": "Beállítások",
   "settings.language": "Nyelv",
   "settings.gameplay": "Játékmód",
@@ -36,11 +33,14 @@
   "settings.allowNotifications": "Értesítések engedélyezése",
   "settings.notificationsOff": "A WhoCards még nem küldhet neked értesítést.",
   "settings.sendFeedback": "Visszajelzés küldése",
-  "settings.pickACard": "Húzz egy kártyát",
-  "settings.pickACardHint": "Minden kártyát te húzol a pakliból",
+  "settings.view": "Nézet",
+  "settings.viewCard": "Kártya",
+  "settings.viewFullScreen": "Teljes képernyő",
+  "settings.none": "Nincs",
+  "settings.removeSecondLanguage": "Második nyelv eltávolítása",
   "settings.secondLanguage": "Második nyelv",
   "settings.tabletop": "Asztali mód",
-  "settings.tabletopHint": "Az asztal mindkét oldaláról olvasható",
+  "settings.tabletopHint": "A telefon mindkét oldaláról olvasható",
   "settings.cardAnimation": "Kártyaanimáció",
   "settings.slide": "Csúsztatás",
   "settings.flip": "Megfordítás",

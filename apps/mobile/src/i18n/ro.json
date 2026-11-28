@@ -20,9 +20,6 @@
 
   "pick.tapToPick": "Atinge ca să tragi o carte",
 
-  "games.classic": "Clasic",
-  "games.pick": "Trage o carte",
-
   "settings.title": "Setări",
   "settings.language": "Limbă",
   "settings.gameplay": "Joc",
@@ -36,11 +33,14 @@
   "settings.allowNotifications": "Permite notificările",
   "settings.notificationsOff": "WhoCards nu îți poate trimite încă notificări.",
   "settings.sendFeedback": "Trimite feedback",
-  "settings.pickACard": "Trage o carte",
-  "settings.pickACardHint": "Trage fiecare carte din pachet",
+  "settings.view": "Afișare",
+  "settings.viewCard": "Carte",
+  "settings.viewFullScreen": "Ecran complet",
+  "settings.none": "Niciuna",
+  "settings.removeSecondLanguage": "Elimină a doua limbă",
   "settings.secondLanguage": "A doua limbă",
   "settings.tabletop": "Mod masă",
-  "settings.tabletopHint": "Se citește din ambele părți ale mesei",
+  "settings.tabletopHint": "Se citește din ambele părți ale telefonului",
   "settings.cardAnimation": "Animația cărților",
   "settings.slide": "Glisare",
   "settings.flip": "Întoarcere",

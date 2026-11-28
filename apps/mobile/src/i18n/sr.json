@@ -20,9 +20,6 @@
 
   "pick.tapToPick": "Додирни да извучеш карту",
 
-  "games.classic": "Класична",
-  "games.pick": "Извуци карту",
-
   "settings.title": "Подешавања",
   "settings.language": "Језик",
   "settings.gameplay": "Игра",
@@ -36,11 +33,14 @@
   "settings.allowNotifications": "Дозволи обавештења",
   "settings.notificationsOff": "WhoCards ти још не може слати обавештења.",
   "settings.sendFeedback": "Пошаљи утисак",
-  "settings.pickACard": "Извуци карту",
-  "settings.pickACardHint": "Извлачи сваку карту из шпила",
+  "settings.view": "Приказ",
+  "settings.viewCard": "Карта",
+  "settings.viewFullScreen": "Цео екран",
+  "settings.none": "Нема",
+  "settings.removeSecondLanguage": "Уклони други језик",
   "settings.secondLanguage": "Други језик",
   "settings.tabletop": "Режим стола",
-  "settings.tabletopHint": "Читљиво са обе стране стола",
+  "settings.tabletopHint": "Читљиво са обе стране телефона",
   "settings.cardAnimation": "Анимација карте",
   "settings.slide": "Клизање",
   "settings.flip": "Окретање",

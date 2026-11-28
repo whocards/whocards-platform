@@ -52,7 +52,7 @@ import type {CardAnimation} from '@/lib/card-animation-store'
 import {NATIVE_LANGUAGE_NAMES, setUiLanguage, useT} from '@/lib/i18n'
 import type {MessageKey} from '@/lib/i18n'
 import {MOTION_DURATION, motionDuration} from '@/lib/motion'
-import {SHEET_PADDING, sheetTheme} from '@/lib/sheet-theme'
+import {PILL, SHEET_PADDING, sheetTheme} from '@/lib/sheet-theme'
 import {getStoredTabletopMode, setStoredTabletopMode} from '@/lib/tabletop-store'
 import type {ThemeSetting} from '@/lib/theme-store'
 
@@ -62,6 +62,12 @@ const THEME_OPTIONS = [
   {value: 'dark', key: 'settings.themeDark'},
 ] as const satisfies readonly {value: ThemeSetting; key: MessageKey}[]
 
+// Card first: it is the default View.
+const VIEW_OPTIONS = [
+  {value: 'pick', key: 'settings.viewCard'},
+  {value: 'wh', key: 'settings.viewFullScreen'},
+] as const satisfies readonly {value: GameId; key: MessageKey}[]
+
 const CARD_ANIMATION_OPTIONS = [
   {value: 'slide', key: 'settings.slide'},
   {value: 'flip', key: 'settings.flip'},
@@ -70,7 +76,7 @@ const CARD_ANIMATION_OPTIONS = [
 // Caps the rows at this fraction of the window; they only scroll under max Dynamic Type or in landscape.
 const SHEET_MAX_HEIGHT_RATIO = 0.8
 
-// After an X close, stage changes wait out the sheet's native teardown (~100ms block ending ~690ms in).
+// After a close iOS doesn't report (the screen reader's), stage changes wait out the sheet's native teardown (~100ms block ending ~690ms in).
 export const SHEET_CLOSE_MS = 720
 
 const languageName = (code: string) => NATIVE_LANGUAGE_NAMES[code] ?? getLanguageName(code) ?? code
@@ -80,7 +86,7 @@ const formatTime = ({hour, minute}: Pick<DailySetting, 'hour' | 'minute'>) =>
 
 type SettingsModalProps = {
   visible: boolean
-  /** `sheetGone` when iOS reports the sheet fully dismissed (a swipe-down); an X close gets no report. */
+  /** `sheetGone` when iOS reports the sheet fully dismissed; the screen reader's close gets no report. */
   onClose: (sheetGone?: boolean) => void
   /** Android: the sheet has finished hiding, so stage changes waiting on it can start. */
   onGone?: () => void
@@ -89,7 +95,7 @@ type SettingsModalProps = {
   languages: string[]
   theme: ThemeSetting
   onSelectTheme: (theme: ThemeSetting) => void
-  /** The Game on screen, when it can differ from the stored one (a deep link always opens Classic). */
+  /** The Game on screen, when it can differ from the stored one (a deep link always opens Full screen). */
   currentGame?: GameId
   /** Every Game pick; the play screens switch player once the sheet closes. */
   onSelectGame?: (game: GameId) => void
@@ -106,12 +112,12 @@ type Inset = {left: number; right: number}
 const DEFAULT_INSET: Inset = {left: 26, right: 26}
 const RowInset = createContext<Inset>(DEFAULT_INSET)
 
-type Trailing = 'picker' | 'switch' | 'segmented' | 'close' | 'chevron' | 'none'
+type Trailing = 'picker' | 'switch' | 'segmented' | 'chevron' | 'none'
 // Where each piece is drawn relative to its layout edge inside the iOS 26 sheet (measured on device).
 const DRAWN_AT: Record<Trailing | 'label', number> =
   Platform.OS === 'ios'
-    ? {label: 8, picker: -21.3, switch: -5.7, segmented: -7.7, close: -13.7, chevron: -14, none: 0}
-    : {label: 0, picker: 0, switch: 0, segmented: 0, close: 0, chevron: 0, none: 0}
+    ? {label: 8, picker: -21.3, switch: -5.7, segmented: -7.7, chevron: -14, none: 0}
+    : {label: 0, picker: 0, switch: 0, segmented: 0, chevron: 0, none: 0}
 
 /** Puts a row's label and trailing control on the shared edges (the Card's, in Card view). */
 const useEdges = (trailing: Trailing) => {
@@ -173,19 +179,24 @@ const Page = ({active, width, children}: {active: boolean; width: number; childr
 
 type HeaderProps = {title: string; onBack?: () => void; onClose: () => void; isDark: boolean}
 
+// No visible X: the handle, a swipe or Back closes the sheet, and screen readers get a close action.
 const Header = ({title, onBack, onClose, isDark}: HeaderProps) => {
-  const edges = useEdges('close')
+  const edges = useEdges('none')
   const t = useT()
+  const close = {
+    accessibilityActions: [{name: 'close', label: t('a11y.close')}],
+    onAccessibilityAction: ({nativeEvent}: {nativeEvent: {actionName: string}}) => {
+      if (nativeEvent.actionName === 'close') onClose()
+    },
+  }
   return (
-    <View
-      className={`flex-row items-center justify-between pb-2 ${SHEET_PADDING.top}`}
-      style={edges.row}
-    >
+    <View className={`flex-row items-center pb-2 ${SHEET_PADDING.top}`} style={edges.row}>
       {onBack ? (
         <Pressable
           onPress={onBack}
           accessibilityRole="button"
           accessibilityLabel={t('settings.backToSettings')}
+          {...close}
           hitSlop={12}
           className="flex-row items-center gap-1"
           style={{marginLeft: -6}}
@@ -194,17 +205,14 @@ const Header = ({title, onBack, onClose, isDark}: HeaderProps) => {
           <Text className="text-darker dark:text-white font-title text-2xl">{title}</Text>
         </Pressable>
       ) : (
-        <Text className="text-darker dark:text-white font-title text-2xl">{title}</Text>
+        <Text
+          accessibilityRole="header"
+          {...close}
+          className="text-darker dark:text-white font-title text-2xl"
+        >
+          {title}
+        </Text>
       )}
-      <Pressable
-        onPress={onClose}
-        accessibilityRole="button"
-        accessibilityLabel={t('a11y.close')}
-        hitSlop={12}
-        style={edges.trailing}
-      >
-        <Ionicons name="close" size={24} color={isDark ? colors.white : colors.darker} />
-      </Pressable>
     </View>
   )
 }
@@ -244,8 +252,8 @@ const accent = (isDark: boolean) => (isDark ? colors.accentOnDark : colors.accen
 /**
  * The one settings menu, behind the home screen's Settings button and the play bar's gear: the
  * platform's own bottom sheet (Liquid Glass on iOS, Material on Android), one screen, every
- * control inline. Game and the two languages are a Choice each (choice.tsx); Tabletop mode and Daily
- * question are native switches; the Daily question time is the system time picker.
+ * control inline. The View and Card animation are segmented; the languages are a Choice each (choice.tsx);
+ * Tabletop mode and Daily question are native switches; the Daily question time is the system time picker.
  */
 export const SettingsModal = ({
   visible,
@@ -302,15 +310,11 @@ export const SettingsModal = ({
   const [game, setGame] = useState<GameId>(DEFAULT_GAME)
   const [language, setLanguage] = useState(() => deviceLanguage(languages))
   const [secondary, setSecondary] = useState<string[]>([])
-  const lastSecondary = useRef<string | undefined>(undefined)
-  useEffect(() => {
-    if (secondary[0]) lastSecondary.current = secondary[0]
-  }, [secondary])
   const [tabletop, setTabletop] = useState(false)
   const [cardAnimation, setCardAnimation] = useState<CardAnimation>('slide')
   const [daily, setDaily] = useState<DailySetting>({enabled: true, hour: DAILY_HOUR, minute: 0})
   const [allowed, setAllowed] = useState(true)
-  // Android's time picker is a dialog, opened from the time chip.
+  // Android's time picker is a dialog, opened from the time pill.
   const [timeOpen, setTimeOpen] = useState(false)
   const mounted = useRef(false)
 
@@ -399,10 +403,6 @@ export const SettingsModal = ({
   const secondaryOptions = languageOptions.filter((option) => option.value !== language)
   // A link can open a Card in the saved second language; it then shows as off, still saved.
   const activeSecondary = secondary.find((code) => code !== language)
-  // Switching the second language back on brings back the last one picked.
-  const restoredSecondary =
-    secondaryOptions.find((option) => option.value === lastSecondary.current)?.value ??
-    secondaryOptions[0]?.value
   const time = new Date(2000, 0, 1, daily.hour, daily.minute)
 
   return (
@@ -416,6 +416,7 @@ export const SettingsModal = ({
       {/* The sheet is SwiftUI / Compose: its React Native rows take its width and report their height. */}
       <RNHostView matchContents={{vertical: true}}>
         <View
+          onAccessibilityEscape={() => onClose()}
           className={`overflow-hidden ${SHEET_PADDING.bottom}`}
           onLayout={(event) => setPageWidth(event.nativeEvent.layout.width)}
         >
@@ -442,7 +443,7 @@ export const SettingsModal = ({
                   </Row>
                   <Row label={t('settings.gameplay')} trailing="chevron" onPress={() => goTo(1)}>
                     <Text className="text-mutedOnLight dark:text-gray-dark font-sans text-lg">
-                      {t(game === 'pick' ? 'games.pick' : 'games.classic')}
+                      {t(game === 'pick' ? 'settings.viewCard' : 'settings.viewFullScreen')}
                     </Text>
                     <Ionicons name="chevron-forward" size={20} color={mutedColor} />
                   </Row>
@@ -470,9 +471,7 @@ export const SettingsModal = ({
                         accessibilityRole="button"
                         accessibilityLabel={t('settings.time', {time: formatTime(daily)})}
                         accessibilityState={{disabled: !daily.enabled}}
-                        className={`bg-gray-lighter dark:bg-white/10 rounded-full px-3 py-1.5 ${
-                          daily.enabled ? '' : 'opacity-40'
-                        }`}
+                        className={`${PILL} px-3 py-1.5 ${daily.enabled ? '' : 'opacity-40'}`}
                       >
                         <Text className="text-darker dark:text-white font-sans text-base font-semibold">
                           {formatTime(daily)}
@@ -547,53 +546,47 @@ export const SettingsModal = ({
                   </View>
                 </Page>
                 <Page active={settledPage === 1} width={pageWidth}>
-                  <Row
-                    label={t('settings.pickACard')}
-                    hint={t('settings.pickACardHint')}
-                    trailing="switch"
-                  >
-                    <Toggle
-                      label={t('settings.pickACard')}
-                      value={game === 'pick'}
-                      onChange={(on) => {
-                        const next: GameId = on ? 'pick' : 'wh'
+                  <Row label={t('settings.view')} trailing="segmented">
+                    <SegmentedControl
+                      label={t('settings.view')}
+                      options={VIEW_OPTIONS.map(({value, key}) => ({value, label: t(key)}))}
+                      current={game}
+                      onSelect={(next) => {
                         selection()
+                        if (next === game) return
                         track({name: EVENTS.GAME_CHANGED, props: {from: game, to: next}})
                         setGame(next)
                         void setStoredGame(next)
                         onSelectGame?.(next)
                       }}
-                      isDark={isDark}
                     />
                   </Row>
                   {hasLanguageChoice ? (
-                    <>
-                      <Row label={t('settings.secondLanguage')} last trailing="switch">
-                        <Toggle
-                          label={t('settings.secondLanguage')}
-                          value={activeSecondary !== undefined}
-                          onChange={(on) =>
-                            setSecondaryLanguages(
-                              on && restoredSecondary ? [restoredSecondary] : []
-                            )
-                          }
-                          isDark={isDark}
-                        />
-                      </Row>
-                      {/* Always shown, dimmed while off, so the sheet never changes height. */}
-                      <Row label="" trailing="picker">
-                        <View style={{opacity: activeSecondary ? 1 : 0.35}}>
-                          <Choice
-                            label={t('settings.secondLanguage')}
-                            options={secondaryOptions}
-                            current={activeSecondary ?? restoredSecondary ?? ''}
-                            onSelect={(next) => setSecondaryLanguages([next])}
-                            enabled={activeSecondary !== undefined}
-                            isDark={isDark}
-                          />
-                        </View>
-                      </Row>
-                    </>
+                    <Row label={t('settings.secondLanguage')} trailing="none">
+                      {activeSecondary ? (
+                        <Pressable
+                          onPress={() => setSecondaryLanguages([])}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('settings.removeSecondLanguage')}
+                          hitSlop={8}
+                          className={`${PILL} h-8 w-8 items-center justify-center`}
+                        >
+                          <Ionicons name="close" size={16} color={mutedColor} />
+                        </Pressable>
+                      ) : null}
+                      <Choice
+                        label={t('settings.secondLanguage')}
+                        options={
+                          activeSecondary
+                            ? secondaryOptions
+                            : [{value: '', label: t('settings.none')}, ...secondaryOptions]
+                        }
+                        current={activeSecondary ?? ''}
+                        onSelect={(next) => setSecondaryLanguages(next ? [next] : [])}
+                        pill
+                        isDark={isDark}
+                      />
+                    </Row>
                   ) : null}
                   <Row
                     label={t('settings.tabletop')}

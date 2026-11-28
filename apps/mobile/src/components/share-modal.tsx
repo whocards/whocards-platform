@@ -251,17 +251,23 @@ export const ShareModal = ({
     >
       <RNHostView matchContents={{vertical: true}}>
         <ScrollView
+          onAccessibilityEscape={onClose}
           style={{maxHeight: sheetMaxHeight}}
           bounces={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View className={`flex-row items-center justify-between px-5 pb-2 ${SHEET_PADDING.top}`}>
-            <Text className="text-darker dark:text-white font-title text-2xl">
+          <View className={`px-5 pb-2 ${SHEET_PADDING.top}`}>
+            {/* No visible X: the handle, a swipe or Back closes the sheet, and screen readers get a close action. */}
+            <Text
+              accessibilityRole="header"
+              accessibilityActions={[{name: 'close', label: t('a11y.close')}]}
+              onAccessibilityAction={({nativeEvent}) => {
+                if (nativeEvent.actionName === 'close') onClose()
+              }}
+              className="text-darker dark:text-white font-title text-2xl"
+            >
               {t('share.title')}
             </Text>
-            <Pressable onPress={onClose} accessibilityLabel={t('a11y.close')} hitSlop={12}>
-              <Ionicons name="close" size={24} color={iconColor} />
-            </Pressable>
           </View>
 
           {rows.map((row, index) => {

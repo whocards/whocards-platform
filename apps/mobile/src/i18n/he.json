@@ -20,9 +20,6 @@
 
   "pick.tapToPick": "מקישים כדי לשלוף קלף",
 
-  "games.classic": "קלאסי",
-  "games.pick": "שולפים קלף",
-
   "settings.title": "הגדרות",
   "settings.language": "שפה",
   "settings.gameplay": "משחק",
@@ -36,11 +33,14 @@
   "settings.allowNotifications": "לאפשר התראות",
   "settings.notificationsOff": "עדיין אין ל-WhoCards הרשאה לשלוח לך התראות.",
   "settings.sendFeedback": "שליחת משוב",
-  "settings.pickACard": "שולפים קלף",
-  "settings.pickACardHint": "שולפים כל קלף מהחפיסה",
+  "settings.view": "תצוגה",
+  "settings.viewCard": "קלף",
+  "settings.viewFullScreen": "מסך מלא",
+  "settings.none": "ללא",
+  "settings.removeSecondLanguage": "הסרת השפה השנייה",
   "settings.secondLanguage": "שפה שנייה",
   "settings.tabletop": "מצב שולחן",
-  "settings.tabletopHint": "קריא משני צדי השולחן",
+  "settings.tabletopHint": "קריא משני צדי הטלפון",
   "settings.cardAnimation": "אנימציית קלפים",
   "settings.slide": "החלקה",
   "settings.flip": "היפוך",
