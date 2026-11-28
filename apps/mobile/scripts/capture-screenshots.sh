@@ -24,6 +24,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Pillow strips alpha from each capture below; fail before any device runs.
+python3 -c 'import PIL' 2>/dev/null || {
+  echo "Pillow is required: python3 -m pip install Pillow" >&2
+  exit 1
+}
+
 DEVICES="${DEVICES:-plus:iphone-6.5}"
 
 # Apple-accepted portrait pixel sizes per known App Store slot folder name. A folder

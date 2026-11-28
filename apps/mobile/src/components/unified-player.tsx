@@ -1552,10 +1552,11 @@ export const UnifiedPlayer = ({
     const p = morph.get()
     const sx = interpolate(p, [0, 1], [winWidth / Math.max(1, cardWidth), 1], 'clamp')
     const sy = interpolate(p, [0, 1], [winHeight / Math.max(1, cardHeight), 1], 'clamp')
+    const tx = interpolate(p, [0, 1], [winWidth / 2 - (cardLeft + cardWidth / 2), 0], 'clamp')
     const ty = interpolate(p, [0, 1], [winHeight / 2 - (cardTop + cardHeight / 2), 0], 'clamp')
     return {
       borderRadius: p * 20,
-      transform: [{translateY: ty}, {scaleX: sx}, {scaleY: sy}],
+      transform: [{translateX: tx}, {translateY: ty}, {scaleX: sx}, {scaleY: sy}],
     }
   })
 

@@ -819,7 +819,7 @@ exports[`Play screen renders the Pick a Card deck before a deal 1`] = `
           | overflow: "hidden"
           | position: "absolute"
           | top: 164.5
-          | transform: [{"translateY":0},{"scaleX":1},{"scaleY":1}]
+          | transform: [{"translateX":0},{"translateY":0},{"scaleX":1},{"scaleY":1}]
           | width: 686
           <View>
             | backgroundColor: "#111516"

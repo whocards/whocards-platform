@@ -24,7 +24,7 @@ Each `*.e2e.ts` is one flow. `support.ts` has the shared steps: a clean launch, 
 
 ## Store screenshots: `pnpm -F mobile screenshots`
 
-`store-screens.e2e.ts` (tag `screenshots`, which `pnpm -F mobile e2e` leaves out) shoots the listing frames: Card with the toolbar, bilingual Full, Light Tabletop, Share sheet. With no `DEVICES` it captures `WhoCards iPhone 14 Plus` to `store-assets/iphone-6.5/` (gitignored) and checks each PNG is a size App Store Connect accepts. A matrix: `DEVICES="plus:iphone-6.5 pro:iphone-17-pro duo:duo"`; Google Play's phone set: `DEVICES="pixel:android-phone"`. `STORE_LANG=es|he|jp|zh` localizes a set into a `<folder>/<lang>/` subfolder. Every frame is saved without alpha, as both stores require. Build with `EXPO_PUBLIC_HIDE_STATUS_BAR=true` to drop the status bar.
+`store-screens.e2e.ts` (tag `screenshots`, which `pnpm -F mobile e2e` leaves out) shoots the listing frames: Card with the toolbar, bilingual Full, Light Tabletop, Share sheet. With no `DEVICES` it captures `WhoCards iPhone 14 Plus` to `store-assets/iphone-6.5/` (gitignored) and checks each PNG is a size App Store Connect accepts. A matrix: `DEVICES="plus:iphone-6.5 pro:iphone-17-pro duo:duo"`; Google Play's phone set: `DEVICES="pixel:android-phone"`. `STORE_LANG=es|he|jp|zh` localizes a set into a `<folder>/<lang>/` subfolder. Every frame is saved without alpha, as both stores require (needs Pillow: `python3 -m pip install Pillow`, as does `store-promo.py`). Build with `EXPO_PUBLIC_HIDE_STATUS_BAR=true` to drop the status bar.
 
 `python3 scripts/store-promo.py` renders the App Store promo art and the Play feature graphic into `store-assets/app-store-promo/` and `store-assets/play-store-promo/`.
 
