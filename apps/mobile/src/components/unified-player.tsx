@@ -76,8 +76,9 @@ const CARD_Q_RIGHT = 18
 const CARD_Q_BOTTOM = 12
 const CLASSIC_Q_RIGHT = 28
 const CLASSIC_Q_BOTTOM = 20
-// Full screen: a tap below the Question shows the bar instead of moving on; never less than this strip.
+// Full screen: a tap in the bottom quarter, below the Question, shows the bar instead of moving on; never less than this strip.
 const CHROME_TAP_STRIP = 88
+const MENU_ZONE_SHARE = 0.25
 const MENU_ZONE_GAP = 16
 
 const texture = require('../../assets/images/background.png')
@@ -555,7 +556,10 @@ export const UnifiedPlayer = ({
     ? stripTop
     : Math.min(
         stripTop,
-        insets.top + measured.height / 2 + (currContentH * classicScale) / 2 + MENU_ZONE_GAP
+        Math.max(
+          winHeight * (1 - MENU_ZONE_SHARE),
+          insets.top + measured.height / 2 + (currContentH * classicScale) / 2 + MENU_ZONE_GAP
+        )
       )
   const [peerContentH, setPeerContentH] = useState(0)
 
