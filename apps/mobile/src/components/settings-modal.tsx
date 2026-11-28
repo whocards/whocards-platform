@@ -310,9 +310,11 @@ export const SettingsModal = ({
   const pagerStyle = useAnimatedStyle(() => ({
     transform: [{translateX: -pageX.get() * pageWidth}],
   }))
-  const inset: Inset = alignTo
-    ? {left: alignTo.left, right: windowWidth - alignTo.right}
-    : DEFAULT_INSET
+  // A sheet well short of the window floats centered (unfolded iPhone Duo), so window x would land outside it.
+  const inset: Inset =
+    alignTo && pageWidth > windowWidth * 0.75
+      ? {left: alignTo.left, right: windowWidth - alignTo.right}
+      : DEFAULT_INSET
 
   const [game, setGame] = useState<GameId>(DEFAULT_GAME)
   const [language, setLanguage] = useState(() => deviceLanguage(languages))

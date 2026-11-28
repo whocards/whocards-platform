@@ -16,7 +16,6 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated'
-import {useSafeAreaInsets} from 'react-native-safe-area-context'
 import type {GameId, NavAction, NavState, PickPhase, QuestionSet} from '@whocards/decks'
 import {getInitialNav, getInitialPick, navReducer, pickReducer, shuffle} from '@whocards/decks'
 import {trackEvent} from '@whocards/observability'
@@ -58,6 +57,7 @@ import {
 } from '@/lib/play-transition'
 import {buildShareCardUrl, buildShareUrl} from '@/lib/share-url'
 import {getStoredTabletopMode} from '@/lib/tabletop-store'
+import {usePlayInsets} from '@/hooks/use-play-insets'
 
 const SWIPE_THRESHOLD = 60
 const TURN_DRAG = 260
@@ -264,7 +264,7 @@ export const UnifiedPlayer = ({
   const reduceMotion = useReducedMotion()
   const isDark = useIsDark()
   const copy = useT()
-  const insets = useSafeAreaInsets()
+  const insets = usePlayInsets()
   const {width: winWidth, height: winHeight} = useWindowDimensions()
 
   const [game, setGame] = useState<GameId>(initialGame)
@@ -521,7 +521,7 @@ export const UnifiedPlayer = ({
     setBox((prev) => (prev?.width === width && prev?.height === height ? prev : {width, height}))
   }, [])
   const measured = box ?? {
-    width: winWidth - 64,
+    width: winWidth - 64 - insets.left - insets.right,
     height: Math.max(200, winHeight - insets.top - bottomBarH),
   }
 
@@ -533,7 +533,7 @@ export const UnifiedPlayer = ({
     () => ({width: cardWidth - CARD_PADDING_X * 2, height: cardHeight - CARD_PADDING_Y * 2}),
     [cardWidth, cardHeight]
   )
-  const cardLeft = (winWidth - cardWidth) / 2
+  const cardLeft = insets.left + (winWidth - insets.left - insets.right - cardWidth) / 2
   const cardTop = insets.top + (measured.height - cardHeight - HINT_SPACE - HINT_GAP) / 2
 
   const [wordmarkSize, setWordmarkSize] = useState<{width: number; height: number} | null>(null)
@@ -1787,7 +1787,12 @@ export const UnifiedPlayer = ({
         <View
           pointerEvents="none"
           className="absolute inset-0 px-8"
-          style={{paddingTop: insets.top, paddingBottom: bottomBarH}}
+          style={{
+            paddingTop: insets.top,
+            paddingBottom: bottomBarH,
+            left: insets.left,
+            right: insets.right,
+          }}
         >
           <View className="flex-1" onLayout={onBoxLayout} />
         </View>
@@ -1865,7 +1870,7 @@ export const UnifiedPlayer = ({
                 style={[
                   {
                     position: 'absolute',
-                    left: winWidth / 2 - 2,
+                    left: cardLeft + cardWidth / 2 - 2,
                     top: classicCenterY - spineHeight / 2,
                     width: 4,
                     height: spineHeight,
@@ -1986,6 +1991,8 @@ export const UnifiedPlayer = ({
               style={{
                 paddingTop: insets.top,
                 paddingBottom: bottomBarH,
+                left: insets.left,
+                right: insets.right,
                 opacity: isMorphing ? 0 : 1,
               }}
             >

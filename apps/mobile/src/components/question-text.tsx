@@ -36,6 +36,9 @@ export const questionFontFamily = (language: string): string =>
 export const LINE_HEIGHT_RATIO = 1.15
 // average glyph advance / line height as fractions of the font size (semibold sans)
 const CHAR_WIDTH_RATIO = 0.54
+// CJK has no spaces (a sentence wraps glyph by glyph) and its glyphs are full-width
+const CJK_CHAR_WIDTH_RATIO = 1
+const CJK_RE = /[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef]/
 // fraction of the box the text aims to cover — kept well under 1 so ragged wrapping
 // and real-device font metrics (taller than this estimate) still leave breathing room
 const FILL = 0.5
@@ -60,16 +63,16 @@ export const fitFontSize = (
   if (width <= 0 || height <= 0) return minFont
   const trimmed = text.trim()
   const chars = Math.max(trimmed.length, 1)
-  const raw = Math.sqrt((FILL * width * height) / (chars * CHAR_WIDTH_RATIO * LINE_HEIGHT_RATIO))
+  const cjk = CJK_RE.test(trimmed)
+  const ratio = cjk ? CJK_CHAR_WIDTH_RATIO : CHAR_WIDTH_RATIO
+  const raw = Math.sqrt((FILL * width * height) / (chars * ratio * LINE_HEIGHT_RATIO))
   // cap so the longest word fills ~90% of the width — a margin on the widest lines too
-  const longestWord = trimmed.split(/\s+/).reduce((max, word) => Math.max(max, word.length), 1)
-  const widthCap = (width * 0.9) / (longestWord * CHAR_WIDTH_RATIO)
+  const longestWord = cjk
+    ? 1
+    : trimmed.split(/\s+/).reduce((max, word) => Math.max(max, word.length), 1)
+  const widthCap = (width * 0.9) / (longestWord * ratio)
   return Math.round(Math.max(minFont, Math.min(MAX_FONT, raw, widthCap)))
 }
-
-// CJK has no spaces (a sentence wraps glyph by glyph) and its glyphs are full-width
-const CJK_CHAR_WIDTH_RATIO = 1
-const CJK_RE = /[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef]/
 
 /** Greedy word-wrap height at fitFontSize's glyph metrics, on the raw text LanguageBlock renders. */
 export const estimateBlockHeight = (text: string, fontSize: number, width: number) => {

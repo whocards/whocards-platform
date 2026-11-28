@@ -9,7 +9,7 @@
 # Usage:
 #   DEVICES="<device>:<name> ..." pnpm -F mobile screenshots
 #
-# where <device> is a WhoCards device key from scripts/devices.mjs (pro, plus, duo) and
+# where <device> is a WhoCards device key from scripts/devices.mjs (pro, plus, pixel, duo) and
 # <name> is the output folder. scripts/e2e.mjs creates, boots and (iOS) slims each first.
 #
 # App Store submission needs a 6.5" Display set, so that is the DEFAULT: with no DEVICES
@@ -17,6 +17,10 @@
 #   pnpm -F mobile screenshots
 # A full matrix (the folder name still drives the size check):
 #   DEVICES="plus:iphone-6.5 pro:iphone-17-pro duo:duo" pnpm -F mobile screenshots
+# Google Play's phone set:
+#   DEVICES="pixel:android-phone" pnpm -F mobile screenshots
+# STORE_LANG=es|he|jp|zh localizes the set into a subfolder, e.g. store-assets/iphone-6.5/es:
+#   STORE_LANG=es pnpm -F mobile screenshots
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -38,12 +42,11 @@ accepted_sizes_for() {
 mismatch=0
 
 verify_sizes() {
-  local name="$1"
+  local name="$1" dir="$2"
   local accepted
   accepted="$(accepted_sizes_for "$name")"
   [[ -z "$accepted" ]] && return 0 # not a known slot — nothing to check
 
-  local dir="store-assets/$name"
   local png dims ok a
   for png in "$dir"/*.png; do
     [[ -e "$png" ]] || continue
@@ -67,10 +70,14 @@ for entry in $DEVICES; do
     echo "✗ bad DEVICES entry '$entry' — expected '<device>:<name>'" >&2
     exit 1
   fi
-  echo "▶ capturing on $name ($key)"
-  mkdir -p "store-assets/$name"
-  STORE_DIR="store-assets/$name" node scripts/e2e.mjs --device "$key" --tag screenshots store-screens
-  verify_sizes "$name"
+  dir="store-assets/$name${STORE_LANG:+/$STORE_LANG}"
+  echo "▶ capturing on $name ($key) to $dir"
+  mkdir -p "$dir"
+  STORE_DIR="$dir" node scripts/e2e.mjs --device "$key" --tag screenshots store-screens
+  # Both stores refuse PNGs with an alpha channel, which simctl and screencap both write.
+  python3 -c 'import sys; from PIL import Image
+for p in sys.argv[1:]: Image.open(p).convert("RGB").save(p)' "$dir"/*.png
+  verify_sizes "$name" "$dir"
 done
 
 if [[ "$mismatch" == 1 ]]; then

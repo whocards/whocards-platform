@@ -318,10 +318,12 @@ exports[`Play screen renders a Question 1`] = `
               | width: "100%"
       <View>
         | inset: 0
+        | left: 0
         | paddingBottom: 0
         | paddingInline: 28
-        | paddingTop: 0
+        | paddingTop: 16
         | position: "absolute"
+        | right: 0
         <View>
           | flexBasis: "0%"
           | flexGrow: 1
@@ -335,7 +337,7 @@ exports[`Play screen renders a Question 1`] = `
           | left: 60
           | opacity: 1
           | position: "absolute"
-          | top: 200.5
+          | top: 208.5
           | transform: [{"perspective":1000},{"translateX":0},{"translateY":34},{"rotateY":"0deg"},{"scale":1.0889}]
           | width: 630
           | zIndex: 500
@@ -357,7 +359,7 @@ exports[`Play screen renders a Question 1`] = `
             <View>
               | flexGrow: 1
         <Text>
-          | bottom: 236.5
+          | bottom: 228.5
           | color: "#c058d2"
           | fontFamily: "aptly"
           | fontSize: 60
@@ -365,7 +367,7 @@ exports[`Play screen renders a Question 1`] = `
           | opacity: 1
           | position: "absolute"
           | right: 50
-          | transform: [{"translateX":22},{"translateY":216.5},{"scale":1.08}]
+          | transform: [{"translateX":22},{"translateY":208.5},{"scale":1.08}]
           | zIndex: 520
           "?"
       <View>
@@ -543,10 +545,12 @@ exports[`Play screen renders a Question in the Dark Theme Display setting 1`] = 
               | width: "100%"
       <View>
         | inset: 0
+        | left: 0
         | paddingBottom: 0
         | paddingInline: 28
-        | paddingTop: 0
+        | paddingTop: 16
         | position: "absolute"
+        | right: 0
         <View>
           | flexBasis: "0%"
           | flexGrow: 1
@@ -560,7 +564,7 @@ exports[`Play screen renders a Question in the Dark Theme Display setting 1`] = 
           | left: 60
           | opacity: 1
           | position: "absolute"
-          | top: 200.5
+          | top: 208.5
           | transform: [{"perspective":1000},{"translateX":0},{"translateY":34},{"rotateY":"0deg"},{"scale":1.0889}]
           | width: 630
           | zIndex: 500
@@ -582,7 +586,7 @@ exports[`Play screen renders a Question in the Dark Theme Display setting 1`] = 
             <View>
               | flexGrow: 1
         <Text>
-          | bottom: 236.5
+          | bottom: 228.5
           | color: "#c058d2"
           | fontFamily: "aptly"
           | fontSize: 60
@@ -590,7 +594,7 @@ exports[`Play screen renders a Question in the Dark Theme Display setting 1`] = 
           | opacity: 1
           | position: "absolute"
           | right: 50
-          | transform: [{"translateX":22},{"translateY":216.5},{"scale":1.08}]
+          | transform: [{"translateX":22},{"translateY":208.5},{"scale":1.08}]
           | zIndex: 520
           "?"
       <View>
@@ -768,10 +772,12 @@ exports[`Play screen renders the Pick a Card deck before a deal 1`] = `
               | width: "100%"
       <View>
         | inset: 0
+        | left: 0
         | paddingBottom: 0
         | paddingInline: 28
-        | paddingTop: 0
+        | paddingTop: 16
         | position: "absolute"
+        | right: 0
         <View>
           | flexBasis: "0%"
           | flexGrow: 1
@@ -786,7 +792,7 @@ exports[`Play screen renders the Pick a Card deck before a deal 1`] = `
           | left: 32
           | opacity: 1
           | position: "absolute"
-          | top: 156.5
+          | top: 164.5
           | width: 686
           <View>
             | backgroundColor: "#262432cc"
@@ -812,7 +818,7 @@ exports[`Play screen renders the Pick a Card deck before a deal 1`] = `
           | left: 32
           | overflow: "hidden"
           | position: "absolute"
-          | top: 156.5
+          | top: 164.5
           | transform: [{"translateY":0},{"scaleX":1},{"scaleY":1}]
           | width: 686
           <View>
@@ -862,7 +868,7 @@ exports[`Play screen renders the Pick a Card deck before a deal 1`] = `
           | left: 60
           | opacity: 1
           | position: "absolute"
-          | top: 200.5
+          | top: 208.5
           | transform: [{"perspective":1000},{"translateX":0},{"translateY":0},{"rotateY":"0deg"},{"scale":1}]
           | width: 630
           | zIndex: 500
@@ -884,7 +890,7 @@ exports[`Play screen renders the Pick a Card deck before a deal 1`] = `
             <View>
               | flexGrow: 1
         <Text>
-          | bottom: 236.5
+          | bottom: 228.5
           | color: "#c058d2"
           | fontFamily: "aptly"
           | fontSize: 60
@@ -897,11 +903,13 @@ exports[`Play screen renders the Pick a Card deck before a deal 1`] = `
           "?"
       <View>
         | inset: 0
+        | left: 0
         | opacity: 1
         | paddingBottom: 0
         | paddingInline: 28
-        | paddingTop: 0
+        | paddingTop: 16
         | position: "absolute"
+        | right: 0
         <View>
           | flexBasis: "0%"
           | flexGrow: 1

@@ -73,7 +73,8 @@ export async function relaunch({app, screen}: Fixtures) {
 
 /** Answers "Not now" to "Get a daily question?", which the app asks 2 s into its second open. */
 async function declineDailyQuestion(screen: Screen) {
-  const notNow = button(screen, t('prompt.notNow'))
+  // Android's alert buttons are all caps ("NOT NOW").
+  const notNow = button(screen, new RegExp(`^${t('prompt.notNow')}$`, 'i'))
   if (await settled(notNow.waitFor({timeout: 5_000}))) await tapUntil(notNow, notNow, 'hidden')
 }
 
@@ -181,7 +182,9 @@ export async function pickTheme(screen: Screen, theme: 'System' | 'Light' | 'Dar
 /** Opens Settings → Gameplay, picks a Second language (or None), and closes Settings. */
 export async function pickSecondLanguage(screen: Screen, to: Language | null) {
   const trigger = picker(screen, t('settings.secondLanguage'))
-  const option = button(screen, to ? languageName(to) : t('settings.none'))
+  const name = to ? languageName(to) : t('settings.none')
+  // iOS lists buttons (with a text twin inside); Android's picker is radio rows whose name is only text.
+  const option = button(screen, name).or(screen.getByText(name)).first()
   await openSettings(screen)
   await tapUntil(button(screen, t('settings.gameplay')), trigger)
   await tapUntil(trigger, option)

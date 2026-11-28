@@ -37,6 +37,12 @@ describe('fitFontSize — minFont override', () => {
     const size = fitFontSize(longText, 300, 90, 16)
     expect(size).toBeGreaterThanOrEqual(16)
   })
+
+  it('sizes spaceless CJK like Latin of similar width, not by its whole-sentence "word"', () => {
+    const jp = '友人や家族の中で、もっとよく知りたいと思う人は誰ですか？\n\nそれはなぜですか？'
+    const en = 'Who in your friend or family circle would you like to know better?\n\nWhy?'
+    expect(fitFontSize(jp, 340, 560)).toBe(fitFontSize(en, 340, 560))
+  })
 })
 
 describe('fitSecondaryFontSize — headroom growth (issue #189)', () => {

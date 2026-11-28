@@ -24,6 +24,14 @@ export const DEVICES = {
     name: 'WhoCards iPhone 14 Plus',
     type: 'com.apple.CoreSimulator.SimDeviceType.iPhone-14-Plus',
   },
+  // Google Play phone screenshots (1344×2992, inside Play's 2.3:1 cap); the stock Pixel AVD, reused if present.
+  pixel: {
+    platform: 'android',
+    name: 'Pixel_9_Pro_XL_API35',
+    displayName: 'Pixel 9 Pro XL API 35',
+    hardware: 'pixel_9_pro_xl',
+    image: 'system-images;android-35;google_apis;arm64-v8a',
+  },
   // Surface Duo images are x86_64-only and don't run on Apple silicon, so a foldable stands in.
   duo: {
     platform: 'android',
@@ -60,7 +68,10 @@ export function hasApp(id) {
   }
 }
 
-/** Saves the device's screen to `file` as a PNG. */
+const statusbarDisable = (id, ...flags) =>
+  run(ADB, ['-s', id, 'shell', 'cmd', 'statusbar', 'send-disable-flag', ...flags])
+
+/** Saves the device's screen to `file` as a PNG; on Android without the status bar icons or gesture handle. */
 export function screenshot(id, file) {
   if (platformOf(id) === 'ios') simctl('io', id, 'screenshot', file)
   else {
@@ -69,10 +80,17 @@ export function screenshot(id, file) {
       run(ADB, ['-s', id, 'shell', 'dumpsys', 'display'])
     )
     const display = lit ? ['-d', lit[1]] : []
-    const png = execFileSync(ADB, ['-s', id, 'exec-out', 'screencap', '-p', ...display], {
-      maxBuffer: 64 * 1024 * 1024,
-    })
-    writeFileSync(file, png)
+    // Sheets open in their own window, out of the app's hidden status bar's reach; held only for the capture so the flow's navigation is untouched.
+    statusbarDisable(id, 'home', 'system-icons', 'clock', 'notification-icons')
+    try {
+      execFileSync('sleep', ['1']) // the gesture handle fades out
+      const png = execFileSync(ADB, ['-s', id, 'exec-out', 'screencap', '-p', ...display], {
+        maxBuffer: 64 * 1024 * 1024,
+      })
+      writeFileSync(file, png)
+    } finally {
+      statusbarDisable(id, 'none')
+    }
   }
 }
 
