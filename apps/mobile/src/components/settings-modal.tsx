@@ -1,6 +1,7 @@
 import {Ionicons} from '@expo/vector-icons'
 import {BottomSheet, Host, RNHostView, Switch} from '@expo/ui'
 import {DateTimePicker} from '@expo/ui/community/datetime-picker'
+import {getCalendars} from 'expo-localization'
 import type {ReactNode} from 'react'
 import {createContext, useContext, useEffect, useRef, useState} from 'react'
 import {
@@ -81,8 +82,13 @@ export const SHEET_CLOSE_MS = 720
 
 const languageName = (code: string) => NATIVE_LANGUAGE_NAMES[code] ?? getLanguageName(code) ?? code
 
-const formatTime = ({hour, minute}: Pick<DailySetting, 'hour' | 'minute'>) =>
-  `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+// The phone's 12/24-hour setting; Android's time dialog and the time pill both follow it.
+const uses24Hour = () => getCalendars()[0]?.uses24hourClock ?? true
+
+export const formatTime = ({hour, minute}: Pick<DailySetting, 'hour' | 'minute'>) =>
+  uses24Hour()
+    ? `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+    : `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`
 
 type SettingsModalProps = {
   visible: boolean
@@ -502,7 +508,7 @@ export const SettingsModal = ({
                     <DateTimePicker
                       value={time}
                       mode="time"
-                      is24Hour
+                      is24Hour={uses24Hour()}
                       themeVariant={isDark ? 'dark' : 'light'}
                       onValueChange={(_, date) => {
                         setTimeOpen(false)
