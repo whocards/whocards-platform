@@ -15,7 +15,7 @@ import {
 test('The chosen Game survives a relaunch, in Settings and in the player', async (fixtures) => {
   const {screen} = fixtures
   await launchClean(fixtures)
-  await pickView(screen, 'Full screen')
+  await pickView(screen, 'Full')
 
   await relaunch(fixtures)
   await openSettings(screen)

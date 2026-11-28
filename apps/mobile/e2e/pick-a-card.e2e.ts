@@ -12,7 +12,6 @@ test('Pick a Card deals a card, puts it down, and Back re-reads it', async (fixt
 
   const pick = button(screen, 'Pick a card')
   await expect(pick).toBeVisible({timeout: 30_000})
-  await expect(button(screen, 'Tap to pick a card')).toBeVisible()
   await pick.tap()
   await expect(pick).toBeHidden()
 

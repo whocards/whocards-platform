@@ -3,7 +3,7 @@ import {useRouter} from 'expo-router'
 import {StatusBar} from 'expo-status-bar'
 import {useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState} from 'react'
 import type {AppStateStatus, LayoutChangeEvent} from 'react-native'
-import {AppState, Image, Pressable, StyleSheet, Text, useWindowDimensions, View} from 'react-native'
+import {AppState, Image, StyleSheet, Text, useWindowDimensions, View} from 'react-native'
 import {Gesture, GestureDetector} from 'react-native-gesture-handler'
 import Animated, {
   cancelAnimation,
@@ -1693,20 +1693,6 @@ export const UnifiedPlayer = ({
     }
   })
 
-  // The hint fades in once a Card is put down, rather than popping in the frame the Deck returns.
-  const deckHintIn = useSharedValue(phase === 'pick' ? 1 : 0)
-  useLayoutEffect(() => {
-    if (phase !== 'pick') deckHintIn.set(0)
-    else deckHintIn.set(withTiming(1, {duration: MOTION_DURATION.fade}))
-  }, [phase, deckHintIn])
-
-  // The Deck's "Tap to pick" hint fades out as its put-down Card comes back over the Deck.
-  const deckHintStyle = useAnimatedStyle(() => {
-    if (!deckPeekSV.get()) return {opacity: deckHintIn.get()}
-    const back = slidesPickSV.get() ? 1 + dragX.get() / pickOffscreen : cardFlip.get()
-    return {opacity: deckHintIn.get() * (1 - Math.min(1, Math.max(0, back)))}
-  })
-
   const pickUnderCardStyle = useAnimatedStyle(() => {
     const absDrag = Math.abs(dragX.get())
     const s = interpolate(absDrag, [0, winWidth * 0.7], [0.96, 1], 'clamp')
@@ -2131,21 +2117,7 @@ export const UnifiedPlayer = ({
                         />
                       </PressableScale>
                     </View>
-                    <Pressable
-                      onPress={handlePickCard}
-                      hitSlop={12}
-                      accessibilityRole="button"
-                      accessibilityLabel={copy('pick.tapToPick')}
-                      style={{height: HINT_SPACE, marginTop: HINT_GAP}}
-                      className="justify-center"
-                    >
-                      <Animated.Text
-                        className="text-mutedOnLight dark:text-gray-dark font-sans text-sm"
-                        style={deckHintStyle}
-                      >
-                        {copy('pick.tapToPick')}
-                      </Animated.Text>
-                    </Pressable>
+                    <View style={{height: HINT_SPACE, marginTop: HINT_GAP}} />
                   </Animated.View>
                 </View>
               </View>
@@ -2163,6 +2135,12 @@ export const UnifiedPlayer = ({
           style={[{zIndex: 600}, bottomChromeStyle]}
         >
           <Animated.View style={barSlideStyle}>
+            <Text
+              pointerEvents="none"
+              className="text-mutedOnLight dark:text-gray-dark pb-2 text-center font-sans text-xs"
+            >
+              {copy('play.tapOrSwipe')}
+            </Text>
             <PlayerBar
               shareDisabled={!onCard || !text}
               previousDisabled={isPick && phase === 'pick' ? !dealt : isAtFirst}

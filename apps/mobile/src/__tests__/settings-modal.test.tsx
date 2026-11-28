@@ -129,8 +129,8 @@ describe('SettingsModal — Settings and its Gameplay page', () => {
     expect(screen.getByText('Gameplay')).toBeTruthy()
     expect(
       screen.getAllByLabelText(/^View: /).map((option) => option.props.accessibilityLabel)
-    ).toEqual(['View: Card', 'View: Full screen'])
-    expect(selected('View: Full screen')).toBe(true)
+    ).toEqual(['View: Card', 'View: Full'])
+    expect(selected('View: Full')).toBe(true)
     expect(selected('Second language: None')).toBe(true)
     expect(screen.queryByLabelText('Remove second language')).toBeNull()
     expect(screen.getByLabelText('Tabletop mode')).toBeTruthy()
@@ -232,18 +232,18 @@ describe('SettingsModal — View (the Game)', () => {
     expect(selected('View: Card')).toBe(true)
     await fireEvent.press(screen.getByLabelText('View: Card'))
     expect(onSelectGame).toHaveBeenCalledTimes(1)
-    await fireEvent.press(screen.getByLabelText('View: Full screen'))
+    await fireEvent.press(screen.getByLabelText('View: Full'))
     expect(onSelectGame).toHaveBeenLastCalledWith('wh')
     await fireEvent.press(screen.getByLabelText('Back to Settings'))
-    expect(screen.getByText('Full screen')).toBeTruthy()
+    expect(screen.getByText('Full')).toBeTruthy()
   })
 
-  it('shows the Game on screen over the stored one (a deep link always opens Full screen)', async () => {
+  it('shows the Game on screen over the stored one (a deep link always opens Full)', async () => {
     mockedGetStoredGame.mockResolvedValue('pick')
     await renderModal({currentGame: 'wh'})
-    expect(await screen.findByText('Full screen')).toBeTruthy()
+    expect(await screen.findByText('Full')).toBeTruthy()
     await openGameplay()
-    expect(selected('View: Full screen')).toBe(true)
+    expect(selected('View: Full')).toBe(true)
   })
 })
 

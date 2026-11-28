@@ -376,6 +376,14 @@ exports[`Play screen renders a Question 1`] = `
         | zIndex: 600
         <View>
           | transform: [{"translateY":0}]
+          <Text>
+            | color: "#6b6d82"
+            | fontFamily: "golos-text"
+            | fontSize: 10.5
+            | lineHeight: 14
+            | paddingBottom: 7
+            | textAlign: "center"
+            "Tap or swipe"
           <View>
             | paddingBottom: 10
             | paddingInline: 14
@@ -593,6 +601,14 @@ exports[`Play screen renders a Question in the Dark Theme Display setting 1`] = 
         | zIndex: 600
         <View>
           | transform: [{"translateY":0}]
+          <Text>
+            | color: "#9698af"
+            | fontFamily: "golos-text"
+            | fontSize: 10.5
+            | lineHeight: 14
+            | paddingBottom: 7
+            | textAlign: "center"
+            "Tap or swipe"
           <View>
             | paddingBottom: 10
             | paddingInline: 14
@@ -1120,17 +1136,9 @@ exports[`Play screen renders the Pick a Card deck before a deal 1`] = `
                       <Text>
                         | color: "#f5f5f5"
                         "CARDS"
-              <View accessibilityRole="button" accessibilityLabel="Tap to pick a card" accessibilityState={}>
+              <View>
                 | height: 40
-                | justifyContent: "center"
                 | marginTop: 28
-                <Text>
-                  | color: "#6b6d82"
-                  | fontFamily: "golos-text"
-                  | fontSize: 12.25
-                  | lineHeight: 17.5
-                  | opacity: 1
-                  "Tap to pick a card"
       <View>
         | bottom: 0
         | insetInline: 0
@@ -1139,6 +1147,14 @@ exports[`Play screen renders the Pick a Card deck before a deal 1`] = `
         | zIndex: 600
         <View>
           | transform: [{"translateY":0}]
+          <Text>
+            | color: "#6b6d82"
+            | fontFamily: "golos-text"
+            | fontSize: 10.5
+            | lineHeight: 14
+            | paddingBottom: 7
+            | textAlign: "center"
+            "Tap or swipe"
           <View>
             | paddingBottom: 10
             | paddingInline: 14

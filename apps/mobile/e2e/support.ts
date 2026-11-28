@@ -153,7 +153,7 @@ export async function pickLanguage(screen: Screen, to: Language, onMenuOpen?: ()
 }
 
 /** Opens Settings from the landing, picks a View on the Gameplay page, and closes it. */
-export async function pickView(screen: Screen, view: 'Card' | 'Full screen') {
+export async function pickView(screen: Screen, view: 'Card' | 'Full') {
   const segment = button(
     screen,
     `${t('settings.view')}: ${t(view === 'Card' ? 'settings.viewCard' : 'settings.viewFullScreen')}`

@@ -23,7 +23,7 @@ const CARDS = [
 test('A Mandarin and a Japanese card render, in Light and in Dark', async (fixtures) => {
   const {app, screen} = fixtures
   await launchClean(fixtures)
-  await pickView(screen, 'Full screen')
+  await pickView(screen, 'Full')
   for (const theme of ['Light', 'Dark'] as const) {
     await pickTheme(screen, theme)
     for (const card of CARDS) {
