@@ -304,4 +304,46 @@ describe('QuestionText — unified 50/50 split sizing', () => {
 
     expect(shortSize).toBeGreaterThan(longSize)
   })
+
+  it('ignores a superseded single-language swap callback after switching to Split', async () => {
+    const Reanimated = jest.requireMock<{withTiming: jest.Mock}>('react-native-reanimated')
+    const pending: Array<(finished?: boolean) => void> = []
+    const origWithTiming = Reanimated.withTiming
+    Reanimated.withTiming = jest.fn(
+      (to: number, _cfg?: unknown, cb?: (finished?: boolean) => void) => {
+        if (cb) pending.push(cb)
+        return to
+      }
+    )
+
+    try {
+      const {rerender} = await render(
+        <QuestionText text="Hello" language="en" questionKey="q-1" box={box} />
+      )
+      // Start a Single EN → ES swap; hold its midpoint callback.
+      await rerender(<QuestionText text="Hola" language="es" questionKey="q-1" box={box} />)
+      const staleCallbacks = pending.splice(0)
+      expect(staleCallbacks.length).toBeGreaterThan(0)
+
+      // Switch to Split before the stale single-swap callback runs.
+      await rerender(
+        <QuestionText
+          text="Hola"
+          language="es"
+          questionKey="q-1"
+          box={box}
+          secondaries={[{language: 'en', text: 'Hello'}]}
+        />
+      )
+
+      // Deliver the stale single-swap callback with finished=true: Split must stay intact.
+      await act(async () => {
+        for (const cb of staleCallbacks) cb(true)
+      })
+      expect(screen.getByText('Hola')).toBeTruthy()
+      expect(screen.getByText('Hello')).toBeTruthy()
+    } finally {
+      Reanimated.withTiming = origWithTiming
+    }
+  })
 })
