@@ -3,7 +3,8 @@
 #
 # Each device runs the e2e/store-screens.e2e.ts flow and writes its frames to
 # store-assets/<name>/NN-*.png. The app must already be installed on each device
-# (see e2e/README.md for the build step).
+# (see e2e/README.md for the build step; build with EXPO_PUBLIC_HIDE_STATUS_BAR=true
+# to omit the OS time/signal/battery row from store captures).
 #
 # Usage:
 #   DEVICES="<device>:<name> ..." pnpm -F mobile screenshots

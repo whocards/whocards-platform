@@ -32,6 +32,7 @@ import {PressableScale} from '@/components/pressable-scale'
 import {ScreenBackground} from '@/components/screen-background'
 import {SecondaryButton} from '@/components/secondary-button'
 import {SettingsModal} from '@/components/settings-modal'
+import {env} from '@/env'
 import {useInternalMarker} from '@/hooks/use-internal-marker'
 import {useThemeSetting} from '@/hooks/use-theme-setting'
 import {getStoredGame} from '@/lib/game-store'
@@ -336,7 +337,7 @@ export default function LandingScreen() {
           — it needs its own local override: the root `_layout.tsx` default is a fixed
           `style="light"` (white icons) for the always-dark Play/Pick a Card screens,
           which would go invisible over the near-white `canvasLight` background. */}
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <StatusBar style={isDark ? 'light' : 'dark'} hidden={env.EXPO_PUBLIC_HIDE_STATUS_BAR} />
       <SafeAreaView testID="library-safe-area" style={libraryContainerStyle}>
         <View className="flex-1 items-center justify-center">
           {/* Hidden dev marker (issue #178): a long-press on the wordmark toggles a

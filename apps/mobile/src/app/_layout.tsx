@@ -14,6 +14,7 @@ import {ErrorBoundary} from '@/components/error-boundary'
 import {questionFontFamily} from '@/components/question-text'
 import {PlayTransitionOverlay} from '@/components/play-transition-overlay'
 import {VersionGate} from '@/components/version-gate'
+import {env} from '@/env'
 import {setColorScheme, useColorScheme} from '@/lib/color-scheme'
 import {getDeviceId} from '@/lib/device-id'
 import {setUiLanguage, useUiLanguage} from '@/lib/i18n'
@@ -50,6 +51,8 @@ void SplashScreen.preventAutoHideAsync()
 // Android fades the splash out over 400ms by default, so its logo would ghost over the landing's moving one.
 SplashScreen.setOptions({duration: 0})
 
+const HIDE_STATUS_BAR = env.EXPO_PUBLIC_HIDE_STATUS_BAR
+
 export default function RootLayout() {
   useEffect(() => {
     const fallback = setTimeout(() => void SplashScreen.hideAsync(), 1500)
@@ -81,6 +84,7 @@ export default function RootLayout() {
             contentStyle: {backgroundColor: isDark ? colors.darkest : colors.canvasLight},
             // iOS asks the native-stack screen for its bar style, whose default follows the device, not the Theme.
             statusBarStyle: Platform.OS === 'ios' ? (isDark ? 'light' : 'dark') : undefined,
+            statusBarHidden: HIDE_STATUS_BAR,
             animation: 'none',
           }}
         />
@@ -94,7 +98,7 @@ export default function RootLayout() {
           that actually themes (Library, Play, Pick a Card) sets its own local
           `<StatusBar>` (expo-status-bar: "last mounted wins, revert on unmount"),
           so this only matters for the brief window before one of those mounts. */}
-      <StatusBar style="light" />
+      <StatusBar style="light" hidden={HIDE_STATUS_BAR} />
       {/* ErrorBoundary outermost so it catches render throws from anywhere below,
           including PostHogProvider itself. PostHog autocapture wraps the navigator
           only when a client exists (key configured); the client is disabled in dev.

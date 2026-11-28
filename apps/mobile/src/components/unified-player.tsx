@@ -30,6 +30,7 @@ import {ScreenBackground} from '@/components/screen-background'
 import {SettingsModal, SHEET_CLOSE_MS} from '@/components/settings-modal'
 import type {ShareFormat} from '@/components/share-modal'
 import {ShareModal} from '@/components/share-modal'
+import {env} from '@/env'
 import {usePlayerChrome} from '@/hooks/use-player-chrome'
 import {useReviewPrompt} from '@/hooks/use-review-prompt'
 import {useThemeSetting} from '@/hooks/use-theme-setting'
@@ -1780,7 +1781,7 @@ export const UnifiedPlayer = ({
           <ScreenBackground table>{null}</ScreenBackground>
         </Animated.View>
 
-        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <StatusBar style={isDark ? 'light' : 'dark'} hidden={env.EXPO_PUBLIC_HIDE_STATUS_BAR} />
 
         {/* Layout box measurer matching both Games' exact chrome padding. */}
         <View
