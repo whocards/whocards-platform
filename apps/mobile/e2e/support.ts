@@ -4,6 +4,7 @@ import type {Locator, Screen, TestFixtures} from 'e2e'
 import {expect} from 'e2e'
 
 import en from '../src/i18n/en.json'
+import es from '../src/i18n/es.json'
 import he from '../src/i18n/he.json'
 import jp from '../src/i18n/jp.json'
 import zh from '../src/i18n/zh.json'
@@ -11,8 +12,8 @@ import {NATIVE_LANGUAGE_NAMES} from '../src/lib/language-names'
 
 export type Fixtures = TestFixtures & {device: Device}
 
-const CATALOGS: Record<string, Partial<Record<keyof typeof en, string>>> = {en, he, jp, zh}
-export type Language = 'en' | 'he' | 'jp' | 'zh'
+const CATALOGS: Record<string, Partial<Record<keyof typeof en, string>>> = {en, es, he, jp, zh}
+export type Language = 'en' | 'es' | 'he' | 'jp' | 'zh'
 // The app follows the device (English in the simulators) until a flow picks a Language.
 let uiLanguage: Language = 'en'
 
@@ -171,6 +172,30 @@ export async function pickView(screen: Screen, view: 'Card' | 'Full') {
 /** Opens Settings from the landing, taps a Theme segment, and closes it. */
 export async function pickTheme(screen: Screen, theme: 'System' | 'Light' | 'Dark') {
   await openSettings(screen)
+  await pause(500)
   await button(screen, `${t('settings.theme')}: ${t(`settings.theme${theme}`)}`).tap()
+  await pause(400)
+  await closeSettings(screen)
+}
+
+/** Opens Settings → Gameplay, picks a Second language (or None), and closes Settings. */
+export async function pickSecondLanguage(screen: Screen, to: Language | null) {
+  const trigger = picker(screen, t('settings.secondLanguage'))
+  const option = button(screen, to ? languageName(to) : t('settings.none'))
+  await openSettings(screen)
+  await tapUntil(button(screen, t('settings.gameplay')), trigger)
+  await tapUntil(trigger, option)
+  await option.tap()
+  await button(screen, t('settings.backToSettings')).tap()
+  await closeSettings(screen)
+}
+
+/** Opens Settings → Gameplay, flips Tabletop mode, and closes Settings. */
+export async function toggleTabletop(screen: Screen) {
+  const toggle = screen.getByRole('switch', t('settings.tabletop'))
+  await openSettings(screen)
+  await tapUntil(button(screen, t('settings.gameplay')), toggle)
+  await toggle.tap()
+  await button(screen, t('settings.backToSettings')).tap()
   await closeSettings(screen)
 }

@@ -287,13 +287,11 @@ export const ShareModal = ({
             const isPending = pending === row.format
             const disabled = pending !== null && !isPending
             // The Settings sheet's dividers: a line under every row but the last.
-            const divider = `border-gray-lighter dark:border-white/10 min-h-14 ${index < rows.length - 1 ? 'border-b' : ''}`
+            // Fixed h-14 keeps the row height identical when "Ask someone" swaps to the input + Send pill.
+            const divider = `border-gray-lighter dark:border-white/10 h-14 ${index < rows.length - 1 ? 'border-b' : ''}`
             if (row.format === 'ask' && askOpen) {
               return (
-                <View
-                  key={row.format}
-                  className={`flex-row items-center gap-3 px-5 py-2 ${divider}`}
-                >
+                <View key={row.format} className={`flex-row items-center gap-3 px-5 ${divider}`}>
                   <Ionicons name={row.icon} size={22} color={iconColor} />
                   <TextInput
                     value={askerName}
@@ -307,14 +305,14 @@ export const ShareModal = ({
                     maxLength={ASKER_NAME_MAX}
                     returnKeyType="send"
                     accessibilityLabel={t('share.namePlaceholder')}
-                    className="text-darker dark:text-white font-sans text-lg flex-1 py-2"
+                    className="text-darker dark:text-white font-sans text-lg flex-1 py-0"
                   />
                   <Pressable
                     onPress={sendAsk}
                     accessibilityRole="button"
                     accessibilityLabel={t('share.sendAsk')}
                     hitSlop={8}
-                    className="active:bg-yellow-500 rounded-full bg-yellow-400 px-4 py-2"
+                    className="active:bg-yellow-500 rounded-full bg-yellow-400 px-4 py-1.5"
                   >
                     <Text className="text-darker font-sans text-base">{t('share.send')}</Text>
                   </Pressable>
@@ -329,7 +327,7 @@ export const ShareModal = ({
                 accessibilityRole="button"
                 accessibilityLabel={row.label}
                 accessibilityState={{disabled, busy: isPending}}
-                className={`flex-row items-center gap-3 px-5 py-2 ${divider} ${disabled ? 'opacity-40' : ''}`}
+                className={`flex-row items-center gap-3 px-5 ${divider} ${disabled ? 'opacity-40' : ''}`}
               >
                 <Ionicons name={row.icon} size={22} color={iconColor} />
                 <Text className="text-darker dark:text-white font-sans text-lg">{row.label}</Text>
