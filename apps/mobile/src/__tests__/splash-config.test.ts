@@ -8,6 +8,7 @@
  */
 import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
+import {colors} from '@whocards/tokens'
 
 import {SPLASH_LOGO_WIDTH} from '@/lib/splash-logo'
 
@@ -16,6 +17,8 @@ import appJson from '../../app.json'
 type SplashOptions = {
   image: string
   imageWidth: number
+  backgroundColor: string
+  dark?: {backgroundColor?: string}
   android?: {image?: string; imageWidth?: number}
 }
 
@@ -41,5 +44,10 @@ describe('splash config', () => {
     const {width, height} = pngSize(join(__dirname, '../../', splash.image))
     const w = SPLASH_LOGO_WIDTH.android
     expect(Math.hypot(w, (w * height) / width)).toBeLessThanOrEqual(192)
+  })
+
+  it('follows the phone’s appearance with the landing’s Light and Dark canvases', () => {
+    expect(splash.backgroundColor).toBe(colors.canvasLight)
+    expect(splash.dark).toEqual({backgroundColor: colors.darkest})
   })
 })
