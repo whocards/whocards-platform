@@ -3,7 +3,7 @@ import {useEffect, useState} from 'react'
 import {StyleSheet, Text, View} from 'react-native'
 import {SafeAreaView} from 'react-native-safe-area-context'
 import type {GameId} from '@whocards/decks'
-import {DEFAULT_GAME, getDeck, isPoolBacked} from '@whocards/decks'
+import {getDeck, isPoolBacked} from '@whocards/decks'
 
 import {ScreenBackground} from '@/components/screen-background'
 import {UnifiedPlayer} from '@/components/unified-player'
@@ -22,10 +22,10 @@ export default function PlayScreen() {
   const deck = getDeck(slug)
   const t = useT()
 
-  // Deep links (`?q=`) always open Classic so shared links & screenshots stay reproducible.
+  // Deep links (`?q=`) always open Full screen so shared links & screenshots stay reproducible.
   const isDeepLink = typeof q === 'string'
   const [initialGame, setInitialGame] = useState<GameId | null>(() =>
-    isDeepLink ? DEFAULT_GAME : peekPendingTargetGame()
+    isDeepLink ? 'wh' : peekPendingTargetGame()
   )
 
   useEffect(() => {

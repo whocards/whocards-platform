@@ -45,11 +45,23 @@ A **paid** Game scoped to one player: it draws against _that player's own_ answe
 _Avoid_: my game, private game, solo game
 
 **Pick a Card**:
-A Game whose draw ritual is an explicit deal: the player draws each Card deliberately (a "Pick a card" action; later, tapping a face-down spread) and moving on returns them to the draw, not straight to another Card. Same non-repeating draw policy and answered-set scope as the Game it sits over; only the ritual of reaching the next Card differs. Access tier `unlock`.
+A Game whose draw ritual is an explicit deal: the player draws each Card deliberately (a "Pick a card" action; later, tapping a face-down spread) and moving on returns them to the draw, not straight to another Card. Same non-repeating draw policy and answered-set scope as the Game it sits over; only the ritual of reaching the next Card differs. Free for good. Code id `pick`; players see it as the **Card** View.
 _Avoid_: card mode, deal mode, draw mode
 
+**View**:
+How players choose between the two draw-ritual Games: **Card** (Pick a Card's draw ritual, code id `pick`, the default for new players) or **Full screen** (one Question after another, code id `wh`). It names a Game choice in player-facing copy, not a Display setting: switching View switches the Game.
+_Avoid_: Classic, mode, layout
+
+**Card** (View):
+The View that plays the Pick a Card Game. Not to be confused with a Card, the rendered Question.
+_Avoid_: Pick a Card (as the name players see), card mode
+
+**Full screen** (View):
+The View that plays the Game with code id `wh`: Questions one after another, filling the screen. Shared links always open in it.
+_Avoid_: Classic, swipe mode
+
 **Display setting**:
-A per-Device presentation choice — which languages a Card shows, how a Card animates — that never affects which Card is drawn or whose progress is remembered. Display settings compose freely with any Game. Showing a Question in a primary language plus one secondary language (reduced from up to two by issue #176) is a Display setting; Pick a Card is not (it changes the draw ritual, so it is a Game).
+A per-Device presentation choice — which languages a Card shows, how a Card animates — that never affects which Card is drawn or whose progress is remembered. Display settings compose freely with any Game. Showing a Question in a primary language plus one secondary language (reduced from up to two by issue #176) is a Display setting; the View is not (it changes the draw ritual, so it is a Game).
 _Avoid_: mode, preference (unqualified), option
 
 **Offline play**:

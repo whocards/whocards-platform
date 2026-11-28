@@ -17,14 +17,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import {useSafeAreaInsets} from 'react-native-safe-area-context'
 import type {GameId, NavAction, NavState, PickPhase, QuestionSet} from '@whocards/decks'
-import {
-  DEFAULT_GAME,
-  getInitialNav,
-  getInitialPick,
-  navReducer,
-  pickReducer,
-  shuffle,
-} from '@whocards/decks'
+import {getInitialNav, getInitialPick, navReducer, pickReducer, shuffle} from '@whocards/decks'
 import {trackEvent} from '@whocards/observability'
 import {createViewTracker, EVENTS, eventsFor, GAMES, track} from '@whocards/observability/events'
 import type {ShareEventName} from '@whocards/observability/events'
@@ -358,7 +351,7 @@ export const UnifiedPlayer = ({
       // Like a cold link: any `q` opens Classic, a removed one on a fresh shuffle.
       if (link.q) {
         lastNavActionRef.current = {type: 'reset', startId: link.q}
-        setGame(DEFAULT_GAME)
+        setGame('wh')
         morph.set(0)
         dispatch({type: 'classic_nav', action: {type: 'reset', startId: link.q}})
       }
