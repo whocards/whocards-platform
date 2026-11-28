@@ -507,6 +507,7 @@ export const UnifiedPlayer = ({
     chromeProgress,
     chromeShown,
     revealChrome,
+    toggleChrome,
     bottomBarH,
     onBottomBarLayout,
     bottomChromeStyle,
@@ -1350,7 +1351,7 @@ export const UnifiedPlayer = ({
     if (classicPeerDir === 0) setPeerContentH(0)
   }, [classicPeerDir])
 
-  const revealChromeStable = useCallback(() => revealChrome(), [revealChrome])
+  const toggleChromeStable = useCallback(() => toggleChrome(), [toggleChrome])
   const impactMediumOnJS = useCallback(() => impact('medium'), [])
   const setPeerDirOnJS = useCallback((dir: -1 | 0 | 1) => setClassicPeerDir(dir), [])
   const commitClassicNext = useCallback(() => animateClassicStep(1, true), [animateClassicStep])
@@ -1401,13 +1402,13 @@ export const UnifiedPlayer = ({
       .withTestId('question-tap')
       .onStart((event) => {
         'worklet'
-        if (event.y > menuZoneTop) runOnJS(revealChromeStable)()
+        if (event.y > menuZoneTop) runOnJS(toggleChromeStable)()
         else runOnJS(goNext)()
       })
 
     return Gesture.Race(tap, pan)
   }, [
-    revealChromeStable,
+    toggleChromeStable,
     isAtFirstSV,
     classicBusy,
     setPeerDirOnJS,
@@ -1442,7 +1443,7 @@ export const UnifiedPlayer = ({
       .withTestId('table-tap')
       .onStart(() => {
         'worklet'
-        runOnJS(revealChromeStable)()
+        runOnJS(toggleChromeStable)()
       })
     const pan = Gesture.Pan()
       .withTestId('card-pan')
@@ -1515,7 +1516,7 @@ export const UnifiedPlayer = ({
       })
     return Gesture.Race(tap, pan)
   }, [
-    revealChromeStable,
+    toggleChromeStable,
     onCard,
     dealt,
     pickOffscreen,

@@ -26,13 +26,16 @@ export const usePlayerChrome = (initialBarH = 0) => {
   const reduceMotion = useReducedMotion()
   const chromeProgress = useSharedValue(1)
   const [chromeShown, setChromeShown] = useState(true)
+  const chromeShownRef = useRef(true)
   // Seeded on a Game switch, so the incoming player lays out once, where the outgoing one stood.
   const [bottomBarH, setBottomBarH] = useState(initialBarH)
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const setChromeVisible = useCallback(
     (to: number) => {
-      setChromeShown(to === 1)
+      const shown = to === 1
+      chromeShownRef.current = shown
+      setChromeShown(shown)
       chromeProgress.set(withTiming(to, {duration: reduceMotion ? 0 : 300}))
     },
     [chromeProgress, reduceMotion]
@@ -43,6 +46,15 @@ export const usePlayerChrome = (initialBarH = 0) => {
     if (hideTimer.current) clearTimeout(hideTimer.current)
     hideTimer.current = setTimeout(() => setChromeVisible(0), CHROME_HIDE_MS)
   }, [setChromeVisible])
+
+  const toggleChrome = useCallback(() => {
+    if (chromeShownRef.current) {
+      if (hideTimer.current) clearTimeout(hideTimer.current)
+      setChromeVisible(0)
+      return
+    }
+    revealChrome()
+  }, [revealChrome, setChromeVisible])
 
   // Chrome starts shown (initial state), so mount only has to arm the auto-hide.
   useEffect(() => {
@@ -66,6 +78,7 @@ export const usePlayerChrome = (initialBarH = 0) => {
     chromeProgress,
     chromeShown,
     revealChrome,
+    toggleChrome,
     bottomBarH,
     onBottomBarLayout,
     bottomChromeStyle,
