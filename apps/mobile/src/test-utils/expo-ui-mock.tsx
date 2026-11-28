@@ -77,5 +77,3 @@ export const DateTimePicker = ({value, disabled = false, onValueChange}: TimePro
 )
 
 export const preferredColorScheme = (colorScheme: string) => ({colorScheme})
-export const frame = (params: object) => ({frame: params})
-export const presentationSizing = (sizing: string, options?: object) => ({sizing, options})
