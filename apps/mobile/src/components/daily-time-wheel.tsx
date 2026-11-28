@@ -21,6 +21,13 @@ const PERIODS = [
 export const toTwelve = (hour: number) => ({hour: hour % 12 || 12, period: hour < 12 ? 0 : 12})
 export const fromTwelve = (hour: number, period: number) => (hour % 12) + period
 
+const ITEM_HEIGHT = 44
+// Five rows turn the wheel; the outer two are mostly foreshortened air, so the card shows four.
+const CARD_HEIGHT = ITEM_HEIGHT * 4
+// Brighter than the sheet behind it, so the card reads as on top in both themes.
+const CARD_LIGHT = '#ffffff'
+const CARD_DARK = '#3b3949'
+
 type Props = {
   hour: number
   minute: number
@@ -30,7 +37,7 @@ type Props = {
   onClose: () => void
 }
 
-/** Android's Daily question time, like iOS's popover: just the wheels, saved as each settles; a tap outside closes. In a Modal so the wheel never fights the sheet's swipe. */
+/** Android's Daily question time: just the wheels, in Android's centred-dialog spot, saved as each settles; a tap outside closes. In a Modal so the wheel never fights the sheet's swipe. */
 export const DailyTimeWheel = ({hour, minute, uses24Hour, isDark, onChange, onClose}: Props) => {
   const t = useT()
   // Mounted only while open, so each open starts from the saved time.
@@ -44,7 +51,7 @@ export const DailyTimeWheel = ({hour, minute, uses24Hour, isDark, onChange, onCl
   const textColor = isDark ? colors.white : colors.darker
   const wheel = {
     width: 72,
-    itemHeight: 44,
+    itemHeight: ITEM_HEIGHT,
     visibleItemCount: 5,
     itemTextStyle: {color: textColor, fontFamily: 'golos-text', fontSize: 22},
     // The selection band sits over the text, so it must stay see-through.
@@ -68,11 +75,15 @@ export const DailyTimeWheel = ({hour, minute, uses24Hour, isDark, onChange, onCl
           accessibilityLabel={t('a11y.close')}
           onPress={onClose}
           style={StyleSheet.absoluteFill}
-          className="bg-black/20"
+          className="bg-black/40"
         />
         <View
-          className="flex-row items-center gap-2 rounded-3xl px-4 py-2"
-          style={{backgroundColor: isDark ? colors.dark : colors.white}}
+          className="flex-row items-center gap-2 overflow-hidden rounded-2xl px-3"
+          style={{
+            height: CARD_HEIGHT,
+            backgroundColor: isDark ? CARD_DARK : CARD_LIGHT,
+            elevation: 12,
+          }}
         >
           {uses24Hour ? (
             <WheelPicker
