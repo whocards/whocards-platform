@@ -30,11 +30,13 @@ const PAIR_LANGUAGE: Record<Language, Language> = {
 
 // Curated Pool IDs:
 // 59: "Who in your friend or family circle would you like to know better? Why?"
-// 11: "How do you like to be loved?" (short, warm — bilingual & Share "Ask someone")
-// 56: "How were you as a teenager?" (27 chars — playful, crisp in mirrored Tabletop)
+// 11: "How do you like to be loved?" (short, warm — bilingual EN + ES)
+// 12: "What was your last moment of pure joy?" (crisp, uplifting in mirrored Tabletop)
+// 56: "How were you as a teenager?" (playful, inviting in Share "Ask someone")
 const Q_KNOW_BETTER = 59
 const Q_BILINGUAL = 11
-const Q_TABLETOP = 56
+const Q_TABLETOP = 12
+const Q_SHARE = 56
 
 // `pnpm -F mobile screenshots` runs this with STORE_DIR set; optional STORE_LANG localizes the set.
 const shoot = (name: string) => {
@@ -100,7 +102,7 @@ test('Store listing frames', {tags: ['screenshots']}, async (fixtures) => {
   // 04-share: Share sheet open with "Ask someone" expanded (placeholder shown, keyboard closed).
   await launchClean(fixtures)
   if (lang !== 'en') await pickLanguage(screen, lang)
-  await openQuestion(fixtures, Q_BILINGUAL)
+  await openQuestion(fixtures, Q_SHARE)
   await revealControls(screen)
   await tapUntil(button(screen, t('a11y.shareQuestion')), button(screen, t('share.ask')))
   await button(screen, t('share.ask')).tap()
