@@ -769,11 +769,15 @@ export const UnifiedPlayer = ({
     [viewTracker, upcomingCycle, classicBusy]
   )
 
-  const releaseClassicStep = useCallback(() => {
-    classicQueueRef.current = 0
-    setClassicPeerDir(0)
-    classicBusy.set(false)
-  }, [classicBusy])
+  const releaseClassicStep = useCallback(
+    (epoch: number) => {
+      if (epoch !== navEpochRef.current) return
+      classicQueueRef.current = 0
+      setClassicPeerDir(0)
+      classicBusy.set(false)
+    },
+    [classicBusy]
+  )
 
   const animateClassicStep = useCallback(
     (dir: 1 | -1, withHaptic = false) => {
@@ -794,7 +798,7 @@ export const UnifiedPlayer = ({
       const finish = (finished?: boolean) => {
         'worklet'
         if (finished) runOnJS(commitClassicNav)(dir, epoch)
-        else runOnJS(releaseClassicStep)()
+        else runOnJS(releaseClassicStep)(epoch)
       }
       if (turnsClassic) {
         const fullDur = reduceMotion

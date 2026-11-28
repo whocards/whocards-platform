@@ -19,10 +19,17 @@ test('Pick a Card deals a card, puts it down, and Back re-reads it', async (fixt
   await screen.tapAt({x: 200, y: 400})
   await expect(pick).toBeVisible()
 
-  // Above the deck, so the tap only brings the controls back.
-  const deck = await pick.boundingBox()
-  if (!deck) throw new Error('e2e: the pick button has no frame')
-  await screen.tapAt({x: deck.x + deck.width / 2, y: deck.y / 2})
-  await button(screen, 'previous question').tap()
+  // Bring the controls back if they've already auto-hidden (tapping above the deck toggles them).
+  const prev = button(screen, 'previous question')
+  const visible = await prev.waitFor({state: 'visible', timeout: 300}).then(
+    () => true,
+    () => false
+  )
+  if (!visible) {
+    const deck = await pick.boundingBox()
+    if (!deck) throw new Error('e2e: the pick button has no frame')
+    await screen.tapAt({x: deck.x + deck.width / 2, y: deck.y / 2})
+  }
+  await prev.tap()
   await expect(pick).toBeHidden()
 })
