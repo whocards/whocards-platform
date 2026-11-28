@@ -76,8 +76,9 @@ const CARD_Q_RIGHT = 18
 const CARD_Q_BOTTOM = 12
 const CLASSIC_Q_RIGHT = 28
 const CLASSIC_Q_BOTTOM = 20
-// The strip under the Question where a Full screen tap shows the bar instead of moving on.
+// Full screen: a tap below the Question shows the bar instead of moving on; never less than this strip.
 const CHROME_TAP_STRIP = 88
+const MENU_ZONE_GAP = 16
 
 const texture = require('../../assets/images/background.png')
 const DECK_TEXTURE_WAIT_MS = 150
@@ -548,6 +549,14 @@ export const UnifiedPlayer = ({
   )
 
   const [currContentH, setCurrContentH] = useState(0)
+  const stripTop = winHeight - Math.max(CHROME_TAP_STRIP, bottomBarH)
+  // Tabletop's Question fills both halves, so only the strip there.
+  const menuZoneTop = tabletop
+    ? stripTop
+    : Math.min(
+        stripTop,
+        insets.top + measured.height / 2 + (currContentH * classicScale) / 2 + MENU_ZONE_GAP
+      )
   const [peerContentH, setPeerContentH] = useState(0)
 
   // 5B Home ↔ Play vertical rise/drop (1 = below bottom edge, 0 = settled in place).
@@ -1336,8 +1345,7 @@ export const UnifiedPlayer = ({
       .withTestId('question-tap')
       .onStart((event) => {
         'worklet'
-        if (event.y > winHeight - Math.max(CHROME_TAP_STRIP, bottomBarH))
-          runOnJS(revealChromeStable)()
+        if (event.y > menuZoneTop) runOnJS(revealChromeStable)()
         else runOnJS(goNext)()
       })
 
@@ -1353,8 +1361,7 @@ export const UnifiedPlayer = ({
     impactMediumOnJS,
     commitClassicNext,
     commitClassicPrev,
-    winHeight,
-    bottomBarH,
+    menuZoneTop,
     goNext,
   ])
 

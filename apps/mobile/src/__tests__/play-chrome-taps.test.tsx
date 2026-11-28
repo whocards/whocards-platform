@@ -125,6 +125,13 @@ describe.each([
     expect(barShown()).toBe(true)
   })
 
+  it('Full screen: anywhere below the Question shows the bar, except in Tabletop', async () => {
+    await renderPlayer('wh')
+    await tap('question-tap', Dimensions.get('window').height * 0.75)
+    expect(shown()).toBe(tabletop ? TEXTS[1] : TEXTS[0])
+    expect(barShown()).toBe(!tabletop)
+  })
+
   it('Full screen: swipes change the Question without showing the bar', async () => {
     await renderPlayer('wh')
     await swipe('question-pan', -200)
