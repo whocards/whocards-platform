@@ -38,6 +38,8 @@
   "settings.viewFullScreen": "Fuld skærm",
   "settings.none": "Ingen",
   "settings.removeSecondLanguage": "Fjern andet sprog",
+  "settings.timeConfirm": "OK",
+  "settings.timeCancel": "Annuller",
   "settings.secondLanguage": "Andet sprog",
   "settings.tabletop": "Bordtilstand",
   "settings.tabletopHint": "Kan læses fra begge sider af telefonen",

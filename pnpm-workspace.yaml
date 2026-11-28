@@ -95,3 +95,4 @@ auditConfig:
 
 patchedDependencies:
   '@expo/ui@58.0.29': patches/@expo__ui@58.0.29.patch
+  react-native-date-picker@5.0.13: patches/react-native-date-picker@5.0.13.patch

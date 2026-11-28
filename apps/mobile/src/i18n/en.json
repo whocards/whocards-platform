@@ -38,6 +38,8 @@
   "settings.viewFullScreen": "Full screen",
   "settings.none": "None",
   "settings.removeSecondLanguage": "Remove second language",
+  "settings.timeConfirm": "OK",
+  "settings.timeCancel": "Cancel",
   "settings.secondLanguage": "Second language",
   "settings.tabletop": "Tabletop mode",
   "settings.tabletopHint": "Readable from both sides of the phone",

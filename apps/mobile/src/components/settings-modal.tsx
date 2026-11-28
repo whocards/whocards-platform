@@ -1,6 +1,5 @@
 import {Ionicons} from '@expo/vector-icons'
 import {BottomSheet, Host, RNHostView, Switch} from '@expo/ui'
-import {DateTimePicker} from '@expo/ui/community/datetime-picker'
 import type {ReactNode} from 'react'
 import {createContext, useContext, useEffect, useRef, useState} from 'react'
 import {
@@ -26,6 +25,7 @@ import Animated, {
 import {colors} from '@whocards/tokens'
 
 import {Choice} from '@/components/choice'
+import {DailyTime} from '@/components/daily-time'
 import {SegmentedControl} from '@/components/segmented-control'
 import {useIsDark} from '@/lib/color-scheme'
 import {buildFeedbackUrl} from '@/lib/feedback-url'
@@ -80,9 +80,6 @@ const SHEET_MAX_HEIGHT_RATIO = 0.8
 export const SHEET_CLOSE_MS = 720
 
 const languageName = (code: string) => NATIVE_LANGUAGE_NAMES[code] ?? getLanguageName(code) ?? code
-
-const formatTime = ({hour, minute}: Pick<DailySetting, 'hour' | 'minute'>) =>
-  `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
 
 type SettingsModalProps = {
   visible: boolean
@@ -314,8 +311,6 @@ export const SettingsModal = ({
   const [cardAnimation, setCardAnimation] = useState<CardAnimation>('slide')
   const [daily, setDaily] = useState<DailySetting>({enabled: true, hour: DAILY_HOUR, minute: 0})
   const [allowed, setAllowed] = useState(true)
-  // Android's time picker is a dialog, opened from the time pill.
-  const [timeOpen, setTimeOpen] = useState(false)
   const mounted = useRef(false)
 
   // Reload on every open: another screen's sheet may have changed them since.
@@ -464,30 +459,12 @@ export const SettingsModal = ({
                     trailing="switch"
                   >
                     {/* Off disables the time, never removes it: the row must not jump. */}
-                    {Platform.OS === 'android' ? (
-                      <Pressable
-                        onPress={() => setTimeOpen(true)}
-                        disabled={!daily.enabled}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('settings.time', {time: formatTime(daily)})}
-                        accessibilityState={{disabled: !daily.enabled}}
-                        className={`${PILL} px-3 py-1.5 ${daily.enabled ? '' : 'opacity-40'}`}
-                      >
-                        <Text className="text-darker dark:text-white font-sans text-base font-semibold">
-                          {formatTime(daily)}
-                        </Text>
-                      </Pressable>
-                    ) : (
-                      <DateTimePicker
-                        value={time}
-                        mode="time"
-                        display="compact"
-                        disabled={!daily.enabled}
-                        themeVariant={isDark ? 'dark' : 'light'}
-                        accentColor={accent(isDark)}
-                        onValueChange={(_, date) => changeTime(date)}
-                      />
-                    )}
+                    <DailyTime
+                      value={time}
+                      enabled={daily.enabled}
+                      onChange={changeTime}
+                      isDark={isDark}
+                    />
                     <Toggle
                       label={t('settings.dailyQuestion')}
                       value={daily.enabled}
@@ -498,19 +475,6 @@ export const SettingsModal = ({
                       isDark={isDark}
                     />
                   </Row>
-                  {timeOpen ? (
-                    <DateTimePicker
-                      value={time}
-                      mode="time"
-                      is24Hour
-                      themeVariant={isDark ? 'dark' : 'light'}
-                      onValueChange={(_, date) => {
-                        setTimeOpen(false)
-                        changeTime(date)
-                      }}
-                      onDismiss={() => setTimeOpen(false)}
-                    />
-                  ) : null}
                   {daily.enabled && !allowed ? (
                     <Pressable
                       onPress={() => void allowNotifications().catch(() => {})}

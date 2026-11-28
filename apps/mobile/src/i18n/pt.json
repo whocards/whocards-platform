@@ -38,6 +38,8 @@
   "settings.viewFullScreen": "Ecrã inteiro",
   "settings.none": "Nenhum",
   "settings.removeSecondLanguage": "Remover segundo idioma",
+  "settings.timeConfirm": "OK",
+  "settings.timeCancel": "Cancelar",
   "settings.secondLanguage": "Segundo idioma",
   "settings.tabletop": "Modo mesa",
   "settings.tabletopHint": "Legível dos dois lados do telemóvel",

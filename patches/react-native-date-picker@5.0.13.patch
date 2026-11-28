@@ -1,0 +1,36 @@
+diff --git a/android/build.gradle b/android/build.gradle
+index b2803c4f830c53c52831695190c30e5f0a803ddd..466c0369bc3472ee96f5473167bba5569b725bc0 100644
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -37,6 +37,7 @@ android {
+         targetSdkVersion safeExtGet('targetSdkVersion', 25)
+         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+         buildConfigField "boolean", "IS_NEW_ARCHITECTURE_ENABLED", isNewArchitectureEnabled().toString()
++        consumerProguardFiles 'consumer-rules.pro'
+     }
+ 
+     sourceSets {
+@@ -48,11 +49,8 @@ android {
+             }
+         }
+     }
+-    buildTypes {
+-        release {
+-            minifyEnabled false
+-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+-        }
++    buildFeatures {
++        buildConfig true
+     }
+ }
+ 
+diff --git a/android/consumer-rules.pro b/android/consumer-rules.pro
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b13a2a97638202aeb515c7f58e460bc65a577bc
+--- /dev/null
++++ b/android/consumer-rules.pro
+@@ -0,0 +1,4 @@
++# Release builds with R8: the module and time4j are reached by name (JNI, ServiceLoader).
++-keep class com.henninghall.date_picker.** { *; }
++-keep class net.time4j.** { *; }
++-dontwarn net.time4j.**

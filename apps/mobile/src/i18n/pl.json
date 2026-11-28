@@ -38,6 +38,8 @@
   "settings.viewFullScreen": "Pełny ekran",
   "settings.none": "Brak",
   "settings.removeSecondLanguage": "Usuń drugi język",
+  "settings.timeConfirm": "OK",
+  "settings.timeCancel": "Anuluj",
   "settings.secondLanguage": "Drugi język",
   "settings.tabletop": "Tryb stołowy",
   "settings.tabletopHint": "Czytelne z obu stron telefonu",
