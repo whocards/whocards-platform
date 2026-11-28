@@ -351,7 +351,7 @@ export const UnifiedPlayer = ({
         setLanguage(link.lang)
       }
       // Like a cold link: any `q` opens Classic, a removed one on a fresh shuffle.
-      if (link.q) {
+      if (link.q !== undefined) {
         lastNavActionRef.current = {type: 'reset', startId: link.q}
         setGame('wh')
         morph.set(0)
@@ -875,7 +875,8 @@ export const UnifiedPlayer = ({
     if (!move) return
     pickAfterCommit.current = null
     requestAnimationFrame(move)
-  }, [questionId, phase])
+    // idx too: a shuffle can repeat a Question across a cycle boundary, and the move must still release.
+  }, [questionId, phase, idx])
 
   const pickTurnUpAfterCommit = useCallback(
     (duration: number) => {

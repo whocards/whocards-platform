@@ -141,7 +141,8 @@ export const ShareModal = ({
   useEffect(() => {
     if (!visible) return
     sessionRef.current += 1
-    void getStoredAskerName().then(setAskerName)
+    // Never over a name typed while the read was pending.
+    void getStoredAskerName().then((saved) => setAskerName((typed) => typed || saved))
   }, [visible])
 
   // Clear stale state whenever the sheet is (re)opened for a (possibly new) card.
@@ -152,6 +153,7 @@ export const ShareModal = ({
       setPending(null)
       setError(null)
       setAskOpen(false)
+      setAskerName('')
     }
   }
 

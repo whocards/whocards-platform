@@ -17,7 +17,9 @@ let cache: boolean | undefined
 export const getStoredTabletopMode = async (): Promise<boolean> => {
   if (cache !== undefined) return cache
 
-  const stored = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null)
+  const stored = await AsyncStorage.getItem(STORAGE_KEY).catch(() => undefined)
+  // A failed read isn't cached, so the next call retries storage.
+  if (stored === undefined) return false
   cache = stored === 'true'
   return cache
 }
