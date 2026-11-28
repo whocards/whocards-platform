@@ -22,16 +22,13 @@ export default function PlayScreen() {
   const deck = getDeck(slug)
   const t = useT()
 
-  // Deep links (`?q=`) always open Full screen so shared links & screenshots stay reproducible.
-  const isDeepLink = typeof q === 'string'
-  const [initialGame, setInitialGame] = useState<GameId | null>(() =>
-    isDeepLink ? 'wh' : peekPendingTargetGame()
-  )
+  // A deep link (`?q=`) opens in the player's stored view, like any other way into Play.
+  const [initialGame, setInitialGame] = useState<GameId | null>(peekPendingTargetGame)
 
   useEffect(() => {
-    if (isDeepLink || initialGame !== null) return
+    if (initialGame !== null) return
     void getStoredGame().then(setInitialGame)
-  }, [isDeepLink, initialGame])
+  }, [initialGame])
 
   if (!deck) {
     return (

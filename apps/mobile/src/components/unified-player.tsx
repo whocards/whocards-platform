@@ -347,7 +347,7 @@ export const UnifiedPlayer = ({
   const navEpochRef = useRef(0)
   const cancelInFlightRef = useRef<() => void>(() => {})
 
-  // Warm deep link handling for both Games (deep links always show Classic).
+  // Warm deep link handling for both Games: the link's Question opens face up in the current view.
   useEffect(() => {
     const sub = Linking.addEventListener('url', ({url}) => {
       const link = parsePlayLink(url)
@@ -356,13 +356,13 @@ export const UnifiedPlayer = ({
         linkLanguageEpochRef.current += 1
         setLanguage(link.lang)
       }
-      // Like a cold link: any `q` opens Classic, a removed one on a fresh shuffle.
+      // Like a cold link: any `q` opens that Question, a removed one on a fresh shuffle.
       if (link.q !== undefined) {
         navEpochRef.current += 1
         cancelInFlightRef.current()
         lastNavActionRef.current = {type: 'reset', startId: link.q}
-        setGame('wh')
-        morph.set(0)
+        dragX.set(0)
+        cardFlip.set(1)
         dispatch({type: 'classic_nav', action: {type: 'reset', startId: link.q}})
       }
     })
