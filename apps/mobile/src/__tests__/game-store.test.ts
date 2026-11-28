@@ -32,9 +32,9 @@ beforeEach(() => {
 })
 
 describe('game-store', () => {
-  it('falls back to the default game when nothing is stored', async () => {
+  it('starts a fresh install in Card view (pick) when nothing is stored', async () => {
     const {store} = load()
-    expect(await store.getStoredGame()).toBe('wh')
+    expect(await store.getStoredGame()).toBe('pick')
   })
 
   it('persists and retrieves a game under whocards-game', async () => {
@@ -44,16 +44,22 @@ describe('game-store', () => {
     expect(await store.getStoredGame()).toBe('pick')
   })
 
-  it('reads a persisted game from AsyncStorage when the cache is cold', async () => {
+  it('keeps an existing player on their stored Full screen choice', async () => {
     const {store, storage} = load()
-    await storage.setItem('whocards-game', 'pick')
-    expect(await store.getStoredGame()).toBe('pick')
+    await storage.setItem('whocards-game', 'wh')
+    expect(await store.getStoredGame()).toBe('wh')
   })
 
   it('ignores an unknown stored id and falls back to the default', async () => {
     const {store, storage} = load()
     await storage.setItem('whocards-game', 'not-a-game')
-    expect(await store.getStoredGame()).toBe('wh')
+    expect(await store.getStoredGame()).toBe('pick')
+  })
+
+  it('falls back to the default when storage fails, so Play still starts', async () => {
+    const {store, storage} = load()
+    jest.mocked(storage.getItem).mockRejectedValueOnce(new Error('disk'))
+    expect(await store.getStoredGame()).toBe('pick')
   })
 
   it('caches the value: no getItem on repeated reads after a set', async () => {

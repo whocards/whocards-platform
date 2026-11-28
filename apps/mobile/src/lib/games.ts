@@ -11,15 +11,15 @@ export type GameInfo = {
 /** Player-facing Game catalog for the picker. Order is display order. */
 export const GAME_CATALOG: GameInfo[] = [
   {
-    id: 'wh',
-    title: 'Classic',
-    description: 'Swipe through the deck, one question after another.',
+    id: 'pick',
+    title: 'Card',
+    description: 'Draw each card yourself — a fresh deal for every question.',
     tier: 'free',
   },
   {
-    id: 'pick',
-    title: 'Pick a Card',
-    description: 'Draw each card yourself — a fresh deal for every question.',
-    tier: 'unlock',
+    id: 'wh',
+    title: 'Full screen',
+    description: 'Swipe through the deck, one question after another.',
+    tier: 'free',
   },
 ]

@@ -1,7 +1,7 @@
 # ADR-0006: Local entitlement seam before purchases exist
 
 Date: 2026-07-02
-Status: Accepted
+Status: Accepted (amended 2026-11-28: Pick a Card, the Card View, is free for good)
 
 ## Context
 
@@ -21,3 +21,7 @@ Ship the features behind a **local entitlement stub** in the mobile app (`apps/m
 - New paid-tier features ship now and gather usage data before purchases exist.
 - Every player using a paid feature during early access has been told it is a paid feature; the future paywall is expected, not a surprise. Existing early-access users may still warrant grandfathering — that is a product decision for the purchase ADR, and the `reason` field preserves the information needed to make it.
 - The purchase implementation (store choice, receipts, restore, server validation) remains an open, separate ADR; this ADR only fixes the seam's shape and the early-access posture.
+
+## Amendment (2026-11-28)
+
+Pick a Card, shown to players as the Card View, is free for good: its tier is `free`, not `unlock`. The multi-language Display setting and the seam itself are unchanged.

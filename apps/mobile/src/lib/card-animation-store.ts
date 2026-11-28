@@ -13,7 +13,9 @@ let cache: CardAnimation | undefined
 export const getStoredCardAnimation = async (): Promise<CardAnimation> => {
   if (cache !== undefined) return cache
 
-  const stored = await AsyncStorage.getItem(STORAGE_KEY)
+  const stored = await AsyncStorage.getItem(STORAGE_KEY).catch(() => undefined)
+  // A failed read isn't cached, so the next call retries storage.
+  if (stored === undefined) return 'slide'
   cache = stored === 'flip' ? 'flip' : 'slide'
   return cache
 }

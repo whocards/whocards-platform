@@ -5,9 +5,11 @@ import {
   button,
   launchClean,
   pickLanguage,
+  pickView,
   play,
   revealControls,
   startPlay,
+  t,
   tapUntil,
 } from './support'
 
@@ -15,13 +17,14 @@ import {
 test('A card reads left-aligned in English and right-aligned in Hebrew', async (fixtures) => {
   const {app, screen} = fixtures
   await launchClean(fixtures)
+  await pickView(screen, 'Full screen')
   await startPlay(screen)
   await expect(play(screen)).toBeHidden()
   await revealControls(screen)
   await app.screenshot('en-ltr')
 
-  await tapUntil(button(screen, 'exit deck'), play(screen))
-  await pickLanguage(screen, 'English', 'Hebrew')
+  await tapUntil(button(screen, t('a11y.exitDeck')), play(screen))
+  await pickLanguage(screen, 'he')
   await startPlay(screen)
   await revealControls(screen)
   await app.screenshot('he-rtl')

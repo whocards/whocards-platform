@@ -66,4 +66,12 @@ describe('tabletop-store', () => {
     await store.getStoredTabletopMode()
     expect(storage.getItem).not.toHaveBeenCalled()
   })
+
+  it('retries storage after a failed read instead of caching off', async () => {
+    const {store, storage} = load()
+    await storage.setItem('whocards-tabletop-mode', 'true')
+    jest.mocked(storage.getItem).mockRejectedValueOnce(new Error('disk'))
+    expect(await store.getStoredTabletopMode()).toBe(false)
+    expect(await store.getStoredTabletopMode()).toBe(true)
+  })
 })
