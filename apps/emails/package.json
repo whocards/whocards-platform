@@ -25,7 +25,7 @@
     "@whocards/tokens": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "resend": "^6.39.0",
+    "resend": "^6.40.1",
     "zod": "catalog:"
   },
   "devDependencies": {
