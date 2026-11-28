@@ -83,6 +83,8 @@ const CARD_Q_RIGHT = 18
 const CARD_Q_BOTTOM = 12
 const CLASSIC_Q_RIGHT = 28
 const CLASSIC_Q_BOTTOM = 20
+// The strip under the Question where a Full screen tap shows the bar instead of moving on.
+const CHROME_TAP_STRIP = 88
 
 const texture = require('../../assets/images/background.png')
 const DECK_TEXTURE_WAIT_MS = 150
@@ -499,8 +501,14 @@ export const UnifiedPlayer = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [languageReady, onCard, questionId])
 
-  const {chromeShown, revealChrome, bottomBarH, onBottomBarLayout, bottomChromeStyle} =
-    usePlayerChrome()
+  const {
+    chromeProgress,
+    chromeShown,
+    revealChrome,
+    bottomBarH,
+    onBottomBarLayout,
+    bottomChromeStyle,
+  } = usePlayerChrome()
 
   // --- layout geometry: shared between Classic and Pick a Card ---
   const [box, setBox] = useState<{width: number; height: number} | null>(null)
@@ -828,7 +836,6 @@ export const UnifiedPlayer = ({
   const handlePickCard = useCallback(() => {
     if (pickBusy.get()) return
     impact('medium')
-    revealChrome()
     track({name: EVENTS.CARD_PICKED, props: {deck_id: deckSlug, game: GAMES.PICK}})
     pickBusy.set(true)
     flipSign.set(1)
@@ -847,7 +854,7 @@ export const UnifiedPlayer = ({
         }
       )
     )
-  }, [deckSlug, revealChrome, dragX, cardFlip, pickDuration, pickBusy, flipSign, deckPeekSV])
+  }, [deckSlug, dragX, cardFlip, pickDuration, pickBusy, flipSign, deckPeekSV])
 
   const releasePick = useCallback(() => {
     setHeldUnder(undefined)
@@ -1010,7 +1017,6 @@ export const UnifiedPlayer = ({
   }, [deckPeekSV, pickBusy])
 
   const pickGoPrevious = useCallback(() => {
-    revealChrome()
     if (pickBusy.get()) return
     const backDur = pickDuration(MOTION_DURATION.pickBack)
     if (phase === 'pick') {
@@ -1085,7 +1091,6 @@ export const UnifiedPlayer = ({
       )
     }
   }, [
-    revealChrome,
     phase,
     dealt,
     slidesPick,
@@ -1104,23 +1109,21 @@ export const UnifiedPlayer = ({
   ])
 
   const goNext = useCallback(() => {
-    revealChrome()
     if (isPick) {
       if (phase === 'pick') handlePickCard()
       else pickPutDown()
       return
     }
     animateClassicStep(1, false)
-  }, [revealChrome, isPick, phase, handlePickCard, pickPutDown, animateClassicStep])
+  }, [isPick, phase, handlePickCard, pickPutDown, animateClassicStep])
 
   const goPrevious = useCallback(() => {
-    revealChrome()
     if (isPick) {
       pickGoPrevious()
       return
     }
     animateClassicStep(-1, false)
-  }, [revealChrome, isPick, pickGoPrevious, animateClassicStep])
+  }, [isPick, pickGoPrevious, animateClassicStep])
 
   // Exact "?" right/bottom edge coordinates shared between Classic, Card, and PlayTransitionOverlay.
   const cardQRight = winWidth - (cardLeft + cardWidth) + CARD_Q_RIGHT
@@ -1298,10 +1301,6 @@ export const UnifiedPlayer = ({
   const classicGesture = useMemo(() => {
     const pan = Gesture.Pan()
       .withTestId('question-pan')
-      .onBegin(() => {
-        'worklet'
-        runOnJS(revealChromeStable)()
-      })
       .onUpdate((event) => {
         'worklet'
         // Mid-step the running animation owns the Card; the swipe still counts on release.
@@ -1344,7 +1343,8 @@ export const UnifiedPlayer = ({
       .withTestId('question-tap')
       .onStart((event) => {
         'worklet'
-        if (event.y > winHeight - bottomBarH) runOnJS(revealChromeStable)()
+        if (event.y > winHeight - Math.max(CHROME_TAP_STRIP, bottomBarH))
+          runOnJS(revealChromeStable)()
         else runOnJS(goNext)()
       })
 
@@ -1367,24 +1367,27 @@ export const UnifiedPlayer = ({
 
   const swipeAwayPick = useCallback(() => {
     impact('medium')
-    revealChrome()
     pickPutDown()
-  }, [revealChrome, pickPutDown])
+  }, [pickPutDown])
 
   const pickCardTap = useMemo(
     () =>
-      Gesture.Tap().onStart(() => {
-        'worklet'
-        runOnJS(goNext)()
-      }),
+      Gesture.Tap()
+        .withTestId('card-tap')
+        .onStart(() => {
+          'worklet'
+          runOnJS(goNext)()
+        }),
     [goNext]
   )
 
   const pickGesture = useMemo(() => {
-    const tap = Gesture.Tap().onStart(() => {
-      'worklet'
-      runOnJS(revealChromeStable)()
-    })
+    const tap = Gesture.Tap()
+      .withTestId('table-tap')
+      .onStart(() => {
+        'worklet'
+        runOnJS(revealChromeStable)()
+      })
     const pan = Gesture.Pan()
       .withTestId('card-pan')
       .onUpdate((event) => {
@@ -1596,7 +1599,11 @@ export const UnifiedPlayer = ({
       opacity: hidden ? 0 : 1,
       transform: [
         {translateX: interpolate(p, [0, 1], [cardQRight - classicQRight, 0], 'clamp')},
-        {translateY: interpolate(p, [0, 1], [cardQBottom - classicQBottom, 0], 'clamp')},
+        {
+          translateY:
+            interpolate(p, [0, 1], [cardQBottom - classicQBottom, 0], 'clamp') +
+            (1 - p) * interpolate(chromeProgress.get(), [0, 1], [bottomBarH - insets.bottom, 0]),
+        },
         {scale: interpolate(p, [0, 1], [1.08, 1], 'clamp')},
       ],
     }
@@ -2091,8 +2098,10 @@ export const UnifiedPlayer = ({
 
         {/* Single mounted bottom action bar — never remounts on Game switch. */}
         <Animated.View
+          testID="player-chrome"
           pointerEvents={chromeShown ? 'box-none' : 'none'}
           onLayout={onBottomBarLayout}
+          onTouchStart={revealChrome}
           className="absolute inset-x-0 bottom-0"
           style={[{zIndex: 600}, bottomChromeStyle]}
         >

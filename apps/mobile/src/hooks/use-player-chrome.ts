@@ -63,6 +63,7 @@ export const usePlayerChrome = (initialBarH = 0) => {
   }))
 
   return {
+    chromeProgress,
     chromeShown,
     revealChrome,
     bottomBarH,
