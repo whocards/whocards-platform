@@ -59,7 +59,7 @@ import {buildShareCardUrl, buildShareUrl} from '@/lib/share-url'
 import {getStoredTabletopMode} from '@/lib/tabletop-store'
 import {usePlayInsets} from '@/hooks/use-play-insets'
 import {IS_IPHONE_DUO} from '@/lib/iphone-duo'
-import {useStageDimensions} from '@/components/side-safe-area'
+import {useSideBleed, useStageDimensions} from '@/components/side-safe-area'
 
 const SWIPE_THRESHOLD = 60
 const TURN_DRAG = 260
@@ -266,6 +266,7 @@ export const UnifiedPlayer = ({
   const copy = useT()
   const insets = usePlayInsets()
   const {width: winWidth, height: winHeight} = useStageDimensions()
+  const bleed = useSideBleed()
 
   const [game, setGame] = useState<GameId>(initialGame)
   const isPick = game === 'pick'
@@ -914,7 +915,11 @@ export const UnifiedPlayer = ({
     const move = pickAfterCommit.current
     if (!move) return
     pickAfterCommit.current = null
-    requestAnimationFrame(move)
+    // A warm link reset before the frame drops the move, so it can't override the reset's Card.
+    const epoch = navEpochRef.current
+    requestAnimationFrame(() => {
+      if (epoch === navEpochRef.current) move()
+    })
     // idx too: a shuffle can repeat a Question across a cycle boundary, and the move must still release.
   }, [questionId, phase, idx])
 
@@ -1268,8 +1273,9 @@ export const UnifiedPlayer = ({
         }
     startExitTransition({
       kind,
+      // Window coordinates, like a measured logo: the overlay takes the side bleed back off.
       fallbackLogoRect: {
-        x: (winWidth - logoWidth) / 2,
+        x: bleed.left + (winWidth - logoWidth) / 2,
         y: winHeight * 0.36,
         width: logoWidth,
         height: logoHeight,
@@ -1300,6 +1306,7 @@ export const UnifiedPlayer = ({
     measuredDeckWordmark,
     winWidth,
     winHeight,
+    bleed.left,
     bottomBarH,
     homeRise,
   ])
