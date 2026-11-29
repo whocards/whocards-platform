@@ -11,6 +11,7 @@ import {
   button,
   chooseSecondLanguage,
   closeSettings,
+  DEVICE_LANGUAGE,
   launchClean,
   openQuestion,
   picker,
@@ -66,7 +67,7 @@ const expectQuestion = (screen: Screen, q: number, lang: Language, timeout = 10_
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** In Card view, opens the bottom toolbar with a tap on the table above the Card. */
+/** In Card view, opens the bottom toolbar with a tap on the table below the Card. */
 async function showCardBar(screen: Screen) {
   const exit = button(screen, t('a11y.exitDeck'))
   if (
@@ -76,7 +77,10 @@ async function showCardBar(screen: Screen) {
     )
   )
     return
-  await screen.tapAt({x: 200, y: 120})
+  // The folded iPhone Duo's Card reaches almost to the top, so the free table is at the bottom.
+  const stage = await screen.getByTestId('pick-stage').boundingBox()
+  if (!stage) throw new Error('e2e: Card view has no stage')
+  await screen.tapAt({x: stage.x + stage.width / 2, y: stage.y + stage.height * 0.92})
   await expect(exit).toBeVisible({timeout: 3_000})
 }
 
@@ -125,7 +129,7 @@ for (const lang of STORE_LANGS ?? ['en']) {
     // One clean launch per language; each frame after the first only adds to the last one's settings.
     await launchClean(fixtures)
     const launched = Date.now()
-    if (lang !== 'en') await pickLanguage(screen, lang)
+    if (lang !== DEVICE_LANGUAGE) await pickLanguage(screen, lang)
     // The app counts an open 2 s in and asks on the second, so this launch must count for only the first link to bring the prompt.
     await pause(Math.max(0, launched + 2_500 - Date.now()))
 

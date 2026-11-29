@@ -38,8 +38,13 @@ const CATALOGS = {
   zh,
 } satisfies Record<string, Partial<Record<keyof typeof en, string>>>
 export type Language = keyof typeof CATALOGS
-// The app follows the device (English in the simulators) until a flow picks a Language.
-let uiLanguage: Language = 'en'
+// The app follows the device (English in the simulators, or E2E_DEVICE_LANG) until a flow picks a Language.
+const isLanguage = (value: unknown): value is Language =>
+  typeof value === 'string' && Object.hasOwn(CATALOGS, value)
+export const DEVICE_LANGUAGE: Language = isLanguage(process.env.E2E_DEVICE_LANG)
+  ? process.env.E2E_DEVICE_LANG
+  : 'en'
+let uiLanguage: Language = DEVICE_LANGUAGE
 
 /** The app's words for `key` in the Language the flow last picked. */
 export const t = (key: keyof typeof en) => CATALOGS[uiLanguage]?.[key] ?? en[key]
@@ -56,8 +61,8 @@ export const Q5 = /What do you fear most at the moment/
 // iOS reads Play as a link, Android as a plain group; both carry its label.
 export const play = (screen: Screen) => screen.getByLabel(t('home.play'), {exact: true})
 export const button = (screen: Screen, name: string | RegExp) => screen.getByRole('button', name)
-// The Settings sheet has no X, so its Gameplay row tells that it is up.
-export const settingsSheet = (screen: Screen) => picker(screen, t('settings.gameplay'))
+// The Settings sheet has no X, so its Language row tells that it is up (Danish Gameplay is "Spil", the landing's Play).
+export const settingsSheet = (screen: Screen) => picker(screen, t('settings.language'))
 
 const settled = (step: Promise<unknown>) =>
   step.then(
@@ -84,7 +89,7 @@ export async function launchClean({app, device, platform, screen}: Fixtures) {
   // A deep-link prompt a failed flow left up holds every launch after it.
   if (platform === 'ios') await settled(device.alert('dismiss'))
   await app.clearState()
-  uiLanguage = 'en'
+  uiLanguage = DEVICE_LANGUAGE
   await expect(play(screen)).toBeVisible({timeout: 60_000})
 }
 

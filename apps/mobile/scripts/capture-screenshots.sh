@@ -48,6 +48,7 @@ accepted_sizes_for() {
 }
 
 mismatch=0
+failed=0
 
 verify_sizes() {
   local name="$1" dir="$2"
@@ -86,8 +87,10 @@ for entry in $DEVICES; do
   fi
   echo "▶ capturing on $name ($key) to ${dirs[*]}"
   mkdir -p "${dirs[@]}"
-  STORE_DIR="$dir" node scripts/e2e.mjs --device "$key" --tag screenshots store-screens
+  # A failed language must not skip stripping and checking the ones that passed.
+  STORE_DIR="$dir" node scripts/e2e.mjs --device "$key" --tag screenshots store-screens || failed=1
   for d in "${dirs[@]}"; do
+    compgen -G "$d/*.png" >/dev/null || continue
     # Both stores refuse PNGs with an alpha channel, which simctl and screencap both write.
     python3 -c 'import sys; from PIL import Image
 for p in sys.argv[1:]: Image.open(p).convert("RGB").save(p)' "$d"/*.png
@@ -95,6 +98,10 @@ for p in sys.argv[1:]: Image.open(p).convert("RGB").save(p)' "$d"/*.png
   done
 done
 
+if [[ "$failed" == 1 ]]; then
+  echo "✗ some languages failed — re-run them with STORE_LANG=\"<those>\"" >&2
+  exit 1
+fi
 if [[ "$mismatch" == 1 ]]; then
   echo "✗ some captures are not an App Store-accepted size for their slot — see ✗ above" >&2
   exit 1
