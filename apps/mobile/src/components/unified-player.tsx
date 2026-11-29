@@ -79,10 +79,8 @@ const CARD_Q_RIGHT = 18
 const CARD_Q_BOTTOM = 12
 const CLASSIC_Q_RIGHT = 28
 const CLASSIC_Q_BOTTOM = 20
-// Full screen: a tap in the bottom quarter, below the Question, shows the bar instead of moving on; never less than this strip.
-const CHROME_TAP_STRIP = 88
+// Full screen: a tap in the bottom quarter of the screen shows the bar instead of moving on.
 const MENU_ZONE_SHARE = 0.25
-const MENU_ZONE_GAP = 16
 
 const texture = require('../../assets/images/background.png')
 const DECK_TEXTURE_WAIT_MS = 150
@@ -562,16 +560,7 @@ export const UnifiedPlayer = ({
   )
 
   const [currContentH, setCurrContentH] = useState(0)
-  const stripTop = winHeight - Math.max(CHROME_TAP_STRIP, bottomBarH)
-  // A split Question (tabletop, a second language) reports no height and can fill its whole box, so its box bounds it.
-  const questionBottom =
-    insets.top +
-    classicHeight / 2 +
-    ((isSplit ? cardInner.height : currContentH) * classicScale) / 2
-  const menuZoneTop = Math.min(
-    stripTop,
-    Math.max(winHeight * (1 - MENU_ZONE_SHARE), questionBottom + MENU_ZONE_GAP)
-  )
+  const menuZoneTop = winHeight * (1 - MENU_ZONE_SHARE)
   const [peerContentH, setPeerContentH] = useState(0)
 
   // 5B Home ↔ Play vertical rise/drop (1 = below bottom edge, 0 = settled in place).
