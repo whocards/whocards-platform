@@ -2,7 +2,7 @@
 
 > DRAFT — pending a human pick between the candidate options below (issue #91). Screenshot
 > production is #34; final store configuration and privacy/data-safety forms are #17. Do not
-> submit until Phase 3 of `docs/RELEASE.md` is complete and the candidates below are resolved to
+> submit until the store steps in `docs/RELEASE.md` are done and the candidates below are resolved to
 > single choices.
 
 **How to read this draft:** sections marked with candidate packages (**A / B / C**) are not yet
@@ -323,7 +323,7 @@ newly decided here. Two items #17 still needs to close, flagged rather than answ
 ## Screenshot Shot-List
 
 > DRAFT — capture these on simulator/device before submitting.
-> Required device sizes are listed below; use the Expo device matrix (docs/RELEASE.md).
+> Required device sizes are listed below; capture with `pnpm -F mobile screenshots` (docs/RELEASE.md).
 
 ### Screens to capture (same set for both platforms)
 
