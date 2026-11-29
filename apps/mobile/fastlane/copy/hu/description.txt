@@ -1,0 +1,32 @@
+A WhoCards egy beszélgetős játék, amely valódi kapcsolódásra született.
+
+Minden kártyán egy kérdés vár, amely átvisz a felszínes csevegésen, és eljut oda, ami tényleg számít — mi formált téged, mi fontos számodra, min nevetsz, és mi tart ébren éjszaka.
+
+ÍGY MŰKÖDIK
+
+Húzzatok egy kártyát a WhoCards-pakliból, vagy lapozzatok együtt a kérdések között. Váltsátok egymást, lassítsatok le, amikor egy kérdés megnyit valamit, és folytassátok, ameddig él a beszélgetés.
+
+JÁTSSZ BÁRHOL, BÁRMELYIK NYELVEN
+
+A WhoCards 14 nyelven érhető el, beleértve a héber jobbról balra történő írásirányt is, és maga az app is követi a választott nyelvet. Bármikor válthatsz nyelvet játék közben, a beállításodat megjegyzi. Egy második nyelvet is megjeleníthetsz ugyanazon a kártyán, vagy bekapcsolhatod az Asztali módot, hogy az asztal mindkét oldaláról olvasható legyen. A kérdéseket emberek írták és gondosan fordították — nem gép által generált töltelékszöveg.
+
+OFFLINE IS KÉSZEN ÁLL
+
+Nincs térerő? Semmi gond. A teljes pakli benne van az appban, így bárhol folytathatjátok a játékot, ahová a beszélgetés visz.
+
+NAPI EGY KÉRDÉS
+
+Ha szeretnéd, a WhoCards minden nap küld egyetlen kérdést az általad választott időpontban. Koppints rá a kártya megnyitásához, vagy kapcsold ki a Napi kérdést bármikor a Beállításokban.
+
+OSSZ MEG EGY PILLANATOT
+
+Találtál egy kérdést, amely megállított egy pillanatra? Oszd meg linkként vagy kártyaképként, vagy használd a „Kérdezz meg valakit” funkciót, hogy elküldd egy barátodnak — akár a neveddel együtt.
+
+AMIT NEM TESZÜNK
+
+Nincs szükség fiókra. Nincsenek reklámok. Nincs más appokon átívelő követés. Nem adunk el adatokat. Csak azt gyűjtjük, ami a WhoCards működtetéséhez és fejlesztéséhez szükséges: egy anonim eszközazonosítót, kérdésaktivitást és adatvédelem-barát termékanalitikát.
+
+A WhoCards alkotója a svájci székhelyű Alles ist Dialog kulturális egyesület.
+
+Kérdésed van? hello@whocards.cc
+Adatvédelmi tájékoztató: https://whocards.cc/legal/pp

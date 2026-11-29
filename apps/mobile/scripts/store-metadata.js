@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 // Builds fastlane's deliver (App Store) and supply (Google Play) trees from fastlane/copy/<app language>/
-// and the framed screenshots in store-assets/, checking every store character limit on the way.
+// and the framed screenshots in the shared store-assets folder, checking every store character limit on the way.
 //
 //   node scripts/store-metadata.js [--require-screenshots]
 //
-// Writes store-assets/fastlane/{ios,android}/ (gitignored), wiped first so nothing stale uploads.
+// Writes <store-assets>/fastlane/{ios,android}/, wiped first so nothing stale uploads.
+const {execFileSync} = require('node:child_process')
 const fs = require('node:fs')
 const path = require('node:path')
 
 const MOBILE = path.resolve(__dirname, '..')
+const storeAssetsDir = () =>
+  execFileSync(path.join(__dirname, 'store-assets-dir.sh'), {encoding: 'utf8'}).trim()
 
 // App language -> store locale. null: the store has no such locale.
 const LOCALES = {
@@ -36,12 +39,34 @@ const FIELDS = {
     android: {file: 'changelogs/default.txt', limit: 500},
   },
   'whats_new.app_store.txt': {ios: {file: 'release_notes.txt', limit: 4000}},
+  'subtitle.txt': {ios: {file: 'subtitle.txt', limit: 30}},
+  'keywords.txt': {ios: {file: 'keywords.txt', limit: 100}},
   'promotional_text.txt': {ios: {file: 'promotional_text.txt', limit: 170}},
   'description.txt': {
     ios: {file: 'description.txt', limit: 4000},
     android: {file: 'full_description.txt', limit: 4000},
   },
+  'play_short_description.txt': {android: {file: 'short_description.txt', limit: 80}},
 }
+const NOTES = new Set(['whats_new.txt', 'whats_new.app_store.txt'])
+
+// The same in every language, so not in copy/.
+const CONSTANTS = {
+  ios: {
+    'name.txt': 'WhoCards',
+    'support_url.txt': 'https://whocards.cc/contact',
+    'marketing_url.txt': 'https://whocards.cc',
+    'privacy_url.txt': 'https://whocards.cc/legal/pp',
+  },
+  android: {'title.txt': 'WhoCards'},
+}
+const DIRS = {ios: 'ios/metadata', android: 'android'}
+
+// The listing files a language needs on the stores it has: all of them, or none for release notes on Play only.
+const listingFiles = (loc) =>
+  Object.keys(FIELDS).filter(
+    (name) => !NOTES.has(name) && ['ios', 'android'].some((s) => loc[s] && FIELDS[name][s])
+  )
 
 const IOS_DEVICES = ['iphone-6.5', 'iphone-duo']
 const ANDROID_DEVICE = 'android-phone'
@@ -62,12 +87,13 @@ function shotsDir(root, lang) {
 
 function build({
   copyDir = path.join(MOBILE, 'fastlane/copy'),
-  assetsDir = path.join(MOBILE, 'store-assets'),
+  assetsDir = storeAssetsDir(),
   outDir = path.join(assetsDir, 'fastlane'),
   requireScreenshots = false,
 } = {}) {
   const errors = []
   const files = [] // [dest, source text or {copy: srcPath}]
+  const listed = new Set() // languages with a full listing; the rest get Play release notes only
 
   for (const lang of fs.readdirSync(copyDir).toSorted()) {
     if (lang.startsWith('.')) continue
@@ -77,6 +103,13 @@ function build({
       continue
     }
     const present = fs.readdirSync(path.join(copyDir, lang))
+    const needed = listingFiles(loc)
+    const missing = needed.filter((name) => !present.includes(name))
+    if (missing.length === 0) listed.add(lang)
+    else if (missing.length < needed.length)
+      errors.push(
+        `${lang}/: incomplete listing, missing ${missing.join(', ')} (a language has every listing file or none)`
+      )
     for (const name of present) {
       const field = FIELDS[name]
       if (!field) {
@@ -87,6 +120,7 @@ function build({
       for (const store of ['ios', 'android']) {
         const target = field[store]
         if (!target || !loc[store]) continue
+        if (store === 'ios' && !listed.has(lang)) continue
         if (
           name === 'whats_new.txt' &&
           store === 'ios' &&
@@ -99,13 +133,17 @@ function build({
           errors.push(
             `${lang}/${name}: ${length} characters, over the ${store} limit of ${target.limit}`
           )
-        const dir = store === 'ios' ? 'ios/metadata' : 'android'
-        files.push([path.join(dir, loc[store], target.file), text])
+        files.push([path.join(DIRS[store], loc[store], target.file), text])
       }
     }
   }
 
-  for (const [lang, loc] of Object.entries(LOCALES)) {
+  for (const lang of listed) {
+    const loc = LOCALES[lang]
+    for (const store of ['ios', 'android'])
+      if (loc[store])
+        for (const [file, text] of Object.entries(CONSTANTS[store]))
+          files.push([path.join(DIRS[store], loc[store], file), text])
     for (const device of IOS_DEVICES) {
       if (!loc.ios) continue
       const dir = shotsDir(path.join(assetsDir, 'framed', device), lang)

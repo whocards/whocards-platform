@@ -2,8 +2,8 @@
 # Capture store-listing screenshots across a device matrix (#34, #111).
 #
 # Each device runs the e2e/store-screens.e2e.ts flow and writes its frames to
-# store-assets/<name>/NN-*.png. The app must already be installed on each device
-# (see e2e/README.md for the build step; build with EXPO_PUBLIC_HIDE_STATUS_BAR=true
+# <store-assets>/<name>/NN-*.png, the folder every checkout shares (scripts/store-assets-dir.sh).
+# The app must already be installed on each device (see e2e/README.md for the build step; build with EXPO_PUBLIC_HIDE_STATUS_BAR=true
 # to omit the OS time/signal/battery row from store captures).
 #
 # Usage:
@@ -19,7 +19,7 @@
 #   DEVICES="plus:iphone-6.5 pro:iphone-17-pro duo:duo" pnpm -F mobile screenshots
 # Google Play's phone set:
 #   DEVICES="pixel:android-phone" pnpm -F mobile screenshots
-# STORE_LANG=<app languages, e.g. es, pt-br> localizes the set into a subfolder per language, e.g. store-assets/iphone-6.5/es,
+# STORE_LANG=<app languages, e.g. es, pt-br> localizes the set into a subfolder per language, e.g. <store-assets>/iphone-6.5/es,
 # all in one run per device:
 #   STORE_LANG="en es" pnpm -F mobile screenshots
 set -euo pipefail
@@ -32,6 +32,7 @@ python3 -c 'import PIL' 2>/dev/null || {
 }
 
 DEVICES="${DEVICES:-plus:iphone-6.5}"
+ASSETS="$(scripts/store-assets-dir.sh)"
 STORE_LANG="${STORE_LANG:-}"
 
 # Apple-accepted portrait pixel sizes per known App Store slot folder name. A folder
@@ -79,7 +80,7 @@ for entry in $DEVICES; do
     echo "✗ bad DEVICES entry '$entry' — expected '<device>:<name>'" >&2
     exit 1
   fi
-  dir="store-assets/$name"
+  dir="$ASSETS/$name"
   dirs=("$dir")
   if [[ -n "${STORE_LANG// /}" ]]; then
     dirs=()
@@ -107,4 +108,4 @@ if [[ "$mismatch" == 1 ]]; then
   exit 1
 fi
 
-echo "✓ screenshots written to store-assets/<device>/"
+echo "✓ screenshots written to $ASSETS/<device>/"

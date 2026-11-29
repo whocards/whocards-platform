@@ -5,12 +5,13 @@ Usage:
   python3 apps/mobile/scripts/store-frames.py <device_dir> [output_dir]
 
 Example:
-  python3 apps/mobile/scripts/store-frames.py apps/mobile/store-assets/iphone-6.5
+  python3 apps/mobile/scripts/store-frames.py iphone-6.5
 
+<device_dir> is a folder name in the shared store-assets folder (scripts/store-assets-dir.sh), or an absolute path.
 Frames English captures at <device_dir>/NN-*.png and each language's at <device_dir>/<lang>/NN-*.png
 (the layout capture-screenshots.sh writes), each with its own language's copy from store_copy.py.
 Writes RGB PNGs (no alpha channel) at the exact pixel dimensions of each input into a parallel tree,
-`store-assets/framed/<device>/[<lang>/]` by default, or `[output_dir]/[<lang>/]` when provided.
+`<store-assets>/framed/<device>/[<lang>/]` by default, or `[output_dir]/[<lang>/]` when provided.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.dont_write_bytecode = True  # no __pycache__ beside the scripts
-from store_copy import COPY, LANGS, is_rtl, load_font
+from store_copy import COPY, LANGS, STORE_ASSETS, is_rtl, load_font
 
 THEMES = {"01-card": "dark", "02-bilingual": "dark", "03-tabletop": "light", "04-share": "dark"}
 
@@ -204,7 +205,7 @@ def main(argv: list[str]) -> int:
         print(f"Usage: {argv[0]} <device_dir> [output_dir]", file=sys.stderr)
         return 2
 
-    raw_dir = Path(argv[1]).resolve()
+    raw_dir = (STORE_ASSETS / argv[1]).resolve()
     if not raw_dir.is_dir():
         print(f"Error: input folder not found: {raw_dir}", file=sys.stderr)
         return 1

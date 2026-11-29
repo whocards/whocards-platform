@@ -88,7 +88,9 @@ capture() {
   # needs to know which files came out, which a timestamp marker answers without
   # re-implementing any of that.
   local marker="$dest/.started"
-  mkdir -p store-assets # so the find below has a tree to walk on a clean checkout
+  local assets
+  assets="$(scripts/store-assets-dir.sh)"
+  mkdir -p "$assets" # so the find below has a tree to walk on a clean checkout
   : >"$marker"
 
   echo "▶ capturing '$label' via scripts/capture-screenshots.sh"
@@ -96,11 +98,11 @@ capture() {
 
   local count=0 png rel
   while IFS= read -r png; do
-    rel="${png#store-assets/}"
+    rel="${png#"$assets"/}"
     mkdir -p "$dest/$(dirname "$rel")"
     cp "$png" "$dest/$rel"
     count=$((count + 1))
-  done < <(find store-assets -name '*.png' -newer "$marker" | sort)
+  done < <(find "$assets" -name '*.png' -newer "$marker" | sort)
   rm -f "$marker"
 
   if [[ "$count" == 0 ]]; then

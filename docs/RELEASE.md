@@ -21,6 +21,8 @@ on a phone: [device-testing.md](mobile/device-testing.md). Store text drafts:
 2. `[cmd]` Refresh store screenshots if any screen changed:
    `STORE_LANG="en es …" pnpm -F mobile screenshots` (iPhone 6.5" by default),
    `DEVICES="pixel:android-phone" …` for Play. Options in `apps/mobile/scripts/capture-screenshots.sh`.
+   Every checkout and worktree writes to and reads from the main checkout's `apps/mobile/store-assets/`
+   (`STORE_ASSETS=<dir>` overrides).
 3. `[cmd]` `pnpm release`. Runs the device e2e gate on this Mac, picks the version from commits,
    writes `CHANGELOG.md`, syncs `apps/mobile/app.json`, commits, tags `vX.Y.Z`, pushes, creates the
    GitHub Release (the token comes from `gh auth token` when `GITHUB_TOKEN` is unset).
@@ -29,7 +31,7 @@ on a phone: [device-testing.md](mobile/device-testing.md). Store text drafts:
    `eas submit` to TestFlight and the Play **alpha** track. ~35 min.
 5. `[cmd]` Upload store text and screenshots: fastlane lanes, see
    [apps/mobile/fastlane/README.md](../apps/mobile/fastlane/README.md). Fallback: paste from
-   `release-copy.md` and drag the `store-assets/` folders into each console by hand.
+   `release-copy.md` and drag the main checkout's `apps/mobile/store-assets/` folders into each console by hand.
 6. `[console]` Smoke the TestFlight and Play alpha builds on a real iPhone and Android phone: launch,
    play and swipe, language switch + RTL (Hebrew), language survives relaunch, share and open a
    shared link, offline then reconnect, daily-question notification.
