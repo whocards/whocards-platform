@@ -102,11 +102,15 @@ async function declineDailyQuestion(screen: Screen) {
   if (await settled(notNow.waitFor({timeout: 5_000}))) await tapUntil(notNow, notNow, 'hidden')
 }
 
-/** Opens question `q` of the library deck by deep link, cold unless `warm`. */
+/** Opens question `q` of the library deck by deep link, cold unless `warm`; `asks` waits out the daily-question prompt the app's second open brings. */
 export async function openQuestion(
   fixtures: Fixtures,
   q: number,
-  {warm = false, view = 'full'}: {warm?: boolean; view?: 'card' | 'full'} = {}
+  {
+    warm = false,
+    view = 'full',
+    asks = !warm,
+  }: {warm?: boolean; view?: 'card' | 'full'; asks?: boolean} = {}
 ) {
   const {device, platform, screen} = fixtures
   if (!warm) await device.closeApp()
@@ -118,7 +122,7 @@ export async function openQuestion(
     if (!warm && (await settled(card(screen)))) break
     await pause(500)
   }
-  if (!warm) await declineDailyQuestion(screen)
+  if (asks) await declineDailyQuestion(screen)
 }
 
 /** Plays the deck from the landing. */
@@ -173,9 +177,13 @@ export async function closeSettings(screen: Screen) {
 export const picker = (screen: Screen, label: string) =>
   button(screen, new RegExp(`^${label}(: .*)?$`))
 
+// iOS lists buttons (with a text twin inside); Android's picker is radio rows whose name is only text.
+const menuOption = (screen: Screen, name: string) =>
+  button(screen, name).or(screen.getByText(name)).first()
+
 /** Opens Settings from the landing, picks the Language `to`, and closes it; the app's words follow it. */
 export async function pickLanguage(screen: Screen, to: Language, onMenuOpen?: () => Promise<void>) {
-  const option = screen.getByText(languageName(to))
+  const option = menuOption(screen, languageName(to))
   await openSettings(screen)
   await tapUntil(picker(screen, t('settings.language')), option)
   await onMenuOpen?.()
@@ -207,33 +215,9 @@ export async function pickTheme(screen: Screen, theme: 'System' | 'Light' | 'Dar
   await closeSettings(screen)
 }
 
-/** Opens Settings → Gameplay, picks a Second language (or None), and closes Settings. */
-export async function pickSecondLanguage(screen: Screen, to: Language | null) {
-  await openSettings(screen)
-  await tapUntil(
-    button(screen, t('settings.gameplay')),
-    picker(screen, t('settings.secondLanguage'))
-  )
-  await chooseSecondLanguage(screen, to)
-  await button(screen, t('settings.backToSettings')).tap()
-  await closeSettings(screen)
-}
-
-/** On the Gameplay page, picks a Second language (or None). */
-export async function chooseSecondLanguage(screen: Screen, to: Language | null) {
-  const name = to ? languageName(to) : t('settings.none')
-  // iOS lists buttons (with a text twin inside); Android's picker is radio rows whose name is only text.
-  const option = button(screen, name).or(screen.getByText(name)).first()
+/** On the Gameplay page, picks a Second language. */
+export async function chooseSecondLanguage(screen: Screen, to: Language) {
+  const option = menuOption(screen, languageName(to))
   await tapUntil(picker(screen, t('settings.secondLanguage')), option)
   await option.tap()
-}
-
-/** Opens Settings → Gameplay, flips Tabletop mode, and closes Settings. */
-export async function toggleTabletop(screen: Screen) {
-  const toggle = screen.getByRole('switch', t('settings.tabletop'))
-  await openSettings(screen)
-  await tapUntil(button(screen, t('settings.gameplay')), toggle)
-  await toggle.tap()
-  await button(screen, t('settings.backToSettings')).tap()
-  await closeSettings(screen)
 }

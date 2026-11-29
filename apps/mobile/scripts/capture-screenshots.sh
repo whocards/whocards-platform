@@ -19,8 +19,9 @@
 #   DEVICES="plus:iphone-6.5 pro:iphone-17-pro duo:duo" pnpm -F mobile screenshots
 # Google Play's phone set:
 #   DEVICES="pixel:android-phone" pnpm -F mobile screenshots
-# STORE_LANG=<any app language, e.g. es, pt-br> localizes the set into a subfolder, e.g. store-assets/iphone-6.5/es:
-#   STORE_LANG=es pnpm -F mobile screenshots
+# STORE_LANG=<app languages, e.g. es, pt-br> localizes the set into a subfolder per language, e.g. store-assets/iphone-6.5/es,
+# all in one run per device:
+#   STORE_LANG="en es" pnpm -F mobile screenshots
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -31,6 +32,7 @@ python3 -c 'import PIL' 2>/dev/null || {
 }
 
 DEVICES="${DEVICES:-plus:iphone-6.5}"
+STORE_LANG="${STORE_LANG:-}"
 
 # Apple-accepted portrait pixel sizes per known App Store slot folder name. A folder
 # named for a slot is dimension-checked; any other name is captured without a check.
@@ -76,14 +78,21 @@ for entry in $DEVICES; do
     echo "✗ bad DEVICES entry '$entry' — expected '<device>:<name>'" >&2
     exit 1
   fi
-  dir="store-assets/$name${STORE_LANG:+/$STORE_LANG}"
-  echo "▶ capturing on $name ($key) to $dir"
-  mkdir -p "$dir"
+  dir="store-assets/$name"
+  dirs=("$dir")
+  if [[ -n "${STORE_LANG// /}" ]]; then
+    dirs=()
+    for lang in $STORE_LANG; do dirs+=("$dir/$lang"); done
+  fi
+  echo "▶ capturing on $name ($key) to ${dirs[*]}"
+  mkdir -p "${dirs[@]}"
   STORE_DIR="$dir" node scripts/e2e.mjs --device "$key" --tag screenshots store-screens
-  # Both stores refuse PNGs with an alpha channel, which simctl and screencap both write.
-  python3 -c 'import sys; from PIL import Image
-for p in sys.argv[1:]: Image.open(p).convert("RGB").save(p)' "$dir"/*.png
-  verify_sizes "$name" "$dir"
+  for d in "${dirs[@]}"; do
+    # Both stores refuse PNGs with an alpha channel, which simctl and screencap both write.
+    python3 -c 'import sys; from PIL import Image
+for p in sys.argv[1:]: Image.open(p).convert("RGB").save(p)' "$d"/*.png
+    verify_sizes "$name" "$d"
+  done
 done
 
 if [[ "$mismatch" == 1 ]]; then
