@@ -29,7 +29,8 @@ test('A Mandarin and a Japanese card render, in Light and in Dark', async (fixtu
     for (const card of CARDS) {
       await pickLanguage(screen, card.language)
       await startPlay(screen)
-      await expect(screen.getByText(card.text)).toBeVisible()
+      // The toolbar's labels are in the Card's Language too; the Question comes first.
+      await expect(screen.getByText(card.text).first()).toBeVisible()
       await app.screenshot(`${card.language}-${theme.toLowerCase()}`)
       await revealControls(screen)
       await tapUntil(button(screen, t('a11y.exitDeck')), play(screen))

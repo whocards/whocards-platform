@@ -4,6 +4,7 @@ import {expect} from 'e2e'
 import {
   button,
   closeSettings,
+  expectRowValue,
   launchClean,
   openSettings,
   relaunch,
@@ -19,7 +20,7 @@ test('The chosen Game survives a relaunch, in Settings and in the player', async
 
   await relaunch(fixtures)
   await openSettings(screen)
-  await expect(screen.getByText(t('settings.viewFullScreen'))).toBeVisible()
+  await expectRowValue(screen, t('settings.gameplay'), t('settings.viewFullScreen'))
   await closeSettings(screen)
   await startPlay(screen)
   await expect(button(screen, t('a11y.exitDeck'))).toBeVisible({timeout: 30_000})
