@@ -310,10 +310,13 @@ export const SettingsModal = ({
   const pagerStyle = useAnimatedStyle(() => ({
     transform: [{translateX: -pageX.get() * pageWidth}],
   }))
-  // A sheet well short of the window floats centered (unfolded iPhone Duo), so window x would land outside it.
+  const cardInset = alignTo && {left: alignTo.left, right: windowWidth - alignTo.right}
+  // Only a Card spanning the sheet sets the edges: a floating sheet (unfolded iPhone Duo) or a narrow Card (folded) would squash the rows.
   const inset: Inset =
-    alignTo && pageWidth > windowWidth * 0.75
-      ? {left: alignTo.left, right: windowWidth - alignTo.right}
+    cardInset &&
+    pageWidth > windowWidth * 0.75 &&
+    Math.max(cardInset.left, cardInset.right) <= DEFAULT_INSET.left * 2
+      ? cardInset
       : DEFAULT_INSET
 
   const [game, setGame] = useState<GameId>(DEFAULT_GAME)
