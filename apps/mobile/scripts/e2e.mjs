@@ -14,11 +14,6 @@ if (!device) {
   console.error(`e2e: --device is one of ${Object.keys(DEVICES).join(', ')}`)
   process.exit(1)
 }
-// Only bootSimulator sets the device language; on Android the flows would expect a language the app isn't in.
-if (process.env.E2E_DEVICE_LANG && device.platform !== 'ios') {
-  console.error('e2e: E2E_DEVICE_LANG is iOS only')
-  process.exit(1)
-}
 
 const id = prepare(device)
 if (!hasApp(id)) {
