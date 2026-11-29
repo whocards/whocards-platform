@@ -16,7 +16,7 @@ test('Pick a Card deals a card, puts it down, and Back re-reads it', async (fixt
   await expect(pick).toBeHidden()
 
   // A tap anywhere on the dealt card puts it down.
-  await screen.tapAt({x: 200, y: 400})
+  await screen.getByTestId('language-swap').tap()
   await expect(pick).toBeVisible()
 
   // Bring the controls back if they've already auto-hidden (tapping above the deck toggles them).
