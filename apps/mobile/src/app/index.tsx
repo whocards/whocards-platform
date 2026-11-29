@@ -348,7 +348,7 @@ export default function LandingScreen() {
       <StatusBar style={isDark ? 'light' : 'dark'} hidden={env.EXPO_PUBLIC_HIDE_STATUS_BAR} />
       <SafeAreaView
         testID="library-safe-area"
-        edges={['top', 'bottom']}
+        edges={{top: 'additive', bottom: 'maximum'}}
         style={libraryContainerStyle}
       >
         <View className="flex-1 items-center justify-center">

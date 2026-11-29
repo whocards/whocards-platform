@@ -77,3 +77,4 @@ export const DateTimePicker = ({value, disabled = false, onValueChange}: TimePro
 )
 
 export const preferredColorScheme = (colorScheme: string) => ({colorScheme})
+export const ignoreSafeArea = (options: {edges: string}) => ({ignoreSafeArea: options})

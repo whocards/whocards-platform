@@ -16,7 +16,7 @@ import {colors} from '@whocards/tokens'
 import {LINE_HEIGHT_RATIO} from '@/components/question-text'
 import {MOTION_DURATION, MOTION_EASING, motionDuration} from '@/lib/motion'
 import type {PlayTargetMetrics, PlayTransitionEvent} from '@/lib/play-transition'
-import {useStageDimensions} from '@/components/side-safe-area'
+import {useSideBleed, useStageDimensions} from '@/components/side-safe-area'
 import {
   clearPlayTransition,
   getPlayTargetMetrics,
@@ -93,7 +93,10 @@ const Flight = ({event, metrics}: {event: PlayTransitionEvent; metrics: PlayTarg
   const cardLeft = insets.left + (winWidth - insets.left - insets.right - cardWidth) / 2
   const cardTop = insets.top + (measuredH - cardHeight - HINT_SPACE - HINT_GAP) / 2
 
-  const rect = event.logoRect ?? {x: 0, y: 0, width: 280, height: 53}
+  // The overlay sits in the same padded box as the screens; the logo was measured in window coordinates.
+  const bleed = useSideBleed()
+  const windowRect = event.logoRect ?? {x: 0, y: 0, width: 280, height: 53}
+  const rect = {...windowRect, x: windowRect.x - bleed.left}
 
   // "?" endpoint anchored to the EXACT right/bottom edge of UnifiedPlayer's corner "?".
   // On enter, refine live with metrics.classicQ as soon as UnifiedPlayer lays out.
@@ -236,7 +239,10 @@ const Flight = ({event, metrics}: {event: PlayTransitionEvent; metrics: PlayTarg
   })
 
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, {left: bleed.left, right: bleed.right}]}
+    >
       {event.kind === 'deck' ? (
         <>
           <Animated.View
