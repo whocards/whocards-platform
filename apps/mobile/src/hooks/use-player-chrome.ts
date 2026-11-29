@@ -22,13 +22,12 @@ const CHROME_HIDE_MS = 3000
  * entirely, so the top-bar half of this hook went with it — re-add it here if
  * a player ever needs a real top bar again.
  */
-export const usePlayerChrome = (initialBarH = 0) => {
+export const usePlayerChrome = (pinned = false) => {
   const reduceMotion = useReducedMotion()
   const chromeProgress = useSharedValue(1)
   const [chromeShown, setChromeShown] = useState(true)
   const chromeShownRef = useRef(true)
-  // Seeded on a Game switch, so the incoming player lays out once, where the outgoing one stood.
-  const [bottomBarH, setBottomBarH] = useState(initialBarH)
+  const [bottomBarH, setBottomBarH] = useState(0)
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const setChromeVisible = useCallback(
@@ -44,8 +43,8 @@ export const usePlayerChrome = (initialBarH = 0) => {
   const revealChrome = useCallback(() => {
     setChromeVisible(1)
     if (hideTimer.current) clearTimeout(hideTimer.current)
-    hideTimer.current = setTimeout(() => setChromeVisible(0), CHROME_HIDE_MS)
-  }, [setChromeVisible])
+    if (!pinned) hideTimer.current = setTimeout(() => setChromeVisible(0), CHROME_HIDE_MS)
+  }, [setChromeVisible, pinned])
 
   const toggleChrome = useCallback(() => {
     if (chromeShownRef.current) {
@@ -56,13 +55,14 @@ export const usePlayerChrome = (initialBarH = 0) => {
     revealChrome()
   }, [revealChrome, setChromeVisible])
 
-  // Chrome starts shown (initial state), so mount only has to arm the auto-hide.
+  // Chrome starts shown (initial state), so mount only has to arm the auto-hide; a pinned bar never arms it.
   useEffect(() => {
+    if (pinned) return undefined
     hideTimer.current = setTimeout(() => setChromeVisible(0), CHROME_HIDE_MS)
     return () => {
       if (hideTimer.current) clearTimeout(hideTimer.current)
     }
-  }, [setChromeVisible])
+  }, [setChromeVisible, pinned])
 
   const onBottomBarLayout = useCallback((event: LayoutChangeEvent) => {
     setBottomBarH(event.nativeEvent.layout.height)

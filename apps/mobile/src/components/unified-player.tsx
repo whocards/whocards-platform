@@ -46,6 +46,7 @@ import {deviceLanguage} from '@/lib/device-language'
 import {getStoredLanguage, getStoredSecondaryLanguages} from '@/lib/language-store'
 import {MOTION_DURATION, MOTION_EASING, motionDuration} from '@/lib/motion'
 import {notePromptShown} from '@/lib/notification-store'
+import type {Capture} from '@/lib/capture-link'
 import {parsePlayLink} from '@/lib/play-link'
 import {
   consumePendingPlayEntrance,
@@ -240,6 +241,8 @@ export type UnifiedPlayerProps = {
   initialGame: GameId
   startId?: string
   startLanguage?: string
+  /** A capture link's open Share sheet and pinned toolbar (store screenshots only). */
+  capture?: Capture
   /** Optional external callback (used by PickPlayer wrapper tests). */
   onChangeGame?: (game: GameId) => void
 }
@@ -258,6 +261,7 @@ export const UnifiedPlayer = ({
   initialGame,
   startId,
   startLanguage,
+  capture,
   onChangeGame,
 }: UnifiedPlayerProps) => {
   const router = useRouter()
@@ -515,7 +519,7 @@ export const UnifiedPlayer = ({
     bottomBarH,
     onBottomBarLayout,
     bottomChromeStyle,
-  } = usePlayerChrome()
+  } = usePlayerChrome(capture?.bar)
 
   // --- layout geometry: shared between Classic and Pick a Card ---
   const [box, setBox] = useState<{width: number; height: number} | null>(null)
@@ -1329,6 +1333,13 @@ export const UnifiedPlayer = ({
     if (!text) return
     setShareModalOpen(true)
   }, [text])
+
+  const captureSheetShownRef = useRef(false)
+  useEffect(() => {
+    if (!capture?.sheet || !languageReady || !text || captureSheetShownRef.current) return
+    captureSheetShownRef.current = true
+    setShareModalOpen(true)
+  }, [capture?.sheet, languageReady, text])
 
   const handleShareEvent = useCallback(
     (name: ShareEventName, format: ShareFormat) => {
@@ -2193,6 +2204,7 @@ export const UnifiedPlayer = ({
           postImageUrl={poolBacked ? buildShareCardUrl('post', language, questionId) : undefined}
           onShareEvent={handleShareEvent}
           onClose={() => setShareModalOpen(false)}
+          startAsk={capture?.sheet === 'share-ask'}
         />
 
         <SettingsModal
