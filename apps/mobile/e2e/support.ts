@@ -102,7 +102,10 @@ async function declineDailyQuestion(screen: Screen) {
   if (await settled(notNow.waitFor({timeout: 5_000}))) await tapUntil(notNow, notNow, 'hidden')
 }
 
-/** Opens question `q` of the library deck by deep link, cold unless `warm`; `asks` waits out the daily-question prompt the app's second open brings. */
+/**
+ * Opens question `q` of the library deck by deep link, cold unless `warm`; `asks` waits out the daily-question prompt the app's second open brings.
+ * `state` adds a capture build's frame params (`lang`, `second`, `theme`, ...); its `lang` is the app's words from then on.
+ */
 export async function openQuestion(
   fixtures: Fixtures,
   q: number,
@@ -110,11 +113,20 @@ export async function openQuestion(
     warm = false,
     view = 'full',
     asks = !warm,
-  }: {warm?: boolean; view?: 'card' | 'full'; asks?: boolean} = {}
+    state = {},
+  }: {
+    warm?: boolean
+    view?: 'card' | 'full'
+    asks?: boolean
+    state?: Record<string, string> & {lang?: Language}
+  } = {}
 ) {
   const {device, platform, screen} = fixtures
   if (!warm) await device.closeApp()
-  await device.openLink(`mobile://play/library?q=${q}&view=${view}`)
+  await device.openLink(
+    `mobile://play/library?${new URLSearchParams({q: String(q), view, ...state}).toString()}`
+  )
+  if (state.lang) uiLanguage = state.lang
   // iOS may ask "Open in “WhoCards”?" first, and until it's answered the app can't be read.
   const end = platform === 'ios' ? Date.now() + (warm ? 5_000 : 15_000) : 0
   while (Date.now() < end) {
@@ -184,7 +196,10 @@ const option = (screen: Screen, name: string) => button(screen, name).first()
 export async function pickLanguage(screen: Screen, to: Language) {
   const choice = option(screen, languageName(to))
   await openSettings(screen)
-  await tapUntil(row(screen, t('settings.language')), choice)
+  await tapUntil(row(screen, t('settings.language')), button(screen, t('settings.backToSettings')))
+  // A short screen (the folded iPhone Duo) lists only the rows in view.
+  if (!(await settled(choice.waitFor({timeout: 2_000}))))
+    await screen.scrollUntilVisible(choice, {direction: 'down', timeout: 15_000})
   // The pick goes back to Settings on its own.
   await choice.tap()
   uiLanguage = to
@@ -211,11 +226,4 @@ export async function pickTheme(screen: Screen, theme: 'System' | 'Light' | 'Dar
   await button(screen, `${t('settings.theme')}: ${t(`settings.theme${theme}`)}`).tap()
   await pause(400)
   await closeSettings(screen)
-}
-
-/** On the Gameplay page, picks a Second language. */
-export async function chooseSecondLanguage(screen: Screen, to: Language) {
-  const choice = option(screen, languageName(to))
-  await tapUntil(row(screen, t('settings.secondLanguage')), choice)
-  await choice.tap()
 }

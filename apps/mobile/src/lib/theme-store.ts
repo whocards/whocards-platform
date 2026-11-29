@@ -31,6 +31,8 @@ export const getStoredTheme = async (): Promise<ThemeSetting> => {
   if (cache) return cache
 
   const stored = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null)
+  // A write made while this read was in flight (a capture link at launch) is newer than what it read.
+  if (cache) return cache
   if (stored && isThemeSetting(stored)) {
     cache = stored
     return stored
