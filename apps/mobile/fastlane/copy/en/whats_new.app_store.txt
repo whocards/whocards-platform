@@ -1,0 +1,10 @@
+A question a day, the app in your language, and a new way to share.
+
+- Daily question: one question a day, at the time you pick. Turn it on or off in Settings.
+- Ask someone: send a question to a friend from the Share sheet, with your name on it if you like.
+- The app itself is now in your language, in all 14 the questions come in.
+- Settings fit on one screen, with a Gameplay page for View, Second language, Tabletop mode and Card animation.
+- Card animation: choose Slide or Flip.
+- Smoother card animations, and better text sizing for Chinese and Japanese.
+
+Tell us what you think: Settings, then Send feedback.

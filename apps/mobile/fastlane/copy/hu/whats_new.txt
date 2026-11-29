@@ -1,0 +1,8 @@
+Újdonságok ebben a verzióban:
+- Napi kérdés: naponta egy kérdés, abban az időpontban, amit te választasz.
+- Kérdezz meg valakit: megosztáskor elküldhetsz egy kérdést egy barátodnak.
+- Maga az alkalmazás is a te nyelveden szól, mind a 14 nyelven.
+- A beállítások egy képernyőn, külön Játékmód oldallal.
+- Kártyaanimáció: Csúsztatás vagy Megfordítás.
+- Simább animációk, jobb szövegméret kínaiul és japánul.
+Visszajelzésed van? Beállítások, majd Visszajelzés küldése.

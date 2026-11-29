@@ -27,6 +27,10 @@ blob-report/
 !.env.sample
 !.env.example
 
+# store API keys (App Store Connect .p8, Play service account JSON)
+*.p8
+*service-account*.json
+
 # editor / os
 .DS_Store
 *.log

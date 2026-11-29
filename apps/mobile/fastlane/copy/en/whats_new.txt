@@ -1,0 +1,8 @@
+New in this version:
+- Daily question: one question a day, at the time you pick.
+- Ask someone: send a question to a friend from Share.
+- The app itself is now in your language, in all 14.
+- Settings on one screen, with a Gameplay page.
+- Card animation: Slide or Flip.
+- Smoother animations and better text sizing for Chinese and Japanese.
+Feedback? Settings, then Send feedback.

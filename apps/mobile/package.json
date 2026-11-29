@@ -25,6 +25,9 @@
     "eas:submit:ios": "pnpx eas-cli@latest submit -p ios --profile production --latest",
     "eas:submit:android": "pnpx eas-cli@latest submit -p android --profile production --latest",
     "eas:update": "pnpx eas-cli@latest update --channel production",
+    "store:ios": "pnpm with-env fastlane ios metadata",
+    "store:android": "pnpm with-env fastlane android metadata",
+    "store:check": "node scripts/store-metadata.js",
     "fonts:cjk": "python3 scripts/subset-cjk-fonts.py"
   },
   "dependencies": {

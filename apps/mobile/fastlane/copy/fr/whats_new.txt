@@ -1,0 +1,8 @@
+Nouveautés de cette version :
+- Question du jour : une question par jour, à l'heure que tu choisis.
+- Demander à quelqu'un : envoie une question à un proche depuis le partage.
+- L'app elle-même est maintenant dans ta langue, dans les 14.
+- Les réglages tiennent sur un seul écran, avec une page Jeu.
+- Animation des cartes : Glisser ou Retourner.
+- Des animations plus fluides et un texte mieux dimensionné en chinois et en japonais.
+Un avis ? Réglages, puis Envoyer un avis.

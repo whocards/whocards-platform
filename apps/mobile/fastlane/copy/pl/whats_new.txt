@@ -1,0 +1,8 @@
+Co nowego w tej wersji:
+- Pytanie dnia: jedno pytanie dziennie, o wybranej przez ciebie godzinie.
+- Zapytaj kogoś: wyślij pytanie znajomej osobie prosto z udostępniania.
+- Sama aplikacja jest teraz w twoim języku, we wszystkich 14.
+- Ustawienia na jednym ekranie, ze stroną Rozgrywka.
+- Animacja kart: Przesuwanie lub Obracanie.
+- Płynniejsze animacje i lepszy rozmiar tekstu po chińsku i japońsku.
+Masz uwagi? Ustawienia, potem Wyślij opinię.

@@ -1,0 +1,82 @@
+# Store metadata only: listing text, release notes and screenshots. EAS uploads and submits every binary.
+# Dry run by default; upload:true writes to the store. How-to: fastlane/README.md.
+skip_docs # keeps fastlane from overwriting fastlane/README.md
+
+MOBILE = File.expand_path("..", __dir__)
+OUT = File.join(MOBILE, "store-assets/fastlane")
+
+def env!(name)
+  value = ENV[name].to_s
+  UI.user_error!("Missing #{name}: set it in the repo root .env (see apps/mobile/fastlane/README.md)") if value.empty?
+  value
+end
+
+def file!(name)
+  path = File.expand_path(env!(name))
+  UI.user_error!("#{name} points at #{path}, which does not exist") unless File.file?(path)
+  path
+end
+
+# only: text | screenshots | (omitted) both. Builds and limit-checks the tree before any store call.
+def prepare(options)
+  only = options[:only]&.to_s
+  UI.user_error!("only: must be text or screenshots, got #{only}") unless [nil, "text", "screenshots"].include?(only)
+  sh("node", File.join(MOBILE, "scripts/store-metadata.js"), *(only == "screenshots" ? ["--require-screenshots"] : []))
+  [only, options[:upload].to_s == "true"]
+end
+
+platform :ios do
+  desc "App Store Connect: release notes, promo text, description, screenshots. Options: upload:true only:text|screenshots version:X.Y.Z"
+  lane :metadata do |options|
+    only, upload = prepare(options)
+    app_store_connect_api_key(
+      key_id: env!("ASC_API_KEY_ID"),
+      issuer_id: env!("ASC_API_ISSUER_ID"),
+      key_filepath: file!("ASC_API_KEY_PATH"),
+    )
+    # deliver has no metadata dry run, so the dry run proves the key and shows the version an upload would edit.
+    unless upload
+      app = Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier))
+      UI.user_error!("This key cannot see the app on App Store Connect") unless app
+      version = app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
+      UI.success("Dry run: key works; an upload edits #{version ? version.version_string : "no version (pass version:X.Y.Z to create one)"}. Nothing uploaded; add upload:true.")
+      next
+    end
+    deliver(
+      app_version: options[:version],
+      metadata_path: File.join(OUT, "ios/metadata"),
+      screenshots_path: File.join(OUT, "ios/screenshots"),
+      skip_binary_upload: true,
+      skip_metadata: only == "screenshots",
+      skip_screenshots: only == "text",
+      overwrite_screenshots: true,
+      submit_for_review: false,
+      automatic_release: false,
+      run_precheck_before_submit: false,
+    )
+  end
+end
+
+platform :android do
+  desc "Google Play: release notes for a version code, description, screenshots, feature graphic. Options: upload:true only:text|screenshots track:alpha version_code:N"
+  lane :metadata do |options|
+    only, upload = prepare(options)
+    json_key = file!("PLAY_SERVICE_ACCOUNT_JSON_PATH")
+    track = options[:track] || "alpha"
+    version_code = options[:version_code] || google_play_track_version_codes(track: track, json_key: json_key).max
+    UI.user_error!("No release on the #{track} track; pass version_code:N") unless version_code
+    supply(
+      track: track,
+      version_code: version_code,
+      json_key: json_key,
+      metadata_path: File.join(OUT, "android"),
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: only == "screenshots",
+      skip_upload_changelogs: only == "screenshots",
+      skip_upload_images: only == "text",
+      skip_upload_screenshots: only == "text",
+      validate_only: !upload,
+    )
+  end
+end

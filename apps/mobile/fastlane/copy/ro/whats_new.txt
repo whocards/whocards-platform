@@ -1,0 +1,8 @@
+Noutăți în această versiune:
+- Întrebarea zilei: o întrebare pe zi, la ora pe care o alegi.
+- Întreabă pe cineva: trimite o întrebare unui prieten direct din partajare.
+- Aplicația este acum în limba ta, în toate cele 14.
+- Setările încap pe un singur ecran, cu o pagină Joc.
+- Animația cărților: Glisare sau Întoarcere.
+- Animații mai fluide și text mai bine dimensionat în chineză și japoneză.
+Ai un feedback? Setări, apoi Trimite feedback.

@@ -1,0 +1,8 @@
+Novidades desta versão:
+- Pergunta diária: uma pergunta por dia, à hora que escolheres.
+- Perguntar a alguém: envia uma pergunta a um amigo a partir da partilha.
+- A própria app está agora no teu idioma, nos 14.
+- Definições num só ecrã, com uma página de Jogo.
+- Animação das cartas: Deslizar ou Virar.
+- Animações mais fluidas e melhor tamanho de texto em chinês e japonês.
+Tens comentários? Definições e depois Enviar comentários.
