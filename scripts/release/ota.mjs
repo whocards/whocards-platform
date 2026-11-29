@@ -53,7 +53,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const message = process.argv[2]?.trim()
   if (!message) {
     console.error(
-      'mobile:ota: a message is required, e.g. pnpm mobile:ota "v1.2.0 patch 1: fix share (abc1234)"'
+      'mobile:ota: a message is required, e.g. pnpm mobile:ota "v1.1.0 patch 1: fix share (abc1234)"'
     )
     process.exit(1)
   }

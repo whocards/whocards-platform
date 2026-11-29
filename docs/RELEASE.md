@@ -2,8 +2,8 @@
 
 Two kinds of release. **Binary**: `pnpm release` on a clean `main`, CI builds and submits, then the
 stores by hand. **OTA patch**: `pnpm mobile:ota "<message>"`, JS and assets only, refused unless the
-live store binary can take it. Next binary is **1.2.0** (Expo SDK 56 → 58 since 1.1.0, so no OTA
-reaches 1.1.0).
+live store binary can take it. Next binary is **1.1.0** (the live binary is 1.0.1 on Expo SDK 56; the app is now on 58, so no
+OTA reaches it).
 
 `[cmd]` = run in a terminal. `[console]` = App Store Connect, Play Console or Expo dashboard.
 
@@ -65,7 +65,7 @@ on a phone: [device-testing.md](mobile/device-testing.md). Store text drafts:
 
 ## OTA patch release
 
-1. `[cmd]` On `main` at the commit to ship: `pnpm mobile:ota "v1.2.0 patch 1: <what> (<sha>)"`.
+1. `[cmd]` On `main` at the commit to ship: `pnpm mobile:ota "v1.1.0 patch 1: <what> (<sha>)"`.
 2. It prints the local fingerprint and the live store build's runtime version per platform, and
    publishes to `production` (iOS then Android) only if both match. Otherwise: "needs a new
    binary", do a binary release.
@@ -91,7 +91,7 @@ republishes the previous update or the embedded bundle). Or ship a fixed OTA.
 
 </details>
 
-## Waiting for the first OTA (1.2.1)
+## Waiting for the first OTA (1.1.1)
 
 - Native-speaker checks of the machine-drafted translations.
 - [#456 📋](https://github.com/whocards/whocards-platform/issues/456) Pick a Card: slide the Card
@@ -102,7 +102,7 @@ republishes the previous update or the embedded bundle). Or ship a fixed OTA.
 - Nits from [#348 📋](https://github.com/whocards/whocards-platform/issues/348): empty gap in
   Android's daily-question dialog; no Share in Pick a Card's play bar.
 
-**Needs the next binary, not an OTA:** iPad support. Left out of 1.2.0: turning it on is one-way on
+**Needs the next binary, not an OTA:** iPad support. Left out of 1.1.0: turning it on is one-way on
 the App Store, iOS 27 no longer honours the full-screen portrait lock on iPad, and it needs iPad
 screenshots in 14 languages.
 
