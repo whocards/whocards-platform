@@ -184,7 +184,10 @@ const option = (screen: Screen, name: string) => button(screen, name).first()
 export async function pickLanguage(screen: Screen, to: Language) {
   const choice = option(screen, languageName(to))
   await openSettings(screen)
-  await tapUntil(row(screen, t('settings.language')), choice)
+  await tapUntil(row(screen, t('settings.language')), button(screen, t('settings.backToSettings')))
+  // A short screen (the folded iPhone Duo) lists only the rows in view.
+  if (!(await settled(choice.waitFor({timeout: 2_000}))))
+    await screen.scrollUntilVisible(choice, {direction: 'down', timeout: 15_000})
   // The pick goes back to Settings on its own.
   await choice.tap()
   uiLanguage = to
