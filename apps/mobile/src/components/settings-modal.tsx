@@ -4,7 +4,16 @@ import {DateTimePicker} from '@expo/ui/community/datetime-picker'
 import {getCalendars} from 'expo-localization'
 import type {ReactNode} from 'react'
 import {createContext, useContext, useEffect, useRef, useState} from 'react'
-import {AppState, Linking, Platform, Pressable, ScrollView, Text, View} from 'react-native'
+import {
+  AppState,
+  Linking,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native'
 import type {GameId} from '@whocards/decks'
 import {DEFAULT_GAME, getLanguageName} from '@whocards/decks'
 import {EVENTS, track} from '@whocards/observability/events'
@@ -18,6 +27,7 @@ import Animated, {
 import {colors} from '@whocards/tokens'
 
 import {DailyTimeWheel} from '@/components/daily-time-wheel'
+import {questionFontFamily} from '@/components/question-text'
 import {SegmentedControl} from '@/components/segmented-control'
 import {useIsDark} from '@/lib/color-scheme'
 import {buildFeedbackUrl} from '@/lib/feedback-url'
@@ -44,7 +54,7 @@ import type {CardAnimation} from '@/lib/card-animation-store'
 import {NATIVE_LANGUAGE_NAMES, setUiLanguage, useT} from '@/lib/i18n'
 import type {MessageKey} from '@/lib/i18n'
 import {MOTION_DURATION, motionDuration} from '@/lib/motion'
-import {PILL, SHEET_PADDING, sheetTheme} from '@/lib/sheet-theme'
+import {SHEET_PADDING, sheetTheme} from '@/lib/sheet-theme'
 import {getStoredTabletopMode, setStoredTabletopMode} from '@/lib/tabletop-store'
 import type {ThemeSetting} from '@/lib/theme-store'
 import {useStageDimensions} from '@/components/side-safe-area'
@@ -115,6 +125,9 @@ const TITLE = {
   secondLanguage: 'settings.secondLanguage',
 } as const satisfies Record<Screen, MessageKey>
 
+// Here, not in sheet-theme: its iOS file never had it, so iOS drew no circle behind the X.
+const PILL = 'bg-gray-lighter dark:bg-white/10 rounded-full'
+
 const DEFAULT_INSET: Inset = {left: 26, right: 26}
 const RowInset = createContext<Inset>(DEFAULT_INSET)
 
@@ -137,12 +150,13 @@ const useEdges = (trailing: Trailing) => {
 type RowProps = {
   label: string
   hint?: string
-  /** Shown muted before the chevron of a row that opens a page, and read as the row's value. */
+  /** Shown before the chevron of a row that opens a page, and read as the row's value. */
   value?: string
+  /** The languages the label and value are written in, so each gets its script's face, whatever the app's Language. */
+  labelLanguage?: string
+  valueLanguage?: string
   /** A row in a page's list of options. */
   selected?: boolean
-  /** A screen reader's way to the controls a whole-row button hides from it. */
-  actions?: {name: string; label: string; run: () => void}[]
   last?: boolean
   trailing?: Trailing
   /** Makes the whole row a button (a row that opens another page, or an option). */
@@ -150,13 +164,21 @@ type RowProps = {
   children?: ReactNode
 }
 
+// A row button lies behind the row's content, so a control on the row (the second language's X) stays its own button.
+const BEHIND_BUTTON = {
+  pointerEvents: 'none',
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+} as const
+
 /** One setting: its label on the left, its control inline on the right. Every row shares one min height. */
 const Row = ({
   label,
   hint,
   value,
+  labelLanguage,
+  valueLanguage,
   selected,
-  actions,
   last = false,
   trailing = 'none',
   onPress,
@@ -164,54 +186,74 @@ const Row = ({
 }: RowProps) => {
   const edges = useEdges(trailing)
   const isDark = useIsDark()
-  const Container = onPress ? Pressable : View
+  const behind = onPress ? BEHIND_BUTTON : {}
   return (
-    <Container
-      onPress={onPress}
-      accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={onPress ? label : undefined}
-      accessibilityValue={value === undefined ? undefined : {text: value}}
-      accessibilityState={selected === undefined ? undefined : {selected}}
-      accessibilityActions={actions?.map(({name, label: actionLabel}) => ({
-        name,
-        label: actionLabel,
-      }))}
-      onAccessibilityAction={({nativeEvent}) =>
-        actions?.find(({name}) => name === nativeEvent.actionName)?.run()
-      }
+    <View
       className={`border-gray-lighter dark:border-white/10 min-h-14 flex-row items-center justify-between gap-3 py-2 ${
         last ? '' : 'border-b'
       }`}
       style={edges.row}
     >
-      <View className="flex-1">
-        <Text className="text-darker dark:text-white font-sans text-lg">{label}</Text>
+      {onPress ? (
+        <Pressable
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          accessibilityValue={value === undefined ? undefined : {text: value}}
+          accessibilityState={selected === undefined ? undefined : {selected}}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
+      <View className="flex-1" {...behind}>
+        <Text
+          className="text-darker dark:text-white font-sans text-lg"
+          style={labelLanguage ? {fontFamily: questionFontFamily(labelLanguage)} : undefined}
+        >
+          {label}
+        </Text>
         {hint ? (
           <Text className="text-mutedOnLight dark:text-gray-dark font-sans text-sm">{hint}</Text>
         ) : null}
       </View>
-      <View className="flex-row items-center gap-3" style={edges.trailing}>
+      <View className="flex-row items-center gap-3" style={edges.trailing} pointerEvents="box-none">
         {children}
-        {value === undefined ? null : (
-          <Text className="text-mutedOnLight dark:text-gray-dark font-sans text-lg">{value}</Text>
+        {value === undefined && !selected ? null : (
+          <View className="flex-row items-center gap-3" {...behind}>
+            {value === undefined ? null : (
+              <Text
+                className="text-darker dark:text-white font-sans text-lg"
+                style={valueLanguage ? {fontFamily: questionFontFamily(valueLanguage)} : undefined}
+              >
+                {value}
+              </Text>
+            )}
+            {value !== undefined && onPress ? (
+              <Ionicons
+                name="chevron-forward"
+                size={20}
+                color={isDark ? colors.gray.dark : colors.mutedOnLight}
+              />
+            ) : null}
+            {selected ? <Ionicons name="checkmark" size={20} color={accent(isDark)} /> : null}
+          </View>
         )}
-        {value !== undefined && onPress ? (
-          <Ionicons
-            name="chevron-forward"
-            size={20}
-            color={isDark ? colors.gray.dark : colors.mutedOnLight}
-          />
-        ) : null}
-        {selected ? <Ionicons name="checkmark" size={20} color={accent(isDark)} /> : null}
       </View>
-    </Container>
+    </View>
   )
 }
 
+type PageProps = {
+  active: boolean
+  width: number
+  onHeight: (height: number) => void
+  children: ReactNode
+}
+
 /** One page of the sheet; the hidden one is out of reach for screen readers and touch. */
-const Page = ({active, width, children}: {active: boolean; width: number; children: ReactNode}) => (
+const Page = ({active, width, onHeight, children}: PageProps) => (
   <View
     style={{width}}
+    onLayout={(event) => onHeight(event.nativeEvent.layout.height)}
     pointerEvents={active ? 'auto' : 'none'}
     accessibilityElementsHidden={!active}
     importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
@@ -344,11 +386,14 @@ export const SettingsModal = ({
       )
     )
   }
-  // The pages side by side are as tall as the tallest, so a page Back left goes once it is out of sight.
+  // A page Back left goes once it is out of sight.
   const settle = (next: number) => {
     setSettledDepth(next)
     setStack((pages) => pages.slice(0, next + 1))
+    setPageHeights((heights) => heights.slice(0, next + 1))
   }
+  // Each page's own height, by depth: the sheet's height follows the slide from one to the next.
+  const [pageHeights, setPageHeights] = useState<number[]>([])
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null)
   const push = (screen: Screen) => {
     selection()
@@ -363,9 +408,15 @@ export const SettingsModal = ({
     setSettledDepth(0)
     pageX.set(0)
   }, [visible, pageX])
-  const pagerStyle = useAnimatedStyle(() => ({
-    transform: [{translateX: -pageX.get() * pageWidth}],
-  }))
+  const pagerStyle = useAnimatedStyle(() => {
+    const x = pageX.get()
+    const from = pageHeights[Math.floor(x)]
+    const to = pageHeights[Math.ceil(x)] ?? from
+    return {
+      transform: [{translateX: -x * pageWidth}],
+      height: from === undefined ? undefined : from + ((to ?? from) - from) * (x % 1),
+    }
+  })
   const cardInset = alignTo && {left: alignTo.left, right: windowWidth - alignTo.right}
   // Only a Card spanning the sheet sets the edges: a floating sheet (unfolded iPhone Duo) or a narrow Card (folded) would squash the rows.
   const inset: Inset =
@@ -606,19 +657,9 @@ export const SettingsModal = ({
           <Row
             label={t('settings.secondLanguage')}
             value={activeSecondary ? languageName(activeSecondary) : t('settings.none')}
+            valueLanguage={activeSecondary}
             trailing="chevron"
             onPress={() => push('secondLanguage')}
-            actions={
-              activeSecondary
-                ? [
-                    {
-                      name: 'remove',
-                      label: t('settings.removeSecondLanguage'),
-                      run: removeSecondary,
-                    },
-                  ]
-                : undefined
-            }
           >
             {activeSecondary ? (
               <Pressable
@@ -628,7 +669,7 @@ export const SettingsModal = ({
                 hitSlop={8}
                 className={`${PILL} h-8 w-8 items-center justify-center`}
               >
-                <Ionicons name="close" size={16} color={mutedColor} />
+                <Ionicons name="close" size={16} color={isDark ? colors.white : colors.darker} />
               </Pressable>
             ) : null}
           </Row>
@@ -669,6 +710,7 @@ export const SettingsModal = ({
       <Row
         key={option.value}
         label={option.label}
+        labelLanguage={option.value}
         selected={option.value === language}
         trailing="chevron"
         last={index === languageOptions.length - 1}
@@ -682,6 +724,7 @@ export const SettingsModal = ({
       <Row
         key={option.value}
         label={option.label}
+        labelLanguage={option.value || undefined}
         selected={option.value === (activeSecondary ?? '')}
         trailing="chevron"
         last={index === secondLanguageOptions.length - 1}
@@ -736,11 +779,22 @@ export const SettingsModal = ({
               bounces={false}
             >
               <Animated.View
-                className="flex-row"
+                className="flex-row items-start overflow-hidden"
                 style={[{width: pageWidth * stack.length}, pagerStyle]}
               >
                 {stack.map((screen, index) => (
-                  <Page key={screen} active={settledDepth === index} width={pageWidth}>
+                  <Page
+                    key={screen}
+                    active={settledDepth === index}
+                    width={pageWidth}
+                    onHeight={(height) =>
+                      setPageHeights((heights) => {
+                        const next = [...heights]
+                        next[index] = height
+                        return next
+                      })
+                    }
+                  >
                     {pages[screen]}
                   </Page>
                 ))}

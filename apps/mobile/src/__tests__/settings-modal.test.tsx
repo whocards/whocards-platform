@@ -44,6 +44,7 @@ jest.mock('@whocards/observability/events', () => {
 
 import {track} from '@whocards/observability/events'
 import {SettingsModal} from '../components/settings-modal'
+import {resolvedStyle} from '../test-utils/resolved-style'
 import {getStoredGame, setStoredGame} from '../lib/game-store'
 import {
   getStoredLanguage,
@@ -106,12 +107,26 @@ const openGameplay = async () => {
   await fireEvent.press(await screen.findByLabelText('Gameplay'))
 }
 
-/** The pointerEvents of the page holding a row: 'none' while that page can't take touches. */
-const pageTouches = (label: string) => {
+/** The page holding a row: the nearest view that sets whether its page takes touches. */
+const pageOf = (label: string) => {
   let node = screen.getByLabelText(label, {includeHiddenElements: true}).parent
-  while (node && node.props.pointerEvents === undefined) node = node.parent
-  return node?.props.pointerEvents
+  while (node && !['none', 'auto'].includes(node.props.pointerEvents)) node = node.parent
+  return node
 }
+
+/** The pointerEvents of the page holding a row: 'none' while that page can't take touches. */
+const pageTouches = (label: string) => pageOf(label)?.props.pointerEvents
+
+/** Lays out the page holding a row at `height`, as the device would. */
+const layout = (label: string, height: number) =>
+  fireEvent(pageOf(label)!, 'layout', {nativeEvent: {layout: {width: 400, height}}})
+
+/** The height the pages give the sheet. */
+const sheetHeight = () => resolvedStyle(pageOf('Gameplay')!.parent!).height
+
+/** The font a row's text resolves to; the last match is the open page's. */
+const face = (text: string) =>
+  resolvedStyle(screen.getAllByText(text, {includeHiddenElements: true}).at(-1)!).fontFamily
 
 /** What a row that opens a page shows, and reads out, as its current value. */
 const value = (label: string) => screen.getByLabelText(label).props.accessibilityValue?.text
@@ -245,19 +260,29 @@ describe('SettingsModal — View (the Game)', () => {
     await fireEvent.press(screen.getByLabelText('View: Full'))
     expect(onSelectGame).toHaveBeenLastCalledWith('wh')
     await fireEvent.press(screen.getByLabelText('Back to Settings'))
-    expect(screen.getByText('Full')).toBeTruthy()
+    expect(value('Gameplay')).toBe('Full')
   })
 
   it('shows the Game on screen over the stored one (a deep link always opens Full)', async () => {
     mockedGetStoredGame.mockResolvedValue('pick')
     await renderModal({currentGame: 'wh'})
-    expect(await screen.findByText('Full')).toBeTruthy()
+    await waitFor(() => expect(value('Gameplay')).toBe('Full'))
     await openGameplay()
     expect(selected('View: Full')).toBe(true)
   })
 })
 
 describe('SettingsModal — languages, one picker each', () => {
+  it("writes each language's name in its own script's face, whatever the app's Language", async () => {
+    await renderModal({languages: ['en', 'he', 'jp', 'zh', 'sr']})
+    await fireEvent.press(await screen.findByLabelText('Language'))
+    expect(face('עברית')).toBe('noto-sans-hebrew')
+    expect(face('日本語')).toBe('noto-sans-japanese')
+    expect(face('中文')).toBe('noto-sans-chinese')
+    expect(face('Српски')).toBe('golos-text')
+    expect(face('English')).toBe('golos-text')
+  })
+
   it('applies + persists a primary pick and tracks LANGUAGE_CHANGED', async () => {
     await renderModal()
     await fireEvent.press(await screen.findByLabelText('Language'))
@@ -298,12 +323,13 @@ describe('SettingsModal — languages, one picker each', () => {
     expect(screen.queryByLabelText('None')).toBeNull()
     await fireEvent.press(screen.getByLabelText('Español'))
     expect(mockedSetStoredSecondaryLanguages).toHaveBeenLastCalledWith('library', ['es'])
-    // A screen reader reaches the x as the row's action.
-    await fireEvent(screen.getByLabelText('Second language'), 'accessibilityAction', {
-      nativeEvent: {actionName: 'remove'},
+    // The x is its own button on its grey circle, never inside the row's, so a screen reader can reach it.
+    const x = screen.getByLabelText('Remove second language')
+    expect(resolvedStyle(x)).toMatchObject({
+      backgroundColor: expect.any(String),
+      borderRadius: expect.any(Number),
     })
-    expect(mockedSetStoredSecondaryLanguages).toHaveBeenLastCalledWith('library', [])
-    await pick('Second language', 'Español')
+    expect(screen.getByLabelText('Second language').children).toEqual([])
     await fireEvent.press(screen.getByLabelText('Remove second language'))
     expect(mockedSetStoredSecondaryLanguages).toHaveBeenLastCalledWith('library', [])
     expect(mockedTrack).toHaveBeenLastCalledWith({
@@ -380,6 +406,18 @@ describe('SettingsModal — inline controls', () => {
     expect(selected('Card animation: Flip')).toBe(true)
     await fireEvent.press(screen.getByLabelText('Card animation: Slide'))
     expect(setStoredCardAnimation).toHaveBeenLastCalledWith('slide')
+  })
+
+  it('sizes the sheet to the page on screen, not the tallest page, in both directions', async () => {
+    await renderModal()
+    await screen.findByLabelText('Gameplay')
+    await layout('Gameplay', 300)
+    expect(sheetHeight()).toBe(300)
+    await fireEvent.press(screen.getByLabelText('Language'))
+    await layout('עברית', 700)
+    expect(sheetHeight()).toBe(700)
+    await fireEvent.press(screen.getByLabelText('Back to Settings'))
+    expect(sheetHeight()).toBe(300)
   })
 
   it('lets the Gameplay page take touches only once it has slid in, so a quick second tap flips nothing', async () => {
