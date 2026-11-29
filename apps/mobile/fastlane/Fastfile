@@ -5,7 +5,8 @@ skip_docs # keeps fastlane from overwriting fastlane/README.md
 
 MOBILE = File.expand_path("..", __dir__)
 # No shell: a checkout path with a space must not split.
-assets, status = Open3.capture2(File.join(MOBILE, "scripts/store-assets-dir.sh"))
+helper = File.join(MOBILE, "scripts/store-assets-dir.sh")
+assets, status = Open3.capture2([helper, helper])
 UI.user_error!("scripts/store-assets-dir.sh failed") unless status.success?
 OUT = File.join(assets.strip, "fastlane")
 
