@@ -1,29 +1,11 @@
 name: Mobile release
 
-# Triggers on version tags (e.g. v1.0.0, v1.2.3).
-# This workflow is intentionally inert until the following one-time setup is complete (#11/#12):
-#
-#   Required secrets (Settings → Secrets → Actions):
-#     EXPO_TOKEN — Expo account token (`eas whoami` must return the project owner)
-#
-#   That is the ONLY CI secret. Both submit credentials live on EAS, not in CI:
-#     - iOS App Store Connect API Key  — uploaded via `eas credentials` (App Store Connect)
-#     - Android Play service-account key — uploaded via `eas credentials` (service account)
-#   eas submit pulls both, authed by EXPO_TOKEN, so no APP_STORE_* secrets are needed.
-#
-#   One-time EAS setup (#11):
-#     1. Run `eas init` in apps/mobile to obtain a projectId.
-#     2. Commit the projectId to apps/mobile/app.json extra.eas.projectId.
-#     3. Replace the TODO-RUN-eas-init placeholder in apps/mobile/app.json and
-#        apps/mobile/eas.json with the real values.
-#
-# Until those steps are done, the eas build / eas submit / eas update steps
-# will fail fast with an auth or config error — they will NOT deploy anything silently.
-#
-# EXTRA SAFETY: the EAS jobs (build / submit / ota-update) are also gated on the repo
-# variable EAS_RELEASE_ENABLED. They are SKIPPED unless it is set to 'true', so even a
-# stray `v*` tag only runs the quality gate. Flip the variable when you are ready to ship.
-# iOS and Android build/submit together under that single switch.
+# A `v*` tag (pushed by `pnpm release`) builds both store binaries and submits them:
+# iOS to TestFlight, Android to the Play alpha track (apps/mobile/eas.json).
+# No OTA here: a binary from this commit already carries it. OTA patches go out by hand
+# with `pnpm mobile:ota` (docs/RELEASE.md).
+# EXPO_TOKEN is the only CI secret; submit keys live on EAS. The EAS jobs run only when the
+# repo variable EAS_RELEASE_ENABLED is 'true'.
 
 on:
   push:
@@ -38,7 +20,6 @@ jobs:
   build:
     name: EAS Build (iOS + Android)
     needs: gate
-    # Safety guard — see header. EAS jobs stay inert until EAS_RELEASE_ENABLED=true.
     if: vars.EAS_RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
@@ -72,7 +53,7 @@ jobs:
         run: eas build --platform android --profile production --non-interactive
 
   submit:
-    name: EAS Submit (TestFlight + Play Internal)
+    name: EAS Submit (TestFlight + Play alpha)
     needs: build
     if: vars.EAS_RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
@@ -98,63 +79,10 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
 
-      # iOS ASC API Key lives on EAS (uploaded via `eas credentials`), exactly like the
-      # Android service-account key — eas-cli pulls it, authed by EXPO_TOKEN. No secret here.
       - name: Submit iOS (TestFlight)
         working-directory: apps/mobile
         run: eas submit --platform ios --profile production --latest --non-interactive
 
-      # Service-account key is stored on EAS (uploaded via `eas credentials`), so no
-      # key file or secret is needed here — eas-cli pulls it, authed by EXPO_TOKEN.
-      - name: Submit Android (Play Internal Testing)
+      - name: Submit Android (Play alpha)
         working-directory: apps/mobile
         run: eas submit --platform android --profile production --latest --non-interactive
-
-  ota-update:
-    name: EAS Update (OTA → production channel)
-    needs: submit
-    if: vars.EAS_RELEASE_ENABLED == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - name: Setup Node from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Setup Expo
-        uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # v9.0.2
-        with:
-          expo-version: latest
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
-
-      # Published per-platform (not --platform all) because `all` makes `expo export`
-      # also render the web target. This app doesn't ship a web build (web: { output:
-      # "static" } in app.json exists only for local `expo start --web` preview), and
-      # `expo-router`'s static render SSRs the route tree in Node, which throws
-      # "window is not defined" on this project — see #209. Splitting into two
-      # single-platform publishes avoids the web export entirely without touching
-      # expo.platforms in app.json, which would change the native fingerprint and stop
-      # this OTA from reaching already-installed builds (fingerprint policy: see #209).
-      # ref_name goes through env (not inlined into run:) to avoid template injection —
-      # a crafted tag name could otherwise execute shell with EXPO_TOKEN in scope (#209 review).
-      - name: Publish OTA update (iOS)
-        working-directory: apps/mobile
-        env:
-          REF_NAME: ${{ github.ref_name }}
-        run: eas update --platform ios --channel production --message "$REF_NAME" --non-interactive
-
-      - name: Publish OTA update (Android)
-        working-directory: apps/mobile
-        env:
-          REF_NAME: ${{ github.ref_name }}
-        run: eas update --platform android --channel production --message "$REF_NAME" --non-interactive
