@@ -27,7 +27,7 @@ def prepare(options)
 end
 
 platform :ios do
-  desc "App Store Connect: full listing per listed language, screenshots. Options: upload:true only:text|screenshots version:X.Y.Z"
+  desc "App Store Connect: full listing per listed language, screenshots, TestFlight What to Test. Options: upload:true only:text|screenshots version:X.Y.Z"
   lane :metadata do |options|
     only, upload = prepare(options)
     app_store_connect_api_key(
@@ -62,6 +62,26 @@ platform :ios do
       automatic_release: false,
       run_precheck_before_submit: false,
     )
+    next if only == "screenshots"
+    # TestFlight's What to Test: the same notes, on the newest build of the version being edited.
+    app = Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier))
+    version = options[:version] || app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)&.version_string
+    build = version && Spaceship::ConnectAPI::Build.all(app_id: app.id, version: version.to_s, sort: "-uploadedDate", limit: 1).first
+    unless build
+      UI.important("No TestFlight build of #{version || "an editable version"} yet: What to Test not set.")
+      next
+    end
+    have = build.get_beta_build_localizations.to_h { |localization| [localization.locale, localization.id] }
+    Dir.glob(File.join(OUT, "ios/metadata/*/release_notes.txt")).sort.each do |file|
+      locale = File.basename(File.dirname(file))
+      notes = {whatsNew: File.read(file)}
+      if have[locale]
+        Spaceship::ConnectAPI.patch_beta_build_localizations(localization_id: have[locale], attributes: notes)
+      else
+        Spaceship::ConnectAPI.post_beta_build_localizations(build_id: build.id, attributes: notes.merge(locale: locale))
+      end
+    end
+    UI.success("What to Test set on build #{build.version} of #{version}.")
   end
 end
 
