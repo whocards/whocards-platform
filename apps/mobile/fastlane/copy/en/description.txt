@@ -6,7 +6,7 @@ HOW IT WORKS
 
 Draw a card from the WhoCards deck, or swipe through questions together. Take turns, slow down when a question opens something up, and keep going for as long as the conversation feels alive.
 
-PLAY ANYWHERE, IN ANY LANGUAGE
+PLAY IN 14 LANGUAGES
 
 WhoCards is available in 14 languages, including right-to-left support for Hebrew, and the app itself follows the language you choose. Switch language on the fly and your preference is remembered. You can also show a second language on the same card, or turn on Tabletop mode so both sides of the table can read it. Questions are written by humans, translated with care — not machine-generated filler.
 
@@ -24,7 +24,7 @@ Found a question that stopped you in your tracks? Share it as a link or a card i
 
 WHAT WE DON'T DO
 
-No account required. No advertising. No tracking across other apps. No data sold. We collect only what's needed to operate and improve WhoCards: an anonymous device id, question activity, and privacy-conscious product analytics.
+No account required. No advertising. No tracking across other apps. No data sold. We collect only what's needed to operate and improve WhoCards: an anonymous device ID, question activity, and privacy-conscious product analytics.
 
 WhoCards is made by Alles ist Dialog, a cultural association based in Switzerland.
 

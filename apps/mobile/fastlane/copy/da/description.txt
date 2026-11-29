@@ -6,7 +6,7 @@ SÅDAN VIRKER DET
 
 Træk et kort fra WhoCards-bunken, eller stryg jer gennem spørgsmålene sammen. Svar på skift, sæt farten ned, når et spørgsmål åbner for noget, og bliv ved, så længe samtalen føles levende.
 
-SPIL OVERALT, UANSET SPROG
+SPIL PÅ 14 SPROG
 
 WhoCards findes på 14 sprog, inkl. højre-til-venstre-understøttelse til hebraisk, og hele appen følger det sprog, du vælger. Skift sprog undervejs, så huskes dit valg. Du kan også vise et andet sprog på det samme kort eller slå Bordtilstand til, så begge sider af bordet kan læse med. Spørgsmålene er skrevet af mennesker og oversat med omhu — ikke maskingenereret fyld.
 
