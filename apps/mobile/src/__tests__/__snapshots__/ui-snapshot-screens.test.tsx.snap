@@ -4,18 +4,24 @@ exports[`Library screen renders the Library screen 1`] = `
 <View>
   | flex: 1
   <View>
-    | backgroundColor: "#efe7f7"
     | flex: 1
     <View>
+      | backgroundColor: "#efe7f7"
       | bottom: 0
       | left: 0
-      | opacity: 1
       | position: "absolute"
       | right: 0
       | top: 0
-      <Image>
-        | height: "100%"
-        | width: "100%"
+      <View>
+        | bottom: 0
+        | left: 0
+        | opacity: 1
+        | position: "absolute"
+        | right: 0
+        | top: 0
+        <Image>
+          | height: "100%"
+          | width: "100%"
     <View>
       | alignItems: "center"
       | flex: 1
@@ -142,18 +148,24 @@ exports[`Library screen renders the Library screen in the Dark Theme Display set
 <View>
   | flex: 1
   <View>
-    | backgroundColor: "#08001a"
     | flex: 1
     <View>
+      | backgroundColor: "#08001a"
       | bottom: 0
       | left: 0
-      | opacity: 1
       | position: "absolute"
       | right: 0
       | top: 0
-      <Image>
-        | height: "100%"
-        | width: "100%"
+      <View>
+        | bottom: 0
+        | left: 0
+        | opacity: 1
+        | position: "absolute"
+        | right: 0
+        | top: 0
+        <Image>
+          | height: "100%"
+          | width: "100%"
     <View>
       | alignItems: "center"
       | flex: 1
@@ -280,18 +292,24 @@ exports[`Play screen renders a Question 1`] = `
 <View>
   | flex: 1
   <View>
-    | backgroundColor: "#efe7f7"
     | flex: 1
     <View>
+      | backgroundColor: "#efe7f7"
       | bottom: 0
       | left: 0
-      | opacity: 1
       | position: "absolute"
       | right: 0
       | top: 0
-      <Image>
-        | height: "100%"
-        | width: "100%"
+      <View>
+        | bottom: 0
+        | left: 0
+        | opacity: 1
+        | position: "absolute"
+        | right: 0
+        | top: 0
+        <Image>
+          | height: "100%"
+          | width: "100%"
     <View>
       | flexBasis: "0%"
       | flexGrow: 1
@@ -304,18 +322,24 @@ exports[`Play screen renders a Question 1`] = `
         | right: 0
         | top: 0
         <View>
-          | backgroundColor: "#efe7f7"
           | flex: 1
           <View>
+            | backgroundColor: "#efe7f7"
             | bottom: 0
             | left: 0
-            | opacity: 1
             | position: "absolute"
             | right: 0
             | top: 0
-            <Image>
-              | height: "100%"
-              | width: "100%"
+            <View>
+              | bottom: 0
+              | left: 0
+              | opacity: 1
+              | position: "absolute"
+              | right: 0
+              | top: 0
+              <Image>
+                | height: "100%"
+                | width: "100%"
       <View>
         | inset: 0
         | left: 0
@@ -507,18 +531,24 @@ exports[`Play screen renders a Question in the Dark Theme Display setting 1`] = 
 <View>
   | flex: 1
   <View>
-    | backgroundColor: "#08001a"
     | flex: 1
     <View>
+      | backgroundColor: "#08001a"
       | bottom: 0
       | left: 0
-      | opacity: 1
       | position: "absolute"
       | right: 0
       | top: 0
-      <Image>
-        | height: "100%"
-        | width: "100%"
+      <View>
+        | bottom: 0
+        | left: 0
+        | opacity: 1
+        | position: "absolute"
+        | right: 0
+        | top: 0
+        <Image>
+          | height: "100%"
+          | width: "100%"
     <View>
       | flexBasis: "0%"
       | flexGrow: 1
@@ -531,18 +561,24 @@ exports[`Play screen renders a Question in the Dark Theme Display setting 1`] = 
         | right: 0
         | top: 0
         <View>
-          | backgroundColor: "#332b4a"
           | flex: 1
           <View>
+            | backgroundColor: "#332b4a"
             | bottom: 0
             | left: 0
-            | opacity: 1
             | position: "absolute"
             | right: 0
             | top: 0
-            <Image>
-              | height: "100%"
-              | width: "100%"
+            <View>
+              | bottom: 0
+              | left: 0
+              | opacity: 1
+              | position: "absolute"
+              | right: 0
+              | top: 0
+              <Image>
+                | height: "100%"
+                | width: "100%"
       <View>
         | inset: 0
         | left: 0
@@ -734,18 +770,24 @@ exports[`Play screen renders the Pick a Card deck before a deal 1`] = `
 <View>
   | flex: 1
   <View>
-    | backgroundColor: "#efe7f7"
     | flex: 1
     <View>
+      | backgroundColor: "#efe7f7"
       | bottom: 0
       | left: 0
-      | opacity: 1
       | position: "absolute"
       | right: 0
       | top: 0
-      <Image>
-        | height: "100%"
-        | width: "100%"
+      <View>
+        | bottom: 0
+        | left: 0
+        | opacity: 1
+        | position: "absolute"
+        | right: 0
+        | top: 0
+        <Image>
+          | height: "100%"
+          | width: "100%"
     <View>
       | flexBasis: "0%"
       | flexGrow: 1
@@ -758,18 +800,24 @@ exports[`Play screen renders the Pick a Card deck before a deal 1`] = `
         | right: 0
         | top: 0
         <View>
-          | backgroundColor: "#efe7f7"
           | flex: 1
           <View>
+            | backgroundColor: "#efe7f7"
             | bottom: 0
             | left: 0
-            | opacity: 1
             | position: "absolute"
             | right: 0
             | top: 0
-            <Image>
-              | height: "100%"
-              | width: "100%"
+            <View>
+              | bottom: 0
+              | left: 0
+              | opacity: 1
+              | position: "absolute"
+              | right: 0
+              | top: 0
+              <Image>
+                | height: "100%"
+                | width: "100%"
       <View>
         | inset: 0
         | left: 0
@@ -841,18 +889,24 @@ exports[`Play screen renders the Pick a Card deck before a deal 1`] = `
             | right: 0
             | top: 0
             <View>
-              | backgroundColor: "#efe7f7"
               | flex: 1
               <View>
+                | backgroundColor: "#efe7f7"
                 | bottom: 0
                 | left: 0
-                | opacity: 1
                 | position: "absolute"
                 | right: 0
                 | top: 0
-                <Image>
-                  | height: "100%"
-                  | width: "100%"
+                <View>
+                  | bottom: 0
+                  | left: 0
+                  | opacity: 1
+                  | position: "absolute"
+                  | right: 0
+                  | top: 0
+                  <Image>
+                    | height: "100%"
+                    | width: "100%"
           <View>
             | borderColor: "rgba(255,255,255,0.1)"
             | borderRadius: 20
@@ -1285,18 +1339,24 @@ exports[`Play screen renders the unknown-Deck message 1`] = `
 <View>
   | flex: 1
   <View>
-    | backgroundColor: "#efe7f7"
     | flex: 1
     <View>
+      | backgroundColor: "#efe7f7"
       | bottom: 0
       | left: 0
-      | opacity: 1
       | position: "absolute"
       | right: 0
       | top: 0
-      <Image>
-        | height: "100%"
-        | width: "100%"
+      <View>
+        | bottom: 0
+        | left: 0
+        | opacity: 1
+        | position: "absolute"
+        | right: 0
+        | top: 0
+        <Image>
+          | height: "100%"
+          | width: "100%"
     <View>
       | alignItems: "center"
       | flex: 1
@@ -1312,6 +1372,8 @@ exports[`Root layout renders the screen-transition background 1`] = `
   | flex: 1
   <View>
     | backgroundColor: "#efe7f7"
+    | paddingLeft: 0
+    | paddingRight: 0
 `;
 
 exports[`Root layout renders the screen-transition background in Dark 1`] = `
@@ -1319,4 +1381,6 @@ exports[`Root layout renders the screen-transition background in Dark 1`] = `
   | flex: 1
   <View>
     | backgroundColor: "#08001a"
+    | paddingLeft: 0
+    | paddingRight: 0
 `;

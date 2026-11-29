@@ -3,7 +3,7 @@ import {useRouter} from 'expo-router'
 import {StatusBar} from 'expo-status-bar'
 import {useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState} from 'react'
 import type {AppStateStatus, LayoutChangeEvent} from 'react-native'
-import {AppState, Image, StyleSheet, Text, useWindowDimensions, View} from 'react-native'
+import {AppState, Image, StyleSheet, Text, View} from 'react-native'
 import {Gesture, GestureDetector} from 'react-native-gesture-handler'
 import Animated, {
   cancelAnimation,
@@ -58,6 +58,7 @@ import {
 import {buildShareCardUrl, buildShareUrl} from '@/lib/share-url'
 import {getStoredTabletopMode} from '@/lib/tabletop-store'
 import {usePlayInsets} from '@/hooks/use-play-insets'
+import {useStageDimensions} from '@/components/side-safe-area'
 
 const SWIPE_THRESHOLD = 60
 const TURN_DRAG = 260
@@ -265,7 +266,7 @@ export const UnifiedPlayer = ({
   const isDark = useIsDark()
   const copy = useT()
   const insets = usePlayInsets()
-  const {width: winWidth, height: winHeight} = useWindowDimensions()
+  const {width: winWidth, height: winHeight} = useStageDimensions()
 
   const [game, setGame] = useState<GameId>(initialGame)
   const isPick = game === 'pick'

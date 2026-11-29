@@ -33,7 +33,7 @@ export default function PlayScreen() {
   if (!deck) {
     return (
       <ScreenBackground>
-        <SafeAreaView style={missingDeckContainerStyle}>
+        <SafeAreaView edges={['top', 'bottom']} style={missingDeckContainerStyle}>
           <Text className="text-darker dark:text-white font-sans">{t('deck.notFound')}</Text>
         </SafeAreaView>
       </ScreenBackground>

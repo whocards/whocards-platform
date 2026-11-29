@@ -1,6 +1,6 @@
 import {Image} from 'expo-image'
 import {useEffect, useMemo, useState} from 'react'
-import {StyleSheet, Text, useWindowDimensions, View} from 'react-native'
+import {StyleSheet, Text, View} from 'react-native'
 import Animated, {
   interpolate,
   interpolateColor,
@@ -16,6 +16,7 @@ import {colors} from '@whocards/tokens'
 import {LINE_HEIGHT_RATIO} from '@/components/question-text'
 import {MOTION_DURATION, MOTION_EASING, motionDuration} from '@/lib/motion'
 import type {PlayTargetMetrics, PlayTransitionEvent} from '@/lib/play-transition'
+import {useStageDimensions} from '@/components/side-safe-area'
 import {
   clearPlayTransition,
   getPlayTargetMetrics,
@@ -59,7 +60,7 @@ export const PlayTransitionOverlay = () => {
 
 const Flight = ({event, metrics}: {event: PlayTransitionEvent; metrics: PlayTargetMetrics}) => {
   const reduceMotion = useReducedMotion()
-  const {width: winWidth, height: winHeight} = useWindowDimensions()
+  const {width: winWidth, height: winHeight} = useStageDimensions()
   const insets = usePlayInsets()
   // progress: 0 = Home position, 1 = Play position (0→1 on enter, 1→0 on exit).
   const progress = useSharedValue(event.direction === 'exit' ? 1 : 0)

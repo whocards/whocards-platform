@@ -346,7 +346,11 @@ export default function LandingScreen() {
           `style="light"` (white icons) for the always-dark Play/Pick a Card screens,
           which would go invisible over the near-white `canvasLight` background. */}
       <StatusBar style={isDark ? 'light' : 'dark'} hidden={env.EXPO_PUBLIC_HIDE_STATUS_BAR} />
-      <SafeAreaView testID="library-safe-area" style={libraryContainerStyle}>
+      <SafeAreaView
+        testID="library-safe-area"
+        edges={['top', 'bottom']}
+        style={libraryContainerStyle}
+      >
         <View className="flex-1 items-center justify-center">
           {/* Hidden dev marker (issue #178): a long-press on the wordmark toggles a
               persisted is_internal flag for this device — the manual counterpart to

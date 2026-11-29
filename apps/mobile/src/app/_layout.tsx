@@ -6,6 +6,7 @@ import {PostHogProvider} from 'posthog-react-native'
 import {useEffect} from 'react'
 import {Platform} from 'react-native'
 import {GestureHandlerRootView} from 'react-native-gesture-handler'
+import {useSafeAreaInsets} from 'react-native-safe-area-context'
 import {DEFAULT_DECK_SLUG} from '@whocards/decks'
 import {identify} from '@whocards/observability'
 import {colors} from '@whocards/tokens'
@@ -13,6 +14,7 @@ import {colors} from '@whocards/tokens'
 import {ErrorBoundary} from '@/components/error-boundary'
 import {questionFontFamily} from '@/components/question-text'
 import {PlayTransitionOverlay} from '@/components/play-transition-overlay'
+import {SideSafeArea} from '@/components/side-safe-area'
 import {VersionGate} from '@/components/version-gate'
 import {env} from '@/env'
 import {setColorScheme, useColorScheme} from '@/lib/color-scheme'
@@ -73,6 +75,7 @@ export default function RootLayout() {
   // themed those screens' chrome too, so every screen now themes and this gap color
   // just follows suit, live, via `@/lib/color-scheme`.
   const isDark = useColorScheme() === 'dark'
+  const insets = useSafeAreaInsets()
   // golos-text has no Hebrew or CJK glyphs, and iOS's fallback for them is not the Noto face the Questions use.
   const fontSans = questionFontFamily(useUiLanguage())
   const navigator = (
@@ -81,7 +84,12 @@ export default function RootLayout() {
         <Stack
           screenOptions={{
             headerShown: false,
-            contentStyle: {backgroundColor: isDark ? colors.darkest : colors.canvasLight},
+            // Padding here, not around the Stack: a screen's background can reach into it, but not past the screen.
+            contentStyle: {
+              backgroundColor: isDark ? colors.darkest : colors.canvasLight,
+              paddingLeft: insets.left,
+              paddingRight: insets.right,
+            },
             // iOS asks the native-stack screen for its bar style, whose default follows the device, not the Theme.
             statusBarStyle: Platform.OS === 'ios' ? (isDark ? 'light' : 'dark') : undefined,
             statusBarHidden: HIDE_STATUS_BAR,
@@ -109,19 +117,21 @@ export default function RootLayout() {
           screen on Android release. Screen/view events are already captured explicitly
           via `track()` in the player (deck_opened, question_shown, dwell), so touch
           autocapture is all we take from the provider. */}
-      <ErrorBoundary>
-        {posthog ? (
-          <PostHogProvider
-            client={posthog}
-            autocapture={{captureTouches: true, captureScreens: false}}
-          >
-            {navigator}
-          </PostHogProvider>
-        ) : (
-          navigator
-        )}
-        <PlayTransitionOverlay />
-      </ErrorBoundary>
+      <SideSafeArea>
+        <ErrorBoundary>
+          {posthog ? (
+            <PostHogProvider
+              client={posthog}
+              autocapture={{captureTouches: true, captureScreens: false}}
+            >
+              {navigator}
+            </PostHogProvider>
+          ) : (
+            navigator
+          )}
+          <PlayTransitionOverlay />
+        </ErrorBoundary>
+      </SideSafeArea>
     </GestureHandlerRootView>
   )
 }
