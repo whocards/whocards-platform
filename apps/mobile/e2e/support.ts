@@ -38,13 +38,8 @@ const CATALOGS = {
   zh,
 } satisfies Record<string, Partial<Record<keyof typeof en, string>>>
 export type Language = keyof typeof CATALOGS
-// The app follows the device (English in the simulators, or E2E_DEVICE_LANG) until a flow picks a Language.
-const isLanguage = (value: unknown): value is Language =>
-  typeof value === 'string' && Object.hasOwn(CATALOGS, value)
-export const DEVICE_LANGUAGE: Language = isLanguage(process.env.E2E_DEVICE_LANG)
-  ? process.env.E2E_DEVICE_LANG
-  : 'en'
-let uiLanguage: Language = DEVICE_LANGUAGE
+// The app follows the device (English in the simulators) until a flow picks a Language.
+let uiLanguage: Language = 'en'
 
 /** The app's words for `key` in the Language the flow last picked. */
 export const t = (key: keyof typeof en) => CATALOGS[uiLanguage]?.[key] ?? en[key]
@@ -62,7 +57,7 @@ export const Q5 = /What do you fear most at the moment/
 export const play = (screen: Screen) => screen.getByLabel(t('home.play'), {exact: true})
 export const button = (screen: Screen, name: string | RegExp) => screen.getByRole('button', name)
 // The Settings sheet has no X, so its Language row tells that it is up (Danish Gameplay is "Spil", the landing's Play).
-export const settingsSheet = (screen: Screen) => picker(screen, t('settings.language'))
+export const settingsSheet = (screen: Screen) => row(screen, t('settings.language'))
 
 const settled = (step: Promise<unknown>) =>
   step.then(
@@ -89,7 +84,7 @@ export async function launchClean({app, device, platform, screen}: Fixtures) {
   // A deep-link prompt a failed flow left up holds every launch after it.
   if (platform === 'ios') await settled(device.alert('dismiss'))
   await app.clearState()
-  uiLanguage = DEVICE_LANGUAGE
+  uiLanguage = 'en'
   await expect(play(screen)).toBeVisible({timeout: 60_000})
 }
 
@@ -178,22 +173,20 @@ export async function closeSettings(screen: Screen) {
   await expect(settingsSheet(screen)).toBeHidden()
 }
 
-/** A Settings picker, by its row's label: "Language" on iOS, "Language: English" on Android, never Second language. */
-export const picker = (screen: Screen, label: string) =>
-  button(screen, new RegExp(`^${label}(: .*)?$`))
+/** A Settings row that opens a page: "Language" on iOS, "Language, English" on Android, never Second language. */
+export const row = (screen: Screen, label: string) =>
+  button(screen, new RegExp(`^${label}(, .*)?$`))
 
-// iOS lists buttons (with a text twin inside); Android's picker is radio rows whose name is only text.
-const menuOption = (screen: Screen, name: string) =>
-  button(screen, name).or(screen.getByText(name)).first()
+// A page's option rows are buttons named for the language; Português comes before Português (Brasil).
+const option = (screen: Screen, name: string) => button(screen, name).first()
 
-/** Opens Settings from the landing, picks the Language `to`, and closes it; the app's words follow it. */
-export async function pickLanguage(screen: Screen, to: Language, onMenuOpen?: () => Promise<void>) {
-  const option = menuOption(screen, languageName(to))
+/** Opens Settings from the landing, picks the Language `to` on its page, and closes it; the app's words follow it. */
+export async function pickLanguage(screen: Screen, to: Language) {
+  const choice = option(screen, languageName(to))
   await openSettings(screen)
-  await tapUntil(picker(screen, t('settings.language')), option)
-  await onMenuOpen?.()
-  // The pick sets the value and closes the menu on its own.
-  await option.tap()
+  await tapUntil(row(screen, t('settings.language')), choice)
+  // The pick goes back to Settings on its own.
+  await choice.tap()
   uiLanguage = to
   await closeSettings(screen)
 }
@@ -222,7 +215,7 @@ export async function pickTheme(screen: Screen, theme: 'System' | 'Light' | 'Dar
 
 /** On the Gameplay page, picks a Second language. */
 export async function chooseSecondLanguage(screen: Screen, to: Language) {
-  const option = menuOption(screen, languageName(to))
-  await tapUntil(picker(screen, t('settings.secondLanguage')), option)
-  await option.tap()
+  const choice = option(screen, languageName(to))
+  await tapUntil(row(screen, t('settings.secondLanguage')), choice)
+  await choice.tap()
 }
