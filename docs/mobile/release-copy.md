@@ -337,9 +337,8 @@ Ai un feedback? Setări, apoi Trimite feedback.
 
 ## 4. OTA update note
 
-Players never see this; it labels the update in the EAS dashboard. `mobile-release.yml` already labels
-the update that rides a tag with the tag name, so this template is for hand-run patches
-(`pnpm -F mobile eas:update --message "..."`).
+Players never see this; it labels the update in the EAS dashboard. It is the required argument to
+`pnpm mobile:ota "..."`.
 
 Message template:
 

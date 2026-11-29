@@ -22,7 +22,7 @@ export default defineConfig({
   vite: {
     // Single source of truth: load env from the monorepo root .env (relative to this
     // project root) so import.meta.env / @t3-oss reads the same root .env as the
-    // dotenv-cli `with-env` scripts. See docs/RELEASE.md / the env-consolidation work.
+    // dotenv-cli `with-env` scripts. See docs/agents/local-dev.md.
     envDir: '../../',
     plugins: [tailwindcss()],
     ssr: {
