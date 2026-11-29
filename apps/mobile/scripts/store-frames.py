@@ -1,57 +1,29 @@
 #!/usr/bin/env python3
-"""Render App Store / Play Store framed screenshots from raw device captures.
+"""Render App Store / Play Store framed screenshots from raw device captures, in every app language.
 
 Usage:
-  python3 apps/mobile/scripts/store-frames.py <raw_dir> [output_dir]
+  python3 apps/mobile/scripts/store-frames.py <device_dir> [output_dir]
 
 Example:
   python3 apps/mobile/scripts/store-frames.py apps/mobile/store-assets/iphone-6.5
 
-Writes RGB PNGs (no alpha channel) at the exact pixel dimensions of each input
-capture into a sibling `framed/` folder by default (e.g.
-`apps/mobile/store-assets/framed/`), or into `[output_dir]` when provided.
+Frames English captures at <device_dir>/NN-*.png and each language's at <device_dir>/<lang>/NN-*.png
+(the layout capture-screenshots.sh writes), each with its own language's copy from store_copy.py.
+Writes RGB PNGs (no alpha channel) at the exact pixel dimensions of each input into a parallel tree,
+`store-assets/framed/<device>/[<lang>/]` by default, or `[output_dir]/[<lang>/]` when provided.
 """
 
 from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import TypedDict
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+sys.dont_write_bytecode = True  # no __pycache__ beside the scripts
+from store_copy import COPY, LANGS, is_rtl, load_font
 
-class FrameSpec(TypedDict):
-    eyebrow: str
-    headline: str
-    theme: str  # "dark" | "light"
-
-
-FRAMES: dict[str, FrameSpec] = {
-    "01-card": {
-        "eyebrow": "66 CURATED CARDS",
-        "headline": "Better questions.\nReal talks.",
-        "theme": "dark",
-    },
-    "02-bilingual": {
-        "eyebrow": "14 LANGUAGES",
-        "headline": "Two languages,\none phone",
-        "theme": "dark",
-    },
-    "03-tabletop": {
-        "eyebrow": "TABLETOP",
-        "headline": "Readable from\nboth sides",
-        "theme": "light",
-    },
-    "04-share": {
-        "eyebrow": "ASK ANYONE",
-        "headline": "Send a question\nto someone",
-        "theme": "dark",
-    },
-}
-
-MOBILE_ROOT = Path(__file__).resolve().parent.parent
-FONT_SANS = MOBILE_ROOT / "assets" / "fonts" / "golos-text.ttf"
+THEMES = {"01-card": "dark", "02-bilingual": "dark", "03-tabletop": "light", "04-share": "dark"}
 
 
 def lerp_rgb(c0: tuple[int, int, int], c1: tuple[int, int, int], t: float) -> tuple[int, int, int]:
@@ -91,16 +63,6 @@ def make_gradient_bg(w: int, h: int, theme: str) -> Image.Image:
     return strip.resize((w, h), Image.Resampling.BILINEAR)
 
 
-def load_font(size: int, weight: int | None = None) -> ImageFont.FreeTypeFont:
-    font = ImageFont.truetype(str(FONT_SANS), size)
-    if weight is not None:
-        try:
-            font.set_variation_by_axes([weight])
-        except (OSError, ValueError):
-            pass
-    return font
-
-
 def draw_tracked_centered(
     draw: ImageDraw.ImageDraw,
     text: str,
@@ -110,20 +72,27 @@ def draw_tracked_centered(
     fill: tuple[int, int, int, int],
     tracking: float,
 ) -> int:
-    widths = [draw.textlength(ch, font=font) for ch in text]
-    total_w = sum(widths) + tracking * max(0, len(text) - 1)
-    x = (canvas_w - total_w) / 2.0
-    for ch, cw in zip(text, widths):
-        draw.text((x, y), ch, font=font, fill=fill)
-        x += cw + tracking
+    # Per-character tracking would undo the bidi reordering, so RTL text is drawn as one run, untracked.
+    if is_rtl(text):
+        total_w = draw.textlength(text, font=font)
+        draw.text(((canvas_w - total_w) / 2.0, y), text, font=font, fill=fill)
+    else:
+        widths = [draw.textlength(ch, font=font) for ch in text]
+        total_w = sum(widths) + tracking * max(0, len(text) - 1)
+        x = (canvas_w - total_w) / 2.0
+        for ch, cw in zip(text, widths):
+            draw.text((x, y), ch, font=font, fill=fill)
+            x += cw + tracking
+    assert total_w <= canvas_w * 0.9, f"eyebrow too wide for the frame: {text!r}"
     bbox = draw.textbbox((0, 0), text, font=font)
     return y + (bbox[3] - bbox[1])
 
 
-def render_frame(src_path: Path, dst_path: Path, spec: FrameSpec) -> tuple[int, int]:
+def render_frame(src_path: Path, dst_path: Path, lang: str) -> tuple[int, int]:
     raw = Image.open(src_path).convert("RGBA")
     w, h = raw.size
-    theme = spec["theme"]
+    eyebrow, headline = COPY[lang]["frames"][src_path.stem]
+    theme = THEMES[src_path.stem]
     is_light = theme == "light"
 
     canvas = make_gradient_bg(w, h, theme)
@@ -132,11 +101,11 @@ def render_frame(src_path: Path, dst_path: Path, spec: FrameSpec) -> tuple[int, 
     # Typography block at top
     top_pad = int(h * 0.052)
     eyebrow_size = max(16, int(w * 0.031))
-    eyebrow_font = load_font(eyebrow_size, weight=700)
+    eyebrow_font = load_font(lang, eyebrow_size)
     eyebrow_color = (0x6B, 0x21, 0xA8, 255) if is_light else (0xFA, 0xCC, 0x15, 255)
     y = draw_tracked_centered(
         draw,
-        spec["eyebrow"].upper(),
+        eyebrow.upper(),
         top_pad,
         w,
         eyebrow_font,
@@ -147,13 +116,15 @@ def render_frame(src_path: Path, dst_path: Path, spec: FrameSpec) -> tuple[int, 
     y += int(h * 0.015)
 
     headline_size = max(24, int(w * 0.068))
-    headline_font = load_font(headline_size, weight=700)
+    headline_font = load_font(lang, headline_size)
     headline_color = (0x1A, 0x0B, 0x2E, 255) if is_light else (0xFF, 0xFF, 0xFF, 255)
     line_step = int(headline_size * 1.18)
-    lines = spec["headline"].split("\n")
+    lines = headline.split("\n")
+    assert len(lines) <= 2, f"headline over two lines: {headline!r}"
     for line in lines:
         bbox = draw.textbbox((0, 0), line, font=headline_font)
         lw = bbox[2] - bbox[0]
+        assert lw <= w * 0.9, f"headline line too wide for the frame: {line!r}"
         draw.text(((w - lw) / 2.0, y), line, font=headline_font, fill=headline_color)
         y += line_step
 
@@ -230,7 +201,7 @@ def render_frame(src_path: Path, dst_path: Path, spec: FrameSpec) -> tuple[int, 
 
 def main(argv: list[str]) -> int:
     if len(argv) < 2 or len(argv) > 3:
-        print(f"Usage: {argv[0]} <raw_dir> [output_dir]", file=sys.stderr)
+        print(f"Usage: {argv[0]} <device_dir> [output_dir]", file=sys.stderr)
         return 2
 
     raw_dir = Path(argv[1]).resolve()
@@ -238,25 +209,24 @@ def main(argv: list[str]) -> int:
         print(f"Error: input folder not found: {raw_dir}", file=sys.stderr)
         return 1
 
-    out_dir = Path(argv[2]).resolve() if len(argv) == 3 else raw_dir.parent / "framed"
-    pngs = sorted(raw_dir.glob("*.png"))
-    if not pngs:
-        print(f"Error: no PNG files in {raw_dir}", file=sys.stderr)
-        return 1
+    out_dir = Path(argv[2]).resolve() if len(argv) == 3 else raw_dir.parent / "framed" / raw_dir.name
+    sets = [("en", raw_dir, out_dir)] + [
+        (lang, raw_dir / lang, out_dir / lang) for lang in LANGS if (raw_dir / lang).is_dir()
+    ]
 
     rendered = 0
-    for src in pngs:
-        spec = FRAMES.get(src.stem)
-        if spec is None:
-            print(f"  skip {src.name} (not in FRAMES map)")
-            continue
-        dst = out_dir / src.name
-        w, h = render_frame(src, dst, spec)
-        print(f"  ✓ {dst.name} {w}x{h} RGB -> {dst}")
-        rendered += 1
+    for lang, src_dir, dst_dir in sets:
+        for src in sorted(src_dir.glob("*.png")):
+            if src.stem not in THEMES:
+                print(f"  skip {lang}/{src.name} (not a store frame: {list(THEMES)})")
+                continue
+            dst = dst_dir / src.name
+            w, h = render_frame(src, dst, lang)
+            print(f"  ✓ {lang} {dst.name} {w}x{h} RGB -> {dst}")
+            rendered += 1
 
     if rendered == 0:
-        print(f"Error: none of the PNGs in {raw_dir} matched FRAMES keys: {list(FRAMES)}", file=sys.stderr)
+        print(f"Error: no store frames ({list(THEMES)}) in {raw_dir} or its language folders", file=sys.stderr)
         return 1
 
     print(f"✓ wrote {rendered} framed screenshots to {out_dir}")
