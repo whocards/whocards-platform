@@ -160,6 +160,5 @@ pnpx eas-cli@latest credentials -p android
 
 ## See also
 
-- [RELEASING.md](../../RELEASING.md) — cutting releases, OTA updates, and the full CI pipeline.
-- [docs/RELEASE.md](../RELEASE.md) — runbook and phase checklist, including the device smoke matrix.
+- [docs/RELEASE.md](../RELEASE.md) — binary and OTA releases, store steps, the smoke list.
 - [`eas.json`](../../apps/mobile/eas.json) — build profiles (`development` / `preview` / `production`).

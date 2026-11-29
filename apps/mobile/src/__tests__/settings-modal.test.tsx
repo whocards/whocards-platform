@@ -113,14 +113,23 @@ const pageTouches = (label: string) => {
   return node?.props.pointerEvents
 }
 
+/** What a row that opens a page shows, and reads out, as its current value. */
+const value = (label: string) => screen.getByLabelText(label).props.accessibilityValue?.text
+
+/** Opens a row's page of languages and picks one, which goes back. */
+const pick = async (row: 'Language' | 'Second language', option: string) => {
+  await fireEvent.press(await screen.findByLabelText(row))
+  await fireEvent.press(screen.getByLabelText(option))
+}
+
 const checked = (label: string) => screen.getByLabelText(label).props.accessibilityState.checked
 
 describe('SettingsModal — Settings and its Gameplay page', () => {
   it('shows Language, Gameplay, Theme and Daily question, and the rest under Gameplay', async () => {
     await renderModal()
     await screen.findByText('Settings')
-    expect(screen.getByLabelText('Language: English')).toBeTruthy()
-    expect(screen.getByLabelText('Gameplay')).toBeTruthy()
+    expect(value('Language')).toBe('English')
+    expect(value('Gameplay')).toBe('Full')
     expect(screen.getByLabelText('Theme: System')).toBeTruthy()
     expect(screen.getByLabelText('Daily question')).toBeTruthy()
     expect(screen.getByLabelText('Send feedback')).toBeTruthy()
@@ -131,7 +140,7 @@ describe('SettingsModal — Settings and its Gameplay page', () => {
       screen.getAllByLabelText(/^View: /).map((option) => option.props.accessibilityLabel)
     ).toEqual(['View: Card', 'View: Full'])
     expect(selected('View: Full')).toBe(true)
-    expect(selected('Second language: None')).toBe(true)
+    expect(value('Second language')).toBe('None')
     expect(screen.queryByLabelText('Remove second language')).toBeNull()
     expect(screen.getByLabelText('Tabletop mode')).toBeTruthy()
     expect(screen.getByLabelText('Card animation: Slide')).toBeTruthy()
@@ -145,19 +154,20 @@ describe('SettingsModal — Settings and its Gameplay page', () => {
     mockedGetStoredLanguage.mockResolvedValue('he')
     mockedGetStoredSecondaryLanguages.mockResolvedValue(['en'])
     await renderModal({theme: 'dark'})
-    await waitFor(() => expect(selected('Language: עברית')).toBe(true))
+    await waitFor(() => expect(value('Language')).toBe('עברית'))
     expect(selected('Theme: Dark')).toBe(true)
-    expect(screen.getByText('Card')).toBeTruthy()
+    expect(value('Gameplay')).toBe('Card')
     await openGameplay()
     expect(selected('View: Card')).toBe(true)
-    expect(selected('Second language: English')).toBe(true)
+    expect(value('Second language')).toBe('English')
     expect(screen.getByLabelText('Remove second language')).toBeTruthy()
   })
 
-  it('disables the language picker and drops the second language for a single-language deck', async () => {
+  it('shows a single-language deck its Language without a page to pick from, and no second language', async () => {
     await renderModal({languages: ['en']})
-    const language = await screen.findByLabelText('Language: English')
-    expect(language.props.accessibilityState.disabled).toBe(true)
+    await screen.findByText('English')
+    expect(screen.queryByLabelText('Language')).toBeNull()
+    await openGameplay()
     expect(screen.queryByLabelText(/Second language/)).toBeNull()
   })
 
@@ -211,7 +221,7 @@ describe('SettingsModal — Settings and its Gameplay page', () => {
       onSelectTheme: () => {},
     }
     await rerender(<SettingsModal visible {...props} />)
-    await waitFor(() => expect(selected('Language: עברית')).toBe(true))
+    await waitFor(() => expect(value('Language')).toBe('עברית'))
     await openGameplay()
     expect(checked('Tabletop mode')).toBe(true)
   })
@@ -250,7 +260,11 @@ describe('SettingsModal — View (the Game)', () => {
 describe('SettingsModal — languages, one picker each', () => {
   it('applies + persists a primary pick and tracks LANGUAGE_CHANGED', async () => {
     await renderModal()
-    await fireEvent.press(await screen.findByLabelText('Language: עברית'))
+    await fireEvent.press(await screen.findByLabelText('Language'))
+    // Every language is a row of its own page: no popup menu for iOS to clip.
+    expect(screen.getByText('Language')).toBeTruthy()
+    expect(selected('English')).toBe(true)
+    await fireEvent.press(screen.getByLabelText('עברית'))
     expect(mockedSetStoredLanguage).toHaveBeenCalledWith('library', 'he')
     expect(mockedTrack).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -258,55 +272,68 @@ describe('SettingsModal — languages, one picker each', () => {
         props: expect.objectContaining({deck_id: 'library', from: 'en', to: 'he'}),
       })
     )
-    expect(selected('Language: עברית')).toBe(true)
+    // The pick goes back to Settings, showing it.
+    expect(value('Language')).toBe('עברית')
+    await fireEvent.press(screen.getByLabelText('Language'))
+    expect(selected('עברית')).toBe(true)
   })
 
   it('turns the second language on by picking one, and off with its x, tracking each', async () => {
     await renderModal({languages: ['en', 'he', 'es']})
     await openGameplay()
+    await fireEvent.press(screen.getByLabelText('Second language'))
+    expect(screen.getByLabelText('Back to Gameplay')).toBeTruthy()
     // The Card's Language is never offered as its own second language.
-    expect(screen.queryByLabelText('Second language: English')).toBeNull()
-    await fireEvent.press(screen.getByLabelText('Second language: עברית'))
+    expect(screen.queryByLabelText('English')).toBeNull()
+    expect(selected('None')).toBe(true)
+    await fireEvent.press(screen.getByLabelText('עברית'))
     expect(mockedSetStoredSecondaryLanguages).toHaveBeenLastCalledWith('library', ['he'])
     expect(mockedTrack).toHaveBeenCalledWith({
       name: 'secondary_languages_changed',
       props: {deck_id: 'library', secondary: ['he']},
     })
-    expect(selected('Second language: עברית')).toBe(true)
+    expect(value('Second language')).toBe('עברית')
+    await fireEvent.press(screen.getByLabelText('Second language'))
     // On, the list holds only languages: the x is the way off.
-    expect(screen.queryByLabelText('Second language: None')).toBeNull()
-    await fireEvent.press(screen.getByLabelText('Second language: Español'))
+    expect(screen.queryByLabelText('None')).toBeNull()
+    await fireEvent.press(screen.getByLabelText('Español'))
     expect(mockedSetStoredSecondaryLanguages).toHaveBeenLastCalledWith('library', ['es'])
+    // A screen reader reaches the x as the row's action.
+    await fireEvent(screen.getByLabelText('Second language'), 'accessibilityAction', {
+      nativeEvent: {actionName: 'remove'},
+    })
+    expect(mockedSetStoredSecondaryLanguages).toHaveBeenLastCalledWith('library', [])
+    await pick('Second language', 'Español')
     await fireEvent.press(screen.getByLabelText('Remove second language'))
     expect(mockedSetStoredSecondaryLanguages).toHaveBeenLastCalledWith('library', [])
     expect(mockedTrack).toHaveBeenLastCalledWith({
       name: 'secondary_languages_changed',
       props: {deck_id: 'library', secondary: []},
     })
-    expect(selected('Second language: None')).toBe(true)
+    expect(value('Second language')).toBe('None')
     expect(screen.queryByLabelText('Remove second language')).toBeNull()
   })
 
   it('clears the second language when it becomes the primary', async () => {
     await renderModal({languages: ['en', 'he', 'es']})
     await openGameplay()
-    await fireEvent.press(screen.getByLabelText('Second language: עברית'))
+    await pick('Second language', 'עברית')
     await fireEvent.press(screen.getByLabelText('Back to Settings'))
-    await fireEvent.press(screen.getByLabelText('Language: עברית'))
+    await pick('Language', 'עברית')
     expect(mockedSetStoredSecondaryLanguages).toHaveBeenLastCalledWith('library', [])
     await openGameplay()
-    expect(selected('Second language: None')).toBe(true)
-    expect(screen.queryByLabelText('Second language: עברית')).toBeNull()
-    expect(screen.getByLabelText('Second language: English')).toBeTruthy()
+    expect(value('Second language')).toBe('None')
+    await fireEvent.press(screen.getByLabelText('Second language'))
+    expect(screen.queryByLabelText('עברית')).toBeNull()
+    expect(screen.getByLabelText('English')).toBeTruthy()
   })
 
   it("shows a shared link's language over the stored one and reports a pick of the stored one", async () => {
     mockedGetStoredLanguage.mockResolvedValue('en')
     const onSelectLanguage = jest.fn()
     await renderModal({currentLanguage: 'he', onSelectLanguage})
-    await waitFor(() => expect(selected('Language: עברית')).toBe(true))
-    expect(screen.queryByLabelText('Second language: עברית')).toBeNull()
-    await fireEvent.press(screen.getByLabelText('Language: English'))
+    await waitFor(() => expect(value('Language')).toBe('עברית'))
+    await pick('Language', 'English')
     expect(onSelectLanguage).toHaveBeenCalledWith('en')
   })
 
@@ -329,7 +356,7 @@ describe('SettingsModal — languages, one picker each', () => {
     )
     expect(selected('View: Card')).toBe(true)
     await fireEvent.press(screen.getByLabelText('Back to Settings'))
-    expect(selected('Language: עברית')).toBe(true)
+    expect(value('Language')).toBe('עברית')
   })
 })
 

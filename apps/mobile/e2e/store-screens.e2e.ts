@@ -11,10 +11,9 @@ import {
   button,
   chooseSecondLanguage,
   closeSettings,
-  DEVICE_LANGUAGE,
   launchClean,
   openQuestion,
-  picker,
+  row,
   pickLanguage,
   revealControls,
   t,
@@ -105,13 +104,10 @@ async function playerSettings(
     await button(screen, `${t('settings.theme')}: ${t('settings.themeLight')}`).tap()
     await pause(400)
   }
-  await tapUntil(
-    button(screen, t('settings.gameplay')),
-    picker(screen, t('settings.secondLanguage'))
-  )
+  await tapUntil(button(screen, t('settings.gameplay')), row(screen, t('settings.secondLanguage')))
   if (tabletop) await screen.getByRole('switch', t('settings.tabletop')).tap()
   if (secondLanguage) await chooseSecondLanguage(screen, secondLanguage)
-  // With a Second language set, the picker has no None; an X beside it removes it.
+  // With a Second language set, its page has no None; an X beside the row removes it.
   if (secondLanguage === null) {
     const remove = button(screen, t('settings.removeSecondLanguage'))
     await tapUntil(remove, remove, 'hidden')
@@ -134,7 +130,7 @@ for (const lang of STORE_LANGS ?? ['en']) {
     // One clean launch per language; each frame after the first only adds to the last one's settings.
     await launchClean(fixtures)
     const launched = Date.now()
-    if (lang !== DEVICE_LANGUAGE) await pickLanguage(screen, lang)
+    if (lang !== 'en') await pickLanguage(screen, lang)
     // The app counts an open 2 s in and asks on the second, so this launch must count for only the first link to bring the prompt.
     await pause(Math.max(0, launched + 2_500 - Date.now()))
 

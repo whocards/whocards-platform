@@ -450,9 +450,9 @@ describe('Play screen', () => {
     await renderUi(<PlayScreen />)
     await settle()
     await fireEvent.press(screen.getByLabelText('open settings'))
-    await fireEvent.press(
-      await screen.findByLabelText(`Language: ${NATIVE_LANGUAGE_NAMES[stored] ?? stored}`)
-    )
+    await fireEvent.press(await screen.findByLabelText('Language'))
+    await settle()
+    await fireEvent.press(screen.getByLabelText(NATIVE_LANGUAGE_NAMES[stored] ?? stored))
     await settle()
     expect(screen.getByText(deck?.questions['1']?.[stored] ?? '')).toBeTruthy()
     await closeSheet()
