@@ -4,6 +4,7 @@ import type {SharedValue} from 'react-native-reanimated'
 import Animated, {useAnimatedStyle} from 'react-native-reanimated'
 import {colors} from '@whocards/tokens'
 
+import {useSideBleed} from '@/components/side-safe-area'
 import {useIsDark} from '@/lib/color-scheme'
 // Rasterized from the website's public/background.svg (the bg-hero texture).
 // Dark is the original (dark-only) asset; light is a recolored variant for the
@@ -48,27 +49,36 @@ export const ScreenBackground = ({
 }: ScreenBackgroundProps) => {
   const isDark = useIsDark()
   const midTable = table && isDark
+  const bleed = useSideBleed()
 
   const textureStyle = useAnimatedStyle(() => ({
     opacity: textureOpacity ? textureOpacity.get() : 1,
   }))
 
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: midTable ? '#332b4a' : isDark ? colors.darkest : colors.canvasLight,
-      }}
-    >
-      <Animated.View style={[StyleSheet.absoluteFill, textureStyle]} pointerEvents="none">
-        <Image
-          source={midTable ? textureMid : isDark ? textureDark : textureLight}
-          resizeMode="cover"
-          fadeDuration={0}
-          style={styles.texture}
-          onLoad={onDisplay}
-        />
-      </Animated.View>
+    <View style={{flex: 1}}>
+      {/* Reaches under the side status column the app is padded off (folded iPhone Duo). */}
+      <View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            left: -bleed.left,
+            right: -bleed.right,
+            backgroundColor: midTable ? '#332b4a' : isDark ? colors.darkest : colors.canvasLight,
+          },
+        ]}
+      >
+        <Animated.View style={[StyleSheet.absoluteFill, textureStyle]}>
+          <Image
+            source={midTable ? textureMid : isDark ? textureDark : textureLight}
+            resizeMode="cover"
+            fadeDuration={0}
+            style={styles.texture}
+            onLoad={onDisplay}
+          />
+        </Animated.View>
+      </View>
       {children}
     </View>
   )

@@ -37,6 +37,12 @@ describe('fitFontSize — minFont override', () => {
     const size = fitFontSize(longText, 300, 90, 16)
     expect(size).toBeGreaterThanOrEqual(16)
   })
+
+  it('sizes spaceless CJK like Latin of similar width, not by its whole-sentence "word"', () => {
+    const jp = '友人や家族の中で、もっとよく知りたいと思う人は誰ですか？\n\nそれはなぜですか？'
+    const en = 'Who in your friend or family circle would you like to know better?\n\nWhy?'
+    expect(fitFontSize(jp, 340, 560)).toBe(fitFontSize(en, 340, 560))
+  })
 })
 
 describe('fitSecondaryFontSize — headroom growth (issue #189)', () => {
@@ -303,5 +309,47 @@ describe('QuestionText — unified 50/50 split sizing', () => {
     const longSize = Number(resolvedStyle(longRender.getByText(longSecondary)).fontSize)
 
     expect(shortSize).toBeGreaterThan(longSize)
+  })
+
+  it('ignores a superseded single-language swap callback after switching to Split', async () => {
+    const Reanimated = jest.requireMock<{withTiming: jest.Mock}>('react-native-reanimated')
+    const pending: Array<(finished?: boolean) => void> = []
+    const origWithTiming = Reanimated.withTiming
+    Reanimated.withTiming = jest.fn(
+      (to: number, _cfg?: unknown, cb?: (finished?: boolean) => void) => {
+        if (cb) pending.push(cb)
+        return to
+      }
+    )
+
+    try {
+      const {rerender} = await render(
+        <QuestionText text="Hello" language="en" questionKey="q-1" box={box} />
+      )
+      // Start a Single EN → ES swap; hold its midpoint callback.
+      await rerender(<QuestionText text="Hola" language="es" questionKey="q-1" box={box} />)
+      const staleCallbacks = pending.splice(0)
+      expect(staleCallbacks.length).toBeGreaterThan(0)
+
+      // Switch to Split before the stale single-swap callback runs.
+      await rerender(
+        <QuestionText
+          text="Hola"
+          language="es"
+          questionKey="q-1"
+          box={box}
+          secondaries={[{language: 'en', text: 'Hello'}]}
+        />
+      )
+
+      // Deliver the stale single-swap callback with finished=true: Split must stay intact.
+      await act(async () => {
+        for (const cb of staleCallbacks) cb(true)
+      })
+      expect(screen.getByText('Hola')).toBeTruthy()
+      expect(screen.getByText('Hello')).toBeTruthy()
+    } finally {
+      Reanimated.withTiming = origWithTiming
+    }
   })
 })

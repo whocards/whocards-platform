@@ -118,18 +118,22 @@ describe.each([
     expect(barShown()).toBe(false)
   })
 
-  it('Full screen: a tap on the strip under the Question shows the bar and stays put', async () => {
+  it('Full screen: a tap on the strip under the Question toggles the bar and stays put', async () => {
     await renderPlayer('wh')
-    await tap('question-tap', Dimensions.get('window').height - 60)
+    const stripY = Dimensions.get('window').height - 60
+    await tap('question-tap', stripY)
     expect(shown()).toBe(TEXTS[0])
     expect(barShown()).toBe(true)
+    await tap('question-tap', stripY)
+    expect(shown()).toBe(TEXTS[0])
+    expect(barShown()).toBe(false)
   })
 
-  it('Full screen: the bottom quarter shows the bar, except in Tabletop', async () => {
+  it('Full screen: the bottom quarter shows the bar, Tabletop included', async () => {
     await renderPlayer('wh')
     await tap('question-tap', Dimensions.get('window').height * 0.8)
-    expect(shown()).toBe(tabletop ? TEXTS[1] : TEXTS[0])
-    expect(barShown()).toBe(!tabletop)
+    expect(shown()).toBe(TEXTS[0])
+    expect(barShown()).toBe(true)
   })
 
   it('Full screen: a tap just below the Question, above the bottom quarter, moves on', async () => {
@@ -159,6 +163,8 @@ describe.each([
     expect(barShown()).toBe(false)
     await tap('table-tap')
     expect(barShown()).toBe(true)
+    await tap('table-tap')
+    expect(barShown()).toBe(false)
   })
 
   it('touching the bar keeps it up past its hide timer', async () => {

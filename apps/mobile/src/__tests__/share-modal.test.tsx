@@ -320,4 +320,27 @@ describe('ShareModal', () => {
 
     expect(onClose).toHaveBeenCalledTimes(2)
   })
+
+  it('does not restore a saved name after the player types and clears the field while storage is pending', async () => {
+    let resolveStored!: (value: string | null) => void
+    const getSpy = jest.spyOn(AsyncStorage, 'getItem').mockImplementation(
+      () =>
+        new Promise<string | null>((resolve) => {
+          resolveStored = resolve
+        })
+    )
+    try {
+      await render(<ShareModal visible {...PROPS} onShareEvent={() => {}} onClose={() => {}} />)
+      await fireEvent.press(screen.getByText('Ask someone'))
+      const input = screen.getByLabelText('Your name (optional)')
+      await fireEvent.changeText(input, 'Avi')
+      await fireEvent.changeText(input, '')
+      await act(async () => {
+        resolveStored('SavedName')
+      })
+      expect(screen.getByLabelText('Your name (optional)').props.value).toBe('')
+    } finally {
+      getSpy.mockRestore()
+    }
+  })
 })

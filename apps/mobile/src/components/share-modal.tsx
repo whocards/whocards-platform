@@ -120,6 +120,9 @@ export const ShareModal = ({
       : []),
   ]
 
+  const appStateSubRef = useRef<{remove: () => void} | null>(null)
+  useEffect(() => () => appStateSubRef.current?.remove(), [])
+
   // Android's Share.share resolves as its chooser opens, so there the close waits for the app to return.
   const closeAfterShare = useCallback(
     (resolvedOnOpen = false) => {
@@ -127,22 +130,30 @@ export const ShareModal = ({
         onClose()
         return
       }
+      appStateSubRef.current?.remove()
       const sub = AppState.addEventListener('change', (state) => {
         if (state !== 'active') return
         sub.remove()
+        if (appStateSubRef.current === sub) appStateSubRef.current = null
         onClose()
       })
+      appStateSubRef.current = sub
     },
     [onClose]
   )
 
-  // Bumped on every open, so a download from an earlier session can't close or reset this one.
+  // Bumped on every open, so a download or storage read from an earlier session can't touch this one.
   const sessionRef = useRef(0)
+  const nameEditedRef = useRef(false)
   useEffect(() => {
     if (!visible) return
-    sessionRef.current += 1
-    // Never over a name typed while the read was pending.
-    void getStoredAskerName().then((saved) => setAskerName((typed) => typed || saved))
+    const session = (sessionRef.current += 1)
+    nameEditedRef.current = false
+    // Never overwrite a name edited (or cleared) while the read was pending.
+    void getStoredAskerName().then((saved) => {
+      if (session !== sessionRef.current || nameEditedRef.current) return
+      setAskerName(saved)
+    })
   }, [visible])
 
   // Clear stale state whenever the sheet is (re)opened for a (possibly new) card.
@@ -276,31 +287,32 @@ export const ShareModal = ({
             const isPending = pending === row.format
             const disabled = pending !== null && !isPending
             // The Settings sheet's dividers: a line under every row but the last.
-            const divider = `border-gray-lighter dark:border-white/10 min-h-14 ${index < rows.length - 1 ? 'border-b' : ''}`
+            // Fixed h-14 keeps the row height identical when "Ask someone" swaps to the input + Send pill.
+            const divider = `border-gray-lighter dark:border-white/10 h-14 ${index < rows.length - 1 ? 'border-b' : ''}`
             if (row.format === 'ask' && askOpen) {
               return (
-                <View
-                  key={row.format}
-                  className={`flex-row items-center gap-3 px-5 py-2 ${divider}`}
-                >
+                <View key={row.format} className={`flex-row items-center gap-3 px-5 ${divider}`}>
                   <Ionicons name={row.icon} size={22} color={iconColor} />
                   <TextInput
                     value={askerName}
-                    onChangeText={setAskerName}
+                    onChangeText={(value) => {
+                      nameEditedRef.current = true
+                      setAskerName(value)
+                    }}
                     onSubmitEditing={sendAsk}
                     placeholder={t('share.namePlaceholder')}
                     placeholderTextColor={spinnerColor}
                     maxLength={ASKER_NAME_MAX}
                     returnKeyType="send"
                     accessibilityLabel={t('share.namePlaceholder')}
-                    className="text-darker dark:text-white font-sans text-lg flex-1 py-2"
+                    className="text-darker dark:text-white font-sans text-lg flex-1 py-0"
                   />
                   <Pressable
                     onPress={sendAsk}
                     accessibilityRole="button"
                     accessibilityLabel={t('share.sendAsk')}
                     hitSlop={8}
-                    className="active:bg-yellow-500 rounded-full bg-yellow-400 px-4 py-2"
+                    className="active:bg-yellow-500 rounded-full bg-yellow-400 px-4 py-1.5"
                   >
                     <Text className="text-darker font-sans text-base">{t('share.send')}</Text>
                   </Pressable>
@@ -315,7 +327,7 @@ export const ShareModal = ({
                 accessibilityRole="button"
                 accessibilityLabel={row.label}
                 accessibilityState={{disabled, busy: isPending}}
-                className={`flex-row items-center gap-3 px-5 py-2 ${divider} ${disabled ? 'opacity-40' : ''}`}
+                className={`flex-row items-center gap-3 px-5 ${divider} ${disabled ? 'opacity-40' : ''}`}
               >
                 <Ionicons name={row.icon} size={22} color={iconColor} />
                 <Text className="text-darker dark:text-white font-sans text-lg">{row.label}</Text>

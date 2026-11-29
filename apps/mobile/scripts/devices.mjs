@@ -5,7 +5,7 @@
 //   node scripts/devices.mjs                 create any that are missing, and list them
 //   node scripts/devices.mjs prepare <key>   also boot it (and slim an iOS one), then print its id
 import {execFileSync, spawn} from 'node:child_process'
-import {appendFileSync, existsSync, writeFileSync} from 'node:fs'
+import {appendFileSync, copyFileSync, existsSync, rmSync, statSync, writeFileSync} from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -23,6 +23,20 @@ export const DEVICES = {
     platform: 'ios',
     name: 'WhoCards iPhone 14 Plus',
     type: 'com.apple.CoreSimulator.SimDeviceType.iPhone-14-Plus',
+  },
+  // The foldable iPhone, checked folded and unfolded.
+  iduo: {
+    platform: 'ios',
+    name: 'WhoCards iPhone Duo',
+    type: 'com.apple.CoreSimulator.SimDeviceType.iPhone-Duo',
+  },
+  // Google Play phone screenshots (1344×2992, inside Play's 2.3:1 cap); the stock Pixel AVD, reused if present.
+  pixel: {
+    platform: 'android',
+    name: 'Pixel_9_Pro_XL_API35',
+    displayName: 'Pixel 9 Pro XL API 35',
+    hardware: 'pixel_9_pro_xl',
+    image: 'system-images;android-35;google_apis;arm64-v8a',
   },
   // Surface Duo images are x86_64-only and don't run on Apple silicon, so a foldable stands in.
   duo: {
@@ -60,19 +74,48 @@ export function hasApp(id) {
   }
 }
 
-/** Saves the device's screen to `file` as a PNG. */
+const statusbarDisable = (id, ...flags) =>
+  run(ADB, ['-s', id, 'shell', 'cmd', 'statusbar', 'send-disable-flag', ...flags])
+
+/** Saves the device's screen to `file` as a PNG; on Android without the status bar icons or gesture handle. */
 export function screenshot(id, file) {
-  if (platformOf(id) === 'ios') simctl('io', id, 'screenshot', file)
+  if (platformOf(id) === 'ios') iosScreenshot(id, file)
   else {
     // A foldable has a display per panel, and screencap would pick the first, lit or not.
     const lit = /uniqueId="local:(\d+)".*state ON/.exec(
       run(ADB, ['-s', id, 'shell', 'dumpsys', 'display'])
     )
     const display = lit ? ['-d', lit[1]] : []
-    const png = execFileSync(ADB, ['-s', id, 'exec-out', 'screencap', '-p', ...display], {
-      maxBuffer: 64 * 1024 * 1024,
+    // Sheets open in their own window, out of the app's hidden status bar's reach; held only for the capture so the flow's navigation is untouched.
+    statusbarDisable(id, 'home', 'system-icons', 'clock', 'notification-icons')
+    try {
+      execFileSync('sleep', ['1']) // the gesture handle fades out
+      const png = execFileSync(ADB, ['-s', id, 'exec-out', 'screencap', '-p', ...display], {
+        maxBuffer: 64 * 1024 * 1024,
+      })
+      writeFileSync(file, png)
+    } finally {
+      statusbarDisable(id, 'none')
+    }
+  }
+}
+
+// A foldable iPhone has a display per panel and simctl won't pick one; the unlit panel captures solid black, the smallest PNG.
+function iosScreenshot(id, file) {
+  try {
+    simctl('io', id, 'screenshot', file)
+    return
+  } catch (error) {
+    const displays = [...String(error.stderr).matchAll(/--display=(\d+)/g)].map((m) => m[1])
+    if (displays.length < 2) throw error
+    const shots = displays.map((display) => {
+      const shot = path.join(os.tmpdir(), `whocards-${id}-${display}.png`)
+      simctl('io', id, 'screenshot', `--display=${display}`, shot)
+      return shot
     })
-    writeFileSync(file, png)
+    const lit = shots.reduce((a, b) => (statSync(b).size > statSync(a).size ? b : a))
+    copyFileSync(lit, file)
+    for (const shot of shots) rmSync(shot)
   }
 }
 
@@ -81,19 +124,14 @@ export function screenshot(id, file) {
 const simulators = () =>
   Object.values(JSON.parse(simctl('list', 'devices', 'available', '-j')).devices).flat()
 
-// shortcut: iOS 27 kills a build from the iOS 27 SDK that hasn't adopted UIScene, which this app hasn't; raise once it has.
-const IOS_MAX_MAJOR = 26
-
-/** The simulator named `device.name`, created on the newest runtime (up to IOS_MAX_MAJOR) that runs its model. */
+/** The simulator named `device.name`, created on the newest runtime that runs its model. */
 export function ensureSimulator(device) {
   const found = simulators().find((d) => d.name === device.name)
   if (found) return found
   const runtime = JSON.parse(simctl('list', 'runtimes', 'available', '-j'))
     .runtimes.filter(
       (r) =>
-        r.platform === 'iOS' &&
-        Number.parseInt(r.version, 10) <= IOS_MAX_MAJOR &&
-        r.supportedDeviceTypes?.some((t) => t.identifier === device.type)
+        r.platform === 'iOS' && r.supportedDeviceTypes?.some((t) => t.identifier === device.type)
     )
     .toSorted((a, b) => a.version.localeCompare(b.version, undefined, {numeric: true}))
     .at(-1)
@@ -111,6 +149,24 @@ export function bootSimulator(sim) {
   }
   simctl('bootstatus', sim.udid, '-b')
   slim(sim)
+  // Store frames hide the status bar, but the iPhone Duo's floating status column can still show: pin it to Apple's marketing look.
+  simctl(
+    'status_bar',
+    sim.udid,
+    'override',
+    '--time',
+    '9:41',
+    '--batteryState',
+    'charged',
+    '--batteryLevel',
+    '100',
+    '--wifiBars',
+    '3',
+    '--cellularMode',
+    'active',
+    '--cellularBars',
+    '4'
+  )
 }
 
 function slim(sim) {

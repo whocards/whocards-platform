@@ -1,4 +1,4 @@
-// `pnpm -F mobile e2e [--device pro|plus|duo] [<flow ...>] [e2e run flags]` runs the flows in
+// `pnpm -F mobile e2e [--device pro|plus|pixel|duo] [<flow ...>] [e2e run flags]` runs the flows in
 // apps/mobile/e2e on a WhoCards device (default `WhoCards iPhone 17 Pro`) that has the app installed.
 import {spawnSync} from 'node:child_process'
 import {existsSync, mkdirSync} from 'node:fs'

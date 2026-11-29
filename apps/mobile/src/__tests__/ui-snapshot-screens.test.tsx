@@ -65,6 +65,7 @@ jest.mock('react-native-safe-area-context', () => {
     useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
     SafeAreaView: View,
     SafeAreaProvider: View,
+    SafeAreaInsetsContext: jest.requireActual('react').createContext(null),
   }
 })
 
@@ -252,7 +253,7 @@ const settleSheetClose = async () => {
 const closeSheet = () => fireEvent.press(screen.getByLabelText('dismiss'))
 
 /** Picks a View on the in-play Settings sheet's Gameplay page and lets it apply. */
-const pickView = async (view: 'Card' | 'Full screen') => {
+const pickView = async (view: 'Card' | 'Full') => {
   await fireEvent.press(screen.getByLabelText('open settings'))
   await fireEvent.press(await screen.findByLabelText('Gameplay'))
   await fireEvent.press(screen.getByLabelText(`View: ${view}`))
@@ -420,7 +421,7 @@ describe('Play screen', () => {
     expect(screen.getByText(question)).toBeTruthy()
     await fireEvent.press(screen.getByLabelText('next question'))
     expect(screen.getByLabelText('Pick a card')).toBeTruthy()
-    await pickView('Full screen')
+    await pickView('Full')
     expect(screen.getByText(question)).toBeTruthy()
     expect(screen.queryByLabelText('Pick a card')).toBeNull()
   })

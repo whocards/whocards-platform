@@ -32,6 +32,7 @@ import {PressableScale} from '@/components/pressable-scale'
 import {ScreenBackground} from '@/components/screen-background'
 import {SecondaryButton} from '@/components/secondary-button'
 import {SettingsModal} from '@/components/settings-modal'
+import {env} from '@/env'
 import {useInternalMarker} from '@/hooks/use-internal-marker'
 import {useThemeSetting} from '@/hooks/use-theme-setting'
 import {getStoredGame} from '@/lib/game-store'
@@ -44,6 +45,7 @@ import {
   subscribePlayTransition,
   subscribeReturnedHome,
 } from '@/lib/play-transition'
+import {IS_IPHONE_DUO} from '@/lib/iphone-duo'
 import {splashLogoWidth} from '@/lib/splash-logo'
 import {trpc} from '@/lib/trpc'
 
@@ -183,6 +185,7 @@ export default function LandingScreen() {
   // that same centre, hide the splash, then animate it up into its landing position
   // (logoShift 0) while the tagline / Play block and the background texture fade in.
   const logoShift = useSharedValue(0) // vertical px offset from the final landing spot
+  const logoShiftX = useSharedValue(0) // horizontal: a one-sided safe area (folded iPhone Duo) moves the landing off centre
   const logoScale = useSharedValue(SPLASH_SCALE)
   const contentOpacity = useSharedValue(0) // tagline + bottom block
   const bgOpacity = useSharedValue(0) // background texture
@@ -204,17 +207,19 @@ export default function LandingScreen() {
   const logoBoxRef = useRef<HostInstance>(null)
   const pinLogo = useCallback(
     (then?: () => void) =>
-      logoBoxRef.current?.measureInWindow((_x, y, _w, h) => {
+      logoBoxRef.current?.measureInWindow((x, y, w, h) => {
         if (h) logoShift.set(winHeight / 2 - (y + h / 2))
+        if (w) logoShiftX.set(winWidth / 2 - (x + w / 2))
         then?.()
       }),
-    [winHeight, logoShift]
+    [winHeight, winWidth, logoShift, logoShiftX]
   )
 
   const reveal = useCallback(() => {
     void SplashScreen.hideAsync()
     if (reduceMotion) {
       logoShift.set(0)
+      logoShiftX.set(0)
       logoScale.set(1)
       contentOpacity.set(1)
       bgOpacity.set(1)
@@ -223,10 +228,11 @@ export default function LandingScreen() {
     // logo glides up + background fades in together; tagline/Play wait until the logo
     // has settled so they never overlap the moving mark
     logoShift.set(withDelay(SPLASH_GONE_MS, withTiming(0, {duration: LOGO_MS})))
+    logoShiftX.set(withDelay(SPLASH_GONE_MS, withTiming(0, {duration: LOGO_MS})))
     logoScale.set(withDelay(SPLASH_GONE_MS, withTiming(1, {duration: LOGO_MS})))
     bgOpacity.set(withDelay(SPLASH_GONE_MS, withTiming(1, {duration: LOGO_MS})))
     contentOpacity.set(withDelay(SPLASH_GONE_MS + LOGO_MS, withTiming(1, {duration: FADE_MS})))
-  }, [reduceMotion, logoShift, logoScale, contentOpacity, bgOpacity])
+  }, [reduceMotion, logoShift, logoShiftX, logoScale, contentOpacity, bgOpacity])
 
   const runEntrance = useCallback(() => {
     if (startedRef.current) return
@@ -262,7 +268,11 @@ export default function LandingScreen() {
   }, [runEntrance, logoShown])
 
   const logoStyle = useAnimatedStyle(() => ({
-    transform: [{translateY: logoShift.get()}, {scale: logoScale.get()}],
+    transform: [
+      {translateX: logoShiftX.get()},
+      {translateY: logoShift.get()},
+      {scale: logoScale.get()},
+    ],
   }))
   // Keep translateY always attached on the same animated style so Fabric never strands
   // the native view off-screen when exitProgress resets back to 0.
@@ -336,8 +346,12 @@ export default function LandingScreen() {
           — it needs its own local override: the root `_layout.tsx` default is a fixed
           `style="light"` (white icons) for the always-dark Play/Pick a Card screens,
           which would go invisible over the near-white `canvasLight` background. */}
-      <StatusBar style={isDark ? 'light' : 'dark'} />
-      <SafeAreaView testID="library-safe-area" style={libraryContainerStyle}>
+      <StatusBar style={isDark ? 'light' : 'dark'} hidden={env.EXPO_PUBLIC_HIDE_STATUS_BAR} />
+      <SafeAreaView
+        testID="library-safe-area"
+        edges={{top: 'additive', bottom: IS_IPHONE_DUO ? 'maximum' : 'additive'}}
+        style={libraryContainerStyle}
+      >
         <View className="flex-1 items-center justify-center">
           {/* Hidden dev marker (issue #178): a long-press on the wordmark toggles a
               persisted is_internal flag for this device — the manual counterpart to

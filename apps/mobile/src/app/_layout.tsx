@@ -6,6 +6,7 @@ import {PostHogProvider} from 'posthog-react-native'
 import {useEffect} from 'react'
 import {Platform} from 'react-native'
 import {GestureHandlerRootView} from 'react-native-gesture-handler'
+import {useSafeAreaInsets} from 'react-native-safe-area-context'
 import {DEFAULT_DECK_SLUG} from '@whocards/decks'
 import {identify} from '@whocards/observability'
 import {colors} from '@whocards/tokens'
@@ -13,7 +14,9 @@ import {colors} from '@whocards/tokens'
 import {ErrorBoundary} from '@/components/error-boundary'
 import {questionFontFamily} from '@/components/question-text'
 import {PlayTransitionOverlay} from '@/components/play-transition-overlay'
+import {SideSafeArea} from '@/components/side-safe-area'
 import {VersionGate} from '@/components/version-gate'
+import {env} from '@/env'
 import {setColorScheme, useColorScheme} from '@/lib/color-scheme'
 import {getDeviceId} from '@/lib/device-id'
 import {setUiLanguage, useUiLanguage} from '@/lib/i18n'
@@ -50,6 +53,8 @@ void SplashScreen.preventAutoHideAsync()
 // Android fades the splash out over 400ms by default, so its logo would ghost over the landing's moving one.
 SplashScreen.setOptions({duration: 0})
 
+const HIDE_STATUS_BAR = env.EXPO_PUBLIC_HIDE_STATUS_BAR
+
 export default function RootLayout() {
   useEffect(() => {
     const fallback = setTimeout(() => void SplashScreen.hideAsync(), 1500)
@@ -70,6 +75,7 @@ export default function RootLayout() {
   // themed those screens' chrome too, so every screen now themes and this gap color
   // just follows suit, live, via `@/lib/color-scheme`.
   const isDark = useColorScheme() === 'dark'
+  const insets = useSafeAreaInsets()
   // golos-text has no Hebrew or CJK glyphs, and iOS's fallback for them is not the Noto face the Questions use.
   const fontSans = questionFontFamily(useUiLanguage())
   const navigator = (
@@ -78,9 +84,15 @@ export default function RootLayout() {
         <Stack
           screenOptions={{
             headerShown: false,
-            contentStyle: {backgroundColor: isDark ? colors.darkest : colors.canvasLight},
+            // Padding here, not around the Stack: a screen's background can reach into it, but not past the screen.
+            contentStyle: {
+              backgroundColor: isDark ? colors.darkest : colors.canvasLight,
+              paddingLeft: insets.left,
+              paddingRight: insets.right,
+            },
             // iOS asks the native-stack screen for its bar style, whose default follows the device, not the Theme.
             statusBarStyle: Platform.OS === 'ios' ? (isDark ? 'light' : 'dark') : undefined,
+            statusBarHidden: HIDE_STATUS_BAR,
             animation: 'none',
           }}
         />
@@ -94,7 +106,7 @@ export default function RootLayout() {
           that actually themes (Library, Play, Pick a Card) sets its own local
           `<StatusBar>` (expo-status-bar: "last mounted wins, revert on unmount"),
           so this only matters for the brief window before one of those mounts. */}
-      <StatusBar style="light" />
+      <StatusBar style="light" hidden={HIDE_STATUS_BAR} />
       {/* ErrorBoundary outermost so it catches render throws from anywhere below,
           including PostHogProvider itself. PostHog autocapture wraps the navigator
           only when a client exists (key configured); the client is disabled in dev.
@@ -105,19 +117,21 @@ export default function RootLayout() {
           screen on Android release. Screen/view events are already captured explicitly
           via `track()` in the player (deck_opened, question_shown, dwell), so touch
           autocapture is all we take from the provider. */}
-      <ErrorBoundary>
-        {posthog ? (
-          <PostHogProvider
-            client={posthog}
-            autocapture={{captureTouches: true, captureScreens: false}}
-          >
-            {navigator}
-          </PostHogProvider>
-        ) : (
-          navigator
-        )}
-        <PlayTransitionOverlay />
-      </ErrorBoundary>
+      <SideSafeArea>
+        <ErrorBoundary>
+          {posthog ? (
+            <PostHogProvider
+              client={posthog}
+              autocapture={{captureTouches: true, captureScreens: false}}
+            >
+              {navigator}
+            </PostHogProvider>
+          ) : (
+            navigator
+          )}
+          <PlayTransitionOverlay />
+        </ErrorBoundary>
+      </SideSafeArea>
     </GestureHandlerRootView>
   )
 }

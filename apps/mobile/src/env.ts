@@ -28,6 +28,8 @@ const schema = z.object({
    * Defaults to the live site; override in staging/preview builds.
    */
   EXPO_PUBLIC_WEB_URL: z.string().url().default('https://whocards.cc'),
+  /** Hide the OS status bar (time/signal/battery). Build-time only for store screenshot captures. */
+  EXPO_PUBLIC_HIDE_STATUS_BAR: z.stringbool().default(false),
 })
 
 export const env = schema.parse({
@@ -37,4 +39,5 @@ export const env = schema.parse({
   EXPO_PUBLIC_RECORD_ANSWERS: process.env.EXPO_PUBLIC_RECORD_ANSWERS,
   EXPO_PUBLIC_DEBUG: process.env.EXPO_PUBLIC_DEBUG,
   EXPO_PUBLIC_WEB_URL: process.env.EXPO_PUBLIC_WEB_URL,
+  EXPO_PUBLIC_HIDE_STATUS_BAR: process.env.EXPO_PUBLIC_HIDE_STATUS_BAR,
 })

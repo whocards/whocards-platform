@@ -36,6 +36,9 @@ export const questionFontFamily = (language: string): string =>
 export const LINE_HEIGHT_RATIO = 1.15
 // average glyph advance / line height as fractions of the font size (semibold sans)
 const CHAR_WIDTH_RATIO = 0.54
+// CJK has no spaces (a sentence wraps glyph by glyph) and its glyphs are full-width
+const CJK_CHAR_WIDTH_RATIO = 1
+const CJK_RE = /[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef]/
 // fraction of the box the text aims to cover — kept well under 1 so ragged wrapping
 // and real-device font metrics (taller than this estimate) still leave breathing room
 const FILL = 0.5
@@ -60,16 +63,16 @@ export const fitFontSize = (
   if (width <= 0 || height <= 0) return minFont
   const trimmed = text.trim()
   const chars = Math.max(trimmed.length, 1)
-  const raw = Math.sqrt((FILL * width * height) / (chars * CHAR_WIDTH_RATIO * LINE_HEIGHT_RATIO))
+  const cjk = CJK_RE.test(trimmed)
+  const ratio = cjk ? CJK_CHAR_WIDTH_RATIO : CHAR_WIDTH_RATIO
+  const raw = Math.sqrt((FILL * width * height) / (chars * ratio * LINE_HEIGHT_RATIO))
   // cap so the longest word fills ~90% of the width — a margin on the widest lines too
-  const longestWord = trimmed.split(/\s+/).reduce((max, word) => Math.max(max, word.length), 1)
-  const widthCap = (width * 0.9) / (longestWord * CHAR_WIDTH_RATIO)
+  const longestWord = cjk
+    ? 1
+    : trimmed.split(/\s+/).reduce((max, word) => Math.max(max, word.length), 1)
+  const widthCap = (width * 0.9) / (longestWord * ratio)
   return Math.round(Math.max(minFont, Math.min(MAX_FONT, raw, widthCap)))
 }
-
-// CJK has no spaces (a sentence wraps glyph by glyph) and its glyphs are full-width
-const CJK_CHAR_WIDTH_RATIO = 1
-const CJK_RE = /[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef]/
 
 /** Greedy word-wrap height at fitFontSize's glyph metrics, on the raw text LanguageBlock renders. */
 export const estimateBlockHeight = (text: string, fontSize: number, width: number) => {
@@ -483,6 +486,8 @@ export const QuestionText = ({
   // Single-language primary-language swap (when 1 language changes e.g. EN → ES).
   const singleSwapFlip = useSharedValue(0)
   const singleSwapSlide = useSharedValue(0)
+  // Monotonic id so any already-queued runOnJS callback from a superseded transition is ignored.
+  const transitionIdRef = useRef(0)
 
   const halfHeight = Math.max(0, (box.height - MIRROR_GAP) / 2)
   const halfBox = useMemo(() => ({width: box.width, height: halfHeight}), [box.width, halfHeight])
@@ -491,6 +496,7 @@ export const QuestionText = ({
     const prev = displayedRef.current
 
     const snapTo = (snap: SplitSnapshot) => {
+      transitionIdRef.current += 1
       cancelAnimation(splitProgress)
       cancelAnimation(resizeProgress)
       cancelAnimation(topFlip)
@@ -540,6 +546,7 @@ export const QuestionText = ({
     }
 
     // Until commit() runs, switching back to what is shown must drop this target.
+    const transitionId = (transitionIdRef.current += 1)
     pendingRef.current = incoming
 
     const useSlide = cardAnimation === 'slide'
@@ -553,16 +560,21 @@ export const QuestionText = ({
       cancelAnimation(bottomFlip)
       cancelAnimation(topSlide)
       cancelAnimation(bottomSlide)
+      cancelAnimation(singleSwapFlip)
+      cancelAnimation(singleSwapSlide)
       topFlip.set(0)
       bottomFlip.set(0)
       topSlide.set(0)
       bottomSlide.set(0)
+      singleSwapFlip.set(0)
+      singleSwapSlide.set(0)
       setClipMask({top: incoming.mirrored, bottom: !incoming.mirrored})
       setResizing(true)
       splitProgress.set(0)
       resizeProgress.set(0)
       commit(incoming)
       const finishEnter = () => {
+        if (transitionIdRef.current !== transitionId) return
         setClipMask({top: false, bottom: false})
         setResizing(false)
       }
@@ -585,15 +597,20 @@ export const QuestionText = ({
       cancelAnimation(bottomFlip)
       cancelAnimation(topSlide)
       cancelAnimation(bottomSlide)
+      cancelAnimation(singleSwapFlip)
+      cancelAnimation(singleSwapSlide)
       topFlip.set(0)
       bottomFlip.set(0)
       topSlide.set(0)
       bottomSlide.set(0)
+      singleSwapFlip.set(0)
+      singleSwapSlide.set(0)
       setClipMask({top: prev.mirrored, bottom: !prev.mirrored})
       setResizing(true)
       splitProgress.set(1)
       resizeProgress.set(1)
       const finishCollapse = () => {
+        if (transitionIdRef.current !== transitionId) return
         setClipMask({top: false, bottom: false})
         setResizing(false)
         commit(incoming)
@@ -643,17 +660,25 @@ export const QuestionText = ({
       cancelAnimation(bottomFlip)
       cancelAnimation(topSlide)
       cancelAnimation(bottomSlide)
+      cancelAnimation(singleSwapFlip)
+      cancelAnimation(singleSwapSlide)
       topFlip.set(0)
       bottomFlip.set(0)
       topSlide.set(0)
       bottomSlide.set(0)
+      singleSwapFlip.set(0)
+      singleSwapSlide.set(0)
 
       if (useSlide) {
         // Slide mode: changed half(ves) tuck cleanly into the divider, swap behind it, and
         // slide cleanly back out from the divider!
         setClipMask({top: topChanged, bottom: bottomChanged})
-        const clearMask = () => setClipMask({top: false, bottom: false})
+        const clearMask = () => {
+          if (transitionIdRef.current !== transitionId) return
+          setClipMask({top: false, bottom: false})
+        }
         const swapSlide = () => {
+          if (transitionIdRef.current !== transitionId) return
           commit(incoming)
           if (topChanged) {
             topSlide.set(1)
@@ -694,6 +719,7 @@ export const QuestionText = ({
         // Flip mode: changed half(ves) perform a quiet rotateX flip, swapping at 90° edge-on.
         setClipMask({top: false, bottom: false})
         const swapFlip = () => {
+          if (transitionIdRef.current !== transitionId) return
           commit(incoming)
           if (topChanged) {
             topFlip.set(-1)
@@ -734,6 +760,7 @@ export const QuestionText = ({
 
     if (useSlide) {
       const swapSingleSlide = () => {
+        if (transitionIdRef.current !== transitionId) return
         commit(incoming)
         singleSwapSlide.set(1)
         singleSwapSlide.set(withTiming(0, {duration: half, easing: MOTION_EASING.enter}))
@@ -746,6 +773,7 @@ export const QuestionText = ({
       )
     } else {
       const swapSingleFlip = () => {
+        if (transitionIdRef.current !== transitionId) return
         commit(incoming)
         singleSwapFlip.set(-1)
         singleSwapFlip.set(withTiming(0, {duration: half, easing: MOTION_EASING.enter}))

@@ -1,7 +1,15 @@
+import type {GameId} from '@whocards/decks'
 import {DEFAULT_DECK_SLUG} from '@whocards/decks'
 
-/** A parsed play deep link: the target deck plus any `?q=`/`?lang=` intent. */
-export type PlayLink = {deck: string; q?: string; lang?: string}
+/** A parsed play deep link: the target deck plus any `?q=`/`?lang=`/`?view=` intent. */
+export type PlayLink = {deck: string; q?: string; lang?: string; view?: GameId}
+
+/** A link's `view` (`card` or `full`) as the Game it opens; anything else is no view. */
+export const viewGame = (view: string | undefined): GameId | undefined =>
+  view === 'card' ? 'pick' : view === 'full' ? 'wh' : undefined
+
+/** The `view` a link carries for a Game. */
+export const gameView = (game: GameId) => (game === 'pick' ? 'card' : 'full')
 
 /**
  * Parse an incoming play deep link into its target deck + query, or `null` for any
@@ -22,11 +30,12 @@ export function parsePlayLink(path: string): PlayLink | null {
     const pathname = isHttp ? url.pathname : `/${url.host}${url.pathname}`
     const q = url.searchParams.get('q') ?? undefined
     const lang = url.searchParams.get('lang') ?? undefined
+    const view = viewGame(url.searchParams.get('view') ?? undefined)
     if (pathname === '/play' || pathname === '/play/') {
-      return {deck: DEFAULT_DECK_SLUG, q, lang}
+      return {deck: DEFAULT_DECK_SLUG, q, lang, view}
     }
     const match = pathname.match(/^\/play\/([^/]+)\/?$/)
-    if (match) return {deck: decodeURIComponent(match[1]), q, lang}
+    if (match) return {deck: decodeURIComponent(match[1]), q, lang, view}
     return null
   } catch {
     // Malformed link — not actionable.

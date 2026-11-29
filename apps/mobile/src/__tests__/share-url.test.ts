@@ -23,32 +23,39 @@ import {
 
 describe('buildShareUrl', () => {
   it('uses /play (no slug segment) for the default deck', () => {
-    const url = buildShareUrl(DEFAULT_DECK_SLUG, 'en', 'q-42')
-    expect(url).toBe('https://whocards.cc/play?lang=en&q=q-42&utm_source=share&utm_medium=app')
+    const url = buildShareUrl(DEFAULT_DECK_SLUG, 'en', 'q-42', 'pick')
+    expect(url).toBe(
+      'https://whocards.cc/play?lang=en&q=q-42&view=card&utm_source=share&utm_medium=app'
+    )
   })
 
   it('includes the deck slug in the path for non-default decks', () => {
-    const url = buildShareUrl('ai-at-work', 'es', 'q-7')
+    const url = buildShareUrl('ai-at-work', 'es', 'q-7', 'wh')
     expect(url).toBe(
-      'https://whocards.cc/play/ai-at-work?lang=es&q=q-7&utm_source=share&utm_medium=app'
+      'https://whocards.cc/play/ai-at-work?lang=es&q=q-7&view=full&utm_source=share&utm_medium=app'
     )
   })
 
   it('passes the language param correctly', () => {
-    const url = buildShareUrl(DEFAULT_DECK_SLUG, 'he', 'q-1')
+    const url = buildShareUrl(DEFAULT_DECK_SLUG, 'he', 'q-1', 'pick')
     expect(url).toContain('lang=he')
   })
 
   it('passes the question id param correctly', () => {
-    const url = buildShareUrl('hajnalig', 'en', 'abc-123')
+    const url = buildShareUrl('hajnalig', 'en', 'abc-123', 'pick')
     expect(url).toContain('q=abc-123')
   })
 
   it('matches the expected URL shape end-to-end for a named deck', () => {
-    const url = buildShareUrl('hajnalig', 'fr', 'q-99')
+    const url = buildShareUrl('hajnalig', 'fr', 'q-99', 'pick')
     expect(url).toBe(
-      'https://whocards.cc/play/hajnalig?lang=fr&q=q-99&utm_source=share&utm_medium=app'
+      'https://whocards.cc/play/hajnalig?lang=fr&q=q-99&view=card&utm_source=share&utm_medium=app'
     )
+  })
+
+  it("carries the sharer's view: Card or Full", () => {
+    expect(buildShareUrl('hajnalig', 'en', '1', 'pick')).toContain('view=card')
+    expect(buildShareUrl('hajnalig', 'en', '1', 'wh')).toContain('view=full')
   })
 })
 
@@ -75,7 +82,7 @@ describe('buildShareCardUrl', () => {
 })
 
 describe('buildAskUrl (issue #434)', () => {
-  const share = buildShareUrl(DEFAULT_DECK_SLUG, 'en', '1')
+  const share = buildShareUrl(DEFAULT_DECK_SLUG, 'en', '1', 'pick')
 
   it('marks the link as an ask and carries the encoded name', () => {
     const url = new URL(buildAskUrl(share, 'Avi & <b>co</b>'))

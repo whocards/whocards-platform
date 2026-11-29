@@ -18,7 +18,7 @@ export const GAME_CATALOG: GameInfo[] = [
   },
   {
     id: 'wh',
-    title: 'Full screen',
+    title: 'Full',
     description: 'Swipe through the deck, one question after another.',
     tier: 'free',
   },

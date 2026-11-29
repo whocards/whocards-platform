@@ -1,6 +1,6 @@
 {
   "name": "whocards",
-  "description": "WhoCards e2e flows and store screenshots on the iOS Simulator. Keeps push token registration and universal links.",
-  "except": [],
+  "description": "WhoCards e2e flows and store screenshots on the iOS Simulator. Keeps push token registration, universal links, and wallpaper (PosterBoard crashes without it).",
+  "except": ["widgets"],
   "keep": ["com.apple.apsd", "com.apple.swcd"]
 }

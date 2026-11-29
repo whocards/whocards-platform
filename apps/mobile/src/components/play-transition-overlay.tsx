@@ -1,6 +1,6 @@
 import {Image} from 'expo-image'
 import {useEffect, useMemo, useState} from 'react'
-import {StyleSheet, Text, useWindowDimensions, View} from 'react-native'
+import {StyleSheet, Text, View} from 'react-native'
 import Animated, {
   interpolate,
   interpolateColor,
@@ -10,12 +10,13 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
-import {useSafeAreaInsets} from 'react-native-safe-area-context'
+import {usePlayInsets} from '@/hooks/use-play-insets'
 import {colors} from '@whocards/tokens'
 
 import {LINE_HEIGHT_RATIO} from '@/components/question-text'
 import {MOTION_DURATION, MOTION_EASING, motionDuration} from '@/lib/motion'
 import type {PlayTargetMetrics, PlayTransitionEvent} from '@/lib/play-transition'
+import {useSideBleed, useStageDimensions} from '@/components/side-safe-area'
 import {
   clearPlayTransition,
   getPlayTargetMetrics,
@@ -59,8 +60,8 @@ export const PlayTransitionOverlay = () => {
 
 const Flight = ({event, metrics}: {event: PlayTransitionEvent; metrics: PlayTargetMetrics}) => {
   const reduceMotion = useReducedMotion()
-  const {width: winWidth, height: winHeight} = useWindowDimensions()
-  const insets = useSafeAreaInsets()
+  const {width: winWidth, height: winHeight} = useStageDimensions()
+  const insets = usePlayInsets()
   // progress: 0 = Home position, 1 = Play position (0→1 on enter, 1→0 on exit).
   const progress = useSharedValue(event.direction === 'exit' ? 1 : 0)
 
@@ -83,16 +84,19 @@ const Flight = ({event, metrics}: {event: PlayTransitionEvent; metrics: PlayTarg
   // Target coordinates matching UnifiedPlayer's exact measured layout (updates live if
   // UnifiedPlayer mounts mid-flight on the very first launch).
   const barH = event.bottomBarH ?? metrics.bottomBarH ?? 74 + Math.max(insets.bottom, 10)
-  const measuredW = winWidth - 64
+  const measuredW = winWidth - 64 - insets.left - insets.right
   const measuredH = winHeight - insets.top - barH
   const cardWidth = Math.round(
     Math.min(measuredW, (measuredH - HINT_SPACE - HINT_GAP) * CARD_ASPECT)
   )
   const cardHeight = Math.round(cardWidth / CARD_ASPECT)
-  const cardLeft = (winWidth - cardWidth) / 2
+  const cardLeft = insets.left + (winWidth - insets.left - insets.right - cardWidth) / 2
   const cardTop = insets.top + (measuredH - cardHeight - HINT_SPACE - HINT_GAP) / 2
 
-  const rect = event.logoRect ?? {x: 0, y: 0, width: 280, height: 53}
+  // The overlay sits in the same padded box as the screens; the logo was measured in window coordinates.
+  const bleed = useSideBleed()
+  const windowRect = event.logoRect ?? {x: 0, y: 0, width: 280, height: 53}
+  const rect = {...windowRect, x: windowRect.x - bleed.left}
 
   // "?" endpoint anchored to the EXACT right/bottom edge of UnifiedPlayer's corner "?".
   // On enter, refine live with metrics.classicQ as soon as UnifiedPlayer lays out.
@@ -235,7 +239,10 @@ const Flight = ({event, metrics}: {event: PlayTransitionEvent; metrics: PlayTarg
   })
 
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, {left: bleed.left, right: bleed.right}]}
+    >
       {event.kind === 'deck' ? (
         <>
           <Animated.View

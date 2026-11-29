@@ -3,9 +3,10 @@ import {useRouter} from 'expo-router'
 import {StatusBar} from 'expo-status-bar'
 import {useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState} from 'react'
 import type {AppStateStatus, LayoutChangeEvent} from 'react-native'
-import {AppState, Image, Pressable, StyleSheet, Text, useWindowDimensions, View} from 'react-native'
+import {AppState, Image, StyleSheet, Text, View} from 'react-native'
 import {Gesture, GestureDetector} from 'react-native-gesture-handler'
 import Animated, {
+  cancelAnimation,
   interpolate,
   runOnJS,
   useAnimatedStyle,
@@ -15,7 +16,6 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated'
-import {useSafeAreaInsets} from 'react-native-safe-area-context'
 import type {GameId, NavAction, NavState, PickPhase, QuestionSet} from '@whocards/decks'
 import {getInitialNav, getInitialPick, navReducer, pickReducer, shuffle} from '@whocards/decks'
 import {trackEvent} from '@whocards/observability'
@@ -29,6 +29,7 @@ import {ScreenBackground} from '@/components/screen-background'
 import {SettingsModal, SHEET_CLOSE_MS} from '@/components/settings-modal'
 import type {ShareFormat} from '@/components/share-modal'
 import {ShareModal} from '@/components/share-modal'
+import {env} from '@/env'
 import {usePlayerChrome} from '@/hooks/use-player-chrome'
 import {useReviewPrompt} from '@/hooks/use-review-prompt'
 import {useThemeSetting} from '@/hooks/use-theme-setting'
@@ -56,6 +57,9 @@ import {
 } from '@/lib/play-transition'
 import {buildShareCardUrl, buildShareUrl} from '@/lib/share-url'
 import {getStoredTabletopMode} from '@/lib/tabletop-store'
+import {usePlayInsets} from '@/hooks/use-play-insets'
+import {IS_IPHONE_DUO} from '@/lib/iphone-duo'
+import {useSideBleed, useStageDimensions} from '@/components/side-safe-area'
 
 const SWIPE_THRESHOLD = 60
 const TURN_DRAG = 260
@@ -76,10 +80,8 @@ const CARD_Q_RIGHT = 18
 const CARD_Q_BOTTOM = 12
 const CLASSIC_Q_RIGHT = 28
 const CLASSIC_Q_BOTTOM = 20
-// Full screen: a tap in the bottom quarter, below the Question, shows the bar instead of moving on; never less than this strip.
-const CHROME_TAP_STRIP = 88
+// Full screen: a tap in the bottom quarter of the screen shows the bar instead of moving on.
 const MENU_ZONE_SHARE = 0.25
-const MENU_ZONE_GAP = 16
 
 const texture = require('../../assets/images/background.png')
 const DECK_TEXTURE_WAIT_MS = 150
@@ -262,8 +264,9 @@ export const UnifiedPlayer = ({
   const reduceMotion = useReducedMotion()
   const isDark = useIsDark()
   const copy = useT()
-  const insets = useSafeAreaInsets()
-  const {width: winWidth, height: winHeight} = useWindowDimensions()
+  const insets = usePlayInsets()
+  const {width: winWidth, height: winHeight} = useStageDimensions()
+  const bleed = useSideBleed()
 
   const [game, setGame] = useState<GameId>(initialGame)
   const isPick = game === 'pick'
@@ -341,7 +344,12 @@ export const UnifiedPlayer = ({
     void readSettings(linkLanguage !== undefined).then(() => setLanguageReady(true))
   }, [readSettings, linkLanguage])
 
-  // Warm deep link handling for both Games (deep links always show Classic).
+  // Bumped on warm deep-link resets so any already-queued runOnJS nav callback from before the link is dropped.
+  const navEpochRef = useRef(0)
+  const cancelInFlightRef = useRef<() => void>(() => {})
+  const switchGameRef = useRef<(next: GameId) => void>(() => {})
+
+  // Warm deep link handling for both Games: the link's Question opens face up, in its `view` if it has one.
   useEffect(() => {
     const sub = Linking.addEventListener('url', ({url}) => {
       const link = parsePlayLink(url)
@@ -350,13 +358,16 @@ export const UnifiedPlayer = ({
         linkLanguageEpochRef.current += 1
         setLanguage(link.lang)
       }
-      // Like a cold link: any `q` opens Classic, a removed one on a fresh shuffle.
+      // Like a cold link: any `q` opens that Question, a removed one on a fresh shuffle.
       if (link.q !== undefined) {
+        navEpochRef.current += 1
+        cancelInFlightRef.current()
         lastNavActionRef.current = {type: 'reset', startId: link.q}
-        setGame('wh')
-        morph.set(0)
+        dragX.set(0)
+        cardFlip.set(1)
         dispatch({type: 'classic_nav', action: {type: 'reset', startId: link.q}})
       }
+      if (link.view) switchGameRef.current(link.view)
     })
     return () => sub.remove()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -500,6 +511,7 @@ export const UnifiedPlayer = ({
     chromeProgress,
     chromeShown,
     revealChrome,
+    toggleChrome,
     bottomBarH,
     onBottomBarLayout,
     bottomChromeStyle,
@@ -512,7 +524,7 @@ export const UnifiedPlayer = ({
     setBox((prev) => (prev?.width === width && prev?.height === height ? prev : {width, height}))
   }, [])
   const measured = box ?? {
-    width: winWidth - 64,
+    width: winWidth - 64 - insets.left - insets.right,
     height: Math.max(200, winHeight - insets.top - bottomBarH),
   }
 
@@ -524,7 +536,7 @@ export const UnifiedPlayer = ({
     () => ({width: cardWidth - CARD_PADDING_X * 2, height: cardHeight - CARD_PADDING_Y * 2}),
     [cardWidth, cardHeight]
   )
-  const cardLeft = (winWidth - cardWidth) / 2
+  const cardLeft = insets.left + (winWidth - insets.left - insets.right - cardWidth) / 2
   const cardTop = insets.top + (measured.height - cardHeight - HINT_SPACE - HINT_GAP) / 2
 
   const [wordmarkSize, setWordmarkSize] = useState<{width: number; height: number} | null>(null)
@@ -544,23 +556,16 @@ export const UnifiedPlayer = ({
 
   // Proportional scale locks identical line breaks between Classic and Card so ONE
   // single QuestionText stays on screen through the Game switch with zero fade.
+  // On iPhone Duo, Full view's Question ends above the corner "?", so a long one never runs down beside it.
+  const classicHeight =
+    measured.height - (IS_IPHONE_DUO ? CLASSIC_Q_BOTTOM + QUESTION_MARK_LINE_HEIGHT : 0)
   const classicScale = Math.min(
     measured.width / Math.max(1, cardInner.width),
-    measured.height / Math.max(1, cardInner.height)
+    classicHeight / Math.max(1, cardInner.height)
   )
 
   const [currContentH, setCurrContentH] = useState(0)
-  const stripTop = winHeight - Math.max(CHROME_TAP_STRIP, bottomBarH)
-  // Tabletop's Question fills both halves, so only the strip there.
-  const menuZoneTop = tabletop
-    ? stripTop
-    : Math.min(
-        stripTop,
-        Math.max(
-          winHeight * (1 - MENU_ZONE_SHARE),
-          insets.top + measured.height / 2 + (currContentH * classicScale) / 2 + MENU_ZONE_GAP
-        )
-      )
+  const menuZoneTop = winHeight * (1 - MENU_ZONE_SHARE)
   const [peerContentH, setPeerContentH] = useState(0)
 
   // 5B Home ↔ Play vertical rise/drop (1 = below bottom edge, 0 = settled in place).
@@ -712,6 +717,9 @@ export const UnifiedPlayer = ({
     },
     [game, onChangeGame, cardFlip, dragX, morph, reduceMotion, dealt, phase]
   )
+  useEffect(() => {
+    switchGameRef.current = switchGameTo
+  }, [switchGameTo])
 
   const applySheetChanges = useCallback(() => {
     if (sheetCloseTimerRef.current) clearTimeout(sheetCloseTimerRef.current)
@@ -748,7 +756,8 @@ export const UnifiedPlayer = ({
 
   // --- Classic navigation (continuous 0°→180° flip OR full-travel slide) ---
   const commitClassicNav = useCallback(
-    (dir: 1 | -1) => {
+    (dir: 1 | -1, epoch: number) => {
+      if (epoch !== navEpochRef.current) return
       const action: NavAction =
         dir === 1 ? {type: 'next', cycle: upcomingCycle} : {type: 'previous'}
       lastNavActionRef.current = action
@@ -760,11 +769,15 @@ export const UnifiedPlayer = ({
     [viewTracker, upcomingCycle, classicBusy]
   )
 
-  const releaseClassicStep = useCallback(() => {
-    classicQueueRef.current = 0
-    setClassicPeerDir(0)
-    classicBusy.set(false)
-  }, [classicBusy])
+  const releaseClassicStep = useCallback(
+    (epoch: number) => {
+      if (epoch !== navEpochRef.current) return
+      classicQueueRef.current = 0
+      setClassicPeerDir(0)
+      classicBusy.set(false)
+    },
+    [classicBusy]
+  )
 
   const animateClassicStep = useCallback(
     (dir: 1 | -1, withHaptic = false) => {
@@ -780,11 +793,12 @@ export const UnifiedPlayer = ({
       classicBusy.set(true)
       if (withHaptic) selection()
       setClassicPeerDir(dir)
+      const epoch = navEpochRef.current
       // A deep link mid-step resets the offsets and cancels this; committing then would skip past the linked Question.
       const finish = (finished?: boolean) => {
         'worklet'
-        if (finished) runOnJS(commitClassicNav)(dir)
-        else runOnJS(releaseClassicStep)()
+        if (finished) runOnJS(commitClassicNav)(dir, epoch)
+        else runOnJS(releaseClassicStep)(epoch)
       }
       if (turnsClassic) {
         const fullDur = reduceMotion
@@ -868,13 +882,44 @@ export const UnifiedPlayer = ({
     pickBusy.set(false)
   }, [pickBusy])
 
+  const releasePickDeck = useCallback(() => {
+    setDeckPeek(false)
+    deckPeekSV.set(false)
+    pickBusy.set(false)
+  }, [deckPeekSV, pickBusy])
+
   // A Question and a Card move never land in the same frame: the Question (or phase) commits, the Card moves a frame later, then held faces let go.
   const pickAfterCommit = useRef<(() => void) | null>(null)
+  cancelInFlightRef.current = () => {
+    classicQueueRef.current = 0
+    setClassicPeerDir(0)
+    classicBusy.set(false)
+    cancelAnimation(classicFlip)
+    cancelAnimation(classicSlideX)
+    classicFlip.set(0)
+    classicSlideX.set(0)
+    pickAfterCommit.current = null
+    setHeldUnder(undefined)
+    setHeldPrev(undefined)
+    setDeckPeek(false)
+    deckPeekSV.set(false)
+    pickBusy.set(false)
+    cancelAnimation(dragX)
+    cancelAnimation(cardFlip)
+    cancelAnimation(backIn)
+    dragX.set(0)
+    cardFlip.set(1)
+    backIn.set(0)
+  }
   useLayoutEffect(() => {
     const move = pickAfterCommit.current
     if (!move) return
     pickAfterCommit.current = null
-    requestAnimationFrame(move)
+    // A warm link reset before the frame drops the move, so it can't override the reset's Card.
+    const epoch = navEpochRef.current
+    requestAnimationFrame(() => {
+      if (epoch === navEpochRef.current) move()
+    })
     // idx too: a shuffle can repeat a Question across a cycle boundary, and the move must still release.
   }, [questionId, phase, idx])
 
@@ -892,7 +937,8 @@ export const UnifiedPlayer = ({
   )
 
   const commitPickNext = useCallback(
-    (advanceSeen: boolean) => {
+    (advanceSeen: boolean, epoch: number) => {
+      if (epoch !== navEpochRef.current) return
       viewTracker.endView('advanced')
       if (!advanceSeen) {
         // The Card stays off-screen until the Deck replaces it; the next deal re-centres it.
@@ -936,9 +982,11 @@ export const UnifiedPlayer = ({
     flipSign.set(1)
     selection()
     const advanceSeen = hasSeenNext
-    const done = () => {
+    const epoch = navEpochRef.current
+    const done = (finished?: boolean) => {
       'worklet'
-      runOnJS(commitPickNext)(advanceSeen)
+      if (finished) runOnJS(commitPickNext)(advanceSeen, epoch)
+      else runOnJS(releasePick)()
     }
     if (slidesPick) {
       const fullDur = motionDuration(MOTION_DURATION.slide, reduceMotion)
@@ -978,13 +1026,15 @@ export const UnifiedPlayer = ({
     reduceMotion,
     cardFlip,
     commitPickNext,
+    releasePick,
     pickDuration,
     pickBusy,
     flipSign,
   ])
 
   const commitPickPrevious = useCallback(
-    (slid: boolean) => {
+    (slid: boolean, epoch: number) => {
+      if (epoch !== navEpochRef.current) return
       lastNavActionRef.current = {type: 'previous'}
       viewTracker.endView('previous')
       // The faces on screen keep their Questions until the Card has moved over or off them.
@@ -1015,17 +1065,22 @@ export const UnifiedPlayer = ({
     ]
   )
 
-  const commitPickBackFromDeck = useCallback(() => {
-    // The Deck hint stays faded until the Deck is hidden.
-    pickAfterCommit.current = () => deckPeekSV.set(false)
-    setDeckPeek(false)
-    pickBusy.set(false)
-    dispatch({type: 'pick_previous'})
-  }, [deckPeekSV, pickBusy])
+  const commitPickBackFromDeck = useCallback(
+    (epoch: number) => {
+      if (epoch !== navEpochRef.current) return
+      // The Deck hint stays faded until the Deck is hidden.
+      pickAfterCommit.current = () => deckPeekSV.set(false)
+      setDeckPeek(false)
+      pickBusy.set(false)
+      dispatch({type: 'pick_previous'})
+    },
+    [deckPeekSV, pickBusy]
+  )
 
   const pickGoPrevious = useCallback(() => {
     if (pickBusy.get()) return
     const backDur = pickDuration(MOTION_DURATION.pickBack)
+    const epoch = navEpochRef.current
     if (phase === 'pick') {
       // Back on the Deck turns or slides the put-down Card back up; a drag has already started it.
       if (!dealt) return
@@ -1035,9 +1090,10 @@ export const UnifiedPlayer = ({
       const fromDrag = deckPeekSV.get()
       deckPeekSV.set(true)
       setDeckPeek(true)
-      const land = () => {
+      const land = (finished?: boolean) => {
         'worklet'
-        runOnJS(commitPickBackFromDeck)()
+        if (finished) runOnJS(commitPickBackFromDeck)(epoch)
+        else runOnJS(releasePickDeck)()
       }
       if (slidesPick) {
         if (!fromDrag) {
@@ -1077,9 +1133,10 @@ export const UnifiedPlayer = ({
       const duration = Math.round(backDur * Math.max(0.25, 1 - backIn.get()))
       dragX.set(withTiming(0, {duration, easing: MOTION_EASING.enter}))
       backIn.set(
-        withTiming(1, {duration, easing: MOTION_EASING.enter}, () => {
+        withTiming(1, {duration, easing: MOTION_EASING.enter}, (finished) => {
           'worklet'
-          runOnJS(commitPickPrevious)(true)
+          if (finished) runOnJS(commitPickPrevious)(true, epoch)
+          else runOnJS(releasePick)()
         })
       )
     } else {
@@ -1090,9 +1147,10 @@ export const UnifiedPlayer = ({
         withTiming(
           0.5,
           {duration: Math.round(half * remaining), easing: MOTION_EASING.exit},
-          () => {
+          (finished) => {
             'worklet'
-            runOnJS(commitPickPrevious)(false)
+            if (finished) runOnJS(commitPickPrevious)(false, epoch)
+            else runOnJS(releasePick)()
           }
         )
       )
@@ -1109,6 +1167,8 @@ export const UnifiedPlayer = ({
     prevQuestionId,
     commitPickPrevious,
     commitPickBackFromDeck,
+    releasePick,
+    releasePickDeck,
     backIn,
     pickBusy,
     flipSign,
@@ -1213,8 +1273,9 @@ export const UnifiedPlayer = ({
         }
     startExitTransition({
       kind,
+      // Window coordinates, like a measured logo: the overlay takes the side bleed back off.
       fallbackLogoRect: {
-        x: (winWidth - logoWidth) / 2,
+        x: bleed.left + (winWidth - logoWidth) / 2,
         y: winHeight * 0.36,
         width: logoWidth,
         height: logoHeight,
@@ -1245,6 +1306,7 @@ export const UnifiedPlayer = ({
     measuredDeckWordmark,
     winWidth,
     winHeight,
+    bleed.left,
     bottomBarH,
     homeRise,
   ])
@@ -1299,7 +1361,7 @@ export const UnifiedPlayer = ({
     if (classicPeerDir === 0) setPeerContentH(0)
   }, [classicPeerDir])
 
-  const revealChromeStable = useCallback(() => revealChrome(), [revealChrome])
+  const toggleChromeStable = useCallback(() => toggleChrome(), [toggleChrome])
   const impactMediumOnJS = useCallback(() => impact('medium'), [])
   const setPeerDirOnJS = useCallback((dir: -1 | 0 | 1) => setClassicPeerDir(dir), [])
   const commitClassicNext = useCallback(() => animateClassicStep(1, true), [animateClassicStep])
@@ -1350,13 +1412,13 @@ export const UnifiedPlayer = ({
       .withTestId('question-tap')
       .onStart((event) => {
         'worklet'
-        if (event.y > menuZoneTop) runOnJS(revealChromeStable)()
+        if (event.y > menuZoneTop) runOnJS(toggleChromeStable)()
         else runOnJS(goNext)()
       })
 
     return Gesture.Race(tap, pan)
   }, [
-    revealChromeStable,
+    toggleChromeStable,
     isAtFirstSV,
     classicBusy,
     setPeerDirOnJS,
@@ -1391,7 +1453,7 @@ export const UnifiedPlayer = ({
       .withTestId('table-tap')
       .onStart(() => {
         'worklet'
-        runOnJS(revealChromeStable)()
+        runOnJS(toggleChromeStable)()
       })
     const pan = Gesture.Pan()
       .withTestId('card-pan')
@@ -1464,7 +1526,7 @@ export const UnifiedPlayer = ({
       })
     return Gesture.Race(tap, pan)
   }, [
-    revealChromeStable,
+    toggleChromeStable,
     onCard,
     dealt,
     pickOffscreen,
@@ -1495,10 +1557,11 @@ export const UnifiedPlayer = ({
     const p = morph.get()
     const sx = interpolate(p, [0, 1], [winWidth / Math.max(1, cardWidth), 1], 'clamp')
     const sy = interpolate(p, [0, 1], [winHeight / Math.max(1, cardHeight), 1], 'clamp')
+    const tx = interpolate(p, [0, 1], [winWidth / 2 - (cardLeft + cardWidth / 2), 0], 'clamp')
     const ty = interpolate(p, [0, 1], [winHeight / 2 - (cardTop + cardHeight / 2), 0], 'clamp')
     return {
       borderRadius: p * 20,
-      transform: [{translateY: ty}, {scaleX: sx}, {scaleY: sy}],
+      transform: [{translateX: tx}, {translateY: ty}, {scaleX: sx}, {scaleY: sy}],
     }
   })
 
@@ -1516,7 +1579,7 @@ export const UnifiedPlayer = ({
   }))
 
   // Yoga centers the text in a card-inner box, so Classic's translateY never depends on its height.
-  const classicCenterY = insets.top + measured.height / 2
+  const classicCenterY = insets.top + classicHeight / 2
   const classicDy = classicCenterY - (cardTop + CARD_PADDING_Y + cardInner.height / 2)
   const peerQuestionId = classicPeerDir === 1 ? nextQuestionId : prevQuestionId
 
@@ -1641,20 +1704,6 @@ export const UnifiedPlayer = ({
     }
   })
 
-  // The hint fades in once a Card is put down, rather than popping in the frame the Deck returns.
-  const deckHintIn = useSharedValue(phase === 'pick' ? 1 : 0)
-  useLayoutEffect(() => {
-    if (phase !== 'pick') deckHintIn.set(0)
-    else deckHintIn.set(withTiming(1, {duration: MOTION_DURATION.fade}))
-  }, [phase, deckHintIn])
-
-  // The Deck's "Tap to pick" hint fades out as its put-down Card comes back over the Deck.
-  const deckHintStyle = useAnimatedStyle(() => {
-    if (!deckPeekSV.get()) return {opacity: deckHintIn.get()}
-    const back = slidesPickSV.get() ? 1 + dragX.get() / pickOffscreen : cardFlip.get()
-    return {opacity: deckHintIn.get() * (1 - Math.min(1, Math.max(0, back)))}
-  })
-
   const pickUnderCardStyle = useAnimatedStyle(() => {
     const absDrag = Math.abs(dragX.get())
     const s = interpolate(absDrag, [0, winWidth * 0.7], [0.96, 1], 'clamp')
@@ -1738,13 +1787,18 @@ export const UnifiedPlayer = ({
           <ScreenBackground table>{null}</ScreenBackground>
         </Animated.View>
 
-        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <StatusBar style={isDark ? 'light' : 'dark'} hidden={env.EXPO_PUBLIC_HIDE_STATUS_BAR} />
 
         {/* Layout box measurer matching both Games' exact chrome padding. */}
         <View
           pointerEvents="none"
           className="absolute inset-0 px-8"
-          style={{paddingTop: insets.top, paddingBottom: bottomBarH}}
+          style={{
+            paddingTop: insets.top,
+            paddingBottom: bottomBarH,
+            left: insets.left,
+            right: insets.right,
+          }}
         >
           <View className="flex-1" onLayout={onBoxLayout} />
         </View>
@@ -1822,7 +1876,7 @@ export const UnifiedPlayer = ({
                 style={[
                   {
                     position: 'absolute',
-                    left: winWidth / 2 - 2,
+                    left: cardLeft + cardWidth / 2 - 2,
                     top: classicCenterY - spineHeight / 2,
                     width: 4,
                     height: spineHeight,
@@ -1943,6 +1997,8 @@ export const UnifiedPlayer = ({
               style={{
                 paddingTop: insets.top,
                 paddingBottom: bottomBarH,
+                left: insets.left,
+                right: insets.right,
                 opacity: isMorphing ? 0 : 1,
               }}
             >
@@ -2079,21 +2135,7 @@ export const UnifiedPlayer = ({
                         />
                       </PressableScale>
                     </View>
-                    <Pressable
-                      onPress={handlePickCard}
-                      hitSlop={12}
-                      accessibilityRole="button"
-                      accessibilityLabel={copy('pick.tapToPick')}
-                      style={{height: HINT_SPACE, marginTop: HINT_GAP}}
-                      className="justify-center"
-                    >
-                      <Animated.Text
-                        className="text-mutedOnLight dark:text-gray-dark font-sans text-sm"
-                        style={deckHintStyle}
-                      >
-                        {copy('pick.tapToPick')}
-                      </Animated.Text>
-                    </Pressable>
+                    <View style={{height: HINT_SPACE, marginTop: HINT_GAP}} />
                   </Animated.View>
                 </View>
               </View>
@@ -2111,6 +2153,12 @@ export const UnifiedPlayer = ({
           style={[{zIndex: 600}, bottomChromeStyle]}
         >
           <Animated.View style={barSlideStyle}>
+            <Text
+              pointerEvents="none"
+              className="text-mutedOnLight dark:text-gray-dark pb-2 text-center font-sans text-xs"
+            >
+              {copy('play.tapOrSwipe')}
+            </Text>
             <PlayerBar
               shareDisabled={!onCard || !text}
               previousDisabled={isPick && phase === 'pick' ? !dealt : isAtFirst}
@@ -2126,7 +2174,7 @@ export const UnifiedPlayer = ({
         <ShareModal
           visible={shareModalOpen}
           questionText={text}
-          shareUrl={buildShareUrl(deckSlug, language, questionId)}
+          shareUrl={buildShareUrl(deckSlug, language, questionId, game)}
           storyImageUrl={poolBacked ? buildShareCardUrl('story', language, questionId) : undefined}
           postImageUrl={poolBacked ? buildShareCardUrl('post', language, questionId) : undefined}
           onShareEvent={handleShareEvent}

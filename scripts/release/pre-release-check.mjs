@@ -165,9 +165,8 @@ const getBootedAndroidSerial = () => emulatorSerial(AVD)
 // fresh checkout. `pnpm with-env` (defined in apps/mobile/package.json) loads the repo
 // root .env so EXPO_PUBLIC_* vars get inlined the same way `expo start`/`expo run:*` do.
 function ensurePrebuild(platform) {
-  const dir = platform === 'ios' ? IOS_DIR : ANDROID_DIR
-  if (existsSync(dir)) return
-  console.log(`   No ${platform}/ directory — running expo prebuild -p ${platform}…`)
+  // Always prebuild: a stale ios/ or android/ from before a native change builds the old app.
+  console.log(`   Running expo prebuild -p ${platform}…`)
   // CI=1 is expo's own signal to skip interactive prompts (a bare --non-interactive flag
   // doesn't exist on this expo-cli version and just prints a warning).
   execSync(`pnpm with-env expo prebuild -p ${platform} --pnpm`, {
@@ -175,6 +174,17 @@ function ensurePrebuild(platform) {
     stdio: 'inherit',
     env: {...process.env, CI: '1'},
   })
+  if (platform === 'ios') {
+    const podfileLock = path.join(IOS_DIR, 'Podfile.lock')
+    if (
+      !existsSync(podfileLock) ||
+      !readFileSync(podfileLock, 'utf8').includes('React-Core-prebuilt')
+    ) {
+      throw new Error(
+        'Pods resolved React Native from source (React-Core-prebuilt missing). Run: CI=1 pnpm -F mobile with-env expo prebuild -p ios --pnpm --clean'
+      )
+    }
+  }
 }
 
 function findIosWorkspace() {

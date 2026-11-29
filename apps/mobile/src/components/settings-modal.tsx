@@ -4,16 +4,7 @@ import {DateTimePicker} from '@expo/ui/community/datetime-picker'
 import {getCalendars} from 'expo-localization'
 import type {ReactNode} from 'react'
 import {createContext, useContext, useEffect, useRef, useState} from 'react'
-import {
-  AppState,
-  Linking,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native'
+import {AppState, Linking, Platform, Pressable, ScrollView, Text, View} from 'react-native'
 import type {GameId} from '@whocards/decks'
 import {DEFAULT_GAME, getLanguageName} from '@whocards/decks'
 import {EVENTS, track} from '@whocards/observability/events'
@@ -57,6 +48,7 @@ import {MOTION_DURATION, motionDuration} from '@/lib/motion'
 import {PILL, SHEET_PADDING, sheetTheme} from '@/lib/sheet-theme'
 import {getStoredTabletopMode, setStoredTabletopMode} from '@/lib/tabletop-store'
 import type {ThemeSetting} from '@/lib/theme-store'
+import {useStageDimensions} from '@/components/side-safe-area'
 
 const THEME_OPTIONS = [
   {value: 'system', key: 'settings.themeSystem'},
@@ -280,7 +272,7 @@ export const SettingsModal = ({
   const reduceMotion = useReducedMotion()
   const t = useT()
   const mutedColor = isDark ? colors.gray.dark : colors.mutedOnLight
-  const {height: windowHeight, width: windowWidth} = useWindowDimensions()
+  const {height: windowHeight, width: windowWidth} = useStageDimensions()
   // The sheet is one page, or the Gameplay page pushed over it the way iOS Settings does.
   const [page, setPage] = useState<0 | 1>(0)
   // A page takes touches only once it has slid in, or a quick second tap on Gameplay flips the switch sliding in under it.
@@ -310,9 +302,14 @@ export const SettingsModal = ({
   const pagerStyle = useAnimatedStyle(() => ({
     transform: [{translateX: -pageX.get() * pageWidth}],
   }))
-  const inset: Inset = alignTo
-    ? {left: alignTo.left, right: windowWidth - alignTo.right}
-    : DEFAULT_INSET
+  const cardInset = alignTo && {left: alignTo.left, right: windowWidth - alignTo.right}
+  // Only a Card spanning the sheet sets the edges: a floating sheet (unfolded iPhone Duo) or a narrow Card (folded) would squash the rows.
+  const inset: Inset =
+    cardInset &&
+    pageWidth > windowWidth * 0.75 &&
+    Math.max(cardInset.left, cardInset.right) <= DEFAULT_INSET.left * 2
+      ? cardInset
+      : DEFAULT_INSET
 
   const [game, setGame] = useState<GameId>(DEFAULT_GAME)
   const [language, setLanguage] = useState(() => deviceLanguage(languages))

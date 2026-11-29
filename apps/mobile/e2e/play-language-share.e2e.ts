@@ -20,7 +20,7 @@ import {
 test('Play in Hebrew, swipe both ways, open Settings mid-play, and share', async (fixtures) => {
   const {screen} = fixtures
   await launchClean(fixtures)
-  await pickView(screen, 'Full screen')
+  await pickView(screen, 'Full')
   await pickLanguage(screen, 'he')
   await startPlay(screen)
 

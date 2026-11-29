@@ -3,7 +3,7 @@
 Device flows for the Expo app, written with tester.army's [`e2e`](https://e2e.tester.army/docs) runner and its `@e2e-dev/mobile` engine. They run on WhoCards' own devices on Avi's Mac, never in CI, and never on another project's simulator.
 
 ```bash
-pnpm -F mobile devices                 # create WhoCards iPhone 17 Pro, WhoCards iPhone 14 Plus, WhoCards Duo
+pnpm -F mobile devices                 # create WhoCards iPhone 17 Pro, WhoCards iPhone 14 Plus, Pixel 9 Pro XL, WhoCards Duo
 pnpm -F mobile e2e                     # every flow on WhoCards iPhone 17 Pro
 pnpm -F mobile e2e --device duo        # every flow on the WhoCards Duo emulator (Android)
 pnpm -F mobile e2e deep-link-back      # one flow, by file name
@@ -24,7 +24,9 @@ Each `*.e2e.ts` is one flow. `support.ts` has the shared steps: a clean launch, 
 
 ## Store screenshots: `pnpm -F mobile screenshots`
 
-`store-screens.e2e.ts` (tag `screenshots`, which `pnpm -F mobile e2e` leaves out) shoots the listing frames: landing, English card, language picker, Hebrew card. With no `DEVICES` it captures `WhoCards iPhone 14 Plus` to `store-assets/iphone-6.5/` (gitignored) and checks each PNG is a size App Store Connect accepts. A matrix: `DEVICES="plus:iphone-6.5 pro:iphone-17-pro duo:duo"`.
+`store-screens.e2e.ts` (tag `screenshots`, which `pnpm -F mobile e2e` leaves out) shoots the listing frames: Card with the toolbar, bilingual Card, Light Tabletop, Share sheet. With no `DEVICES` it captures `WhoCards iPhone 14 Plus` to `store-assets/iphone-6.5/` (gitignored) and checks each PNG is a size App Store Connect accepts. A matrix: `DEVICES="plus:iphone-6.5 pro:iphone-17-pro duo:duo iduo:iphone-duo"`; Google Play's phone set: `DEVICES="pixel:android-phone"`. `STORE_LANG=<language>` (any of the app's 14, e.g. `pt-br`) localizes a set into a `<folder>/<lang>/` subfolder. Every frame is saved without alpha, as both stores require (needs Pillow: `python3 -m pip install Pillow`, as does `store-promo.py`). Build with `EXPO_PUBLIC_HIDE_STATUS_BAR=true` to drop the status bar.
+
+`python3 scripts/store-frames.py store-assets/<folder>` frames a device folder's captures, English and every `<lang>/` subfolder, with an eyebrow and headline in that capture's language, into `store-assets/framed/<folder>/[<lang>/]` (or a second argument's folder). `python3 scripts/store-promo.py` renders the App Store promo art and the Play feature graphic in all 14 languages into `store-assets/app-store-promo/[<lang>/]` and `store-assets/play-store-promo/[<lang>/]`, English with no `<lang>/` folder. Both take their copy from `scripts/store_copy.py`, and their Cards show the Pool's own Questions. A language renders in golos-text or the bundled Noto face the app uses for its Questions, else a macOS system face (SF Pro, Hiragino Sans, Heiti TC); a script stops if no face covers every glyph, so a new string can't ship as tofu.
 
 | Slot folder             | Accepted portrait px           | Simulator                   |
 | ----------------------- | ------------------------------ | --------------------------- |

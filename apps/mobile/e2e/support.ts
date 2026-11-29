@@ -3,16 +3,41 @@ import type {Device} from '@e2e-dev/mobile'
 import type {Locator, Screen, TestFixtures} from 'e2e'
 import {expect} from 'e2e'
 
+import da from '../src/i18n/da.json'
+import de from '../src/i18n/de.json'
 import en from '../src/i18n/en.json'
+import es from '../src/i18n/es.json'
+import fr from '../src/i18n/fr.json'
 import he from '../src/i18n/he.json'
+import hu from '../src/i18n/hu.json'
 import jp from '../src/i18n/jp.json'
+import pl from '../src/i18n/pl.json'
+import pt from '../src/i18n/pt.json'
+import ptbr from '../src/i18n/pt-br.json'
+import ro from '../src/i18n/ro.json'
+import sr from '../src/i18n/sr.json'
 import zh from '../src/i18n/zh.json'
 import {NATIVE_LANGUAGE_NAMES} from '../src/lib/language-names'
 
 export type Fixtures = TestFixtures & {device: Device}
 
-const CATALOGS: Record<string, Partial<Record<keyof typeof en, string>>> = {en, he, jp, zh}
-export type Language = 'en' | 'he' | 'jp' | 'zh'
+const CATALOGS = {
+  da,
+  de,
+  en,
+  es,
+  fr,
+  he,
+  hu,
+  jp,
+  pl,
+  pt,
+  'pt-br': ptbr,
+  ro,
+  sr,
+  zh,
+} satisfies Record<string, Partial<Record<keyof typeof en, string>>>
+export type Language = keyof typeof CATALOGS
 // The app follows the device (English in the simulators) until a flow picks a Language.
 let uiLanguage: Language = 'en'
 
@@ -72,15 +97,20 @@ export async function relaunch({app, screen}: Fixtures) {
 
 /** Answers "Not now" to "Get a daily question?", which the app asks 2 s into its second open. */
 async function declineDailyQuestion(screen: Screen) {
-  const notNow = button(screen, t('prompt.notNow'))
+  // Android's alert buttons are all caps ("NOT NOW").
+  const notNow = button(screen, new RegExp(`^${t('prompt.notNow')}$`, 'i'))
   if (await settled(notNow.waitFor({timeout: 5_000}))) await tapUntil(notNow, notNow, 'hidden')
 }
 
 /** Opens question `q` of the library deck by deep link, cold unless `warm`. */
-export async function openQuestion(fixtures: Fixtures, q: number, {warm = false} = {}) {
+export async function openQuestion(
+  fixtures: Fixtures,
+  q: number,
+  {warm = false, view = 'full'}: {warm?: boolean; view?: 'card' | 'full'} = {}
+) {
   const {device, platform, screen} = fixtures
   if (!warm) await device.closeApp()
-  await device.openLink(`mobile://play/library?q=${q}`)
+  await device.openLink(`mobile://play/library?q=${q}&view=${view}`)
   // iOS may ask "Open in “WhoCards”?" first, and until it's answered the app can't be read.
   const end = platform === 'ios' ? Date.now() + (warm ? 5_000 : 15_000) : 0
   while (Date.now() < end) {
@@ -104,10 +134,14 @@ async function card(screen: Screen) {
   return box
 }
 
-/** A tap on the card's question, which brings back the player's auto-hiding controls. */
+/** Ensures the player's auto-hiding controls are visible (tapping the bottom zone toggles them). */
 export async function revealControls(screen: Screen) {
+  const exit = button(screen, t('a11y.exitDeck'))
+  if (await settled(exit.waitFor({state: 'visible', timeout: 300}))) return
   const box = await card(screen)
-  await screen.tapAt({x: box.x + box.width / 2, y: box.y + box.height / 2})
+  // The Question is vertically centred, so ~1.85× its midpoint lands in the bottom strip (below menuZoneTop, above the home indicator).
+  await screen.tapAt({x: box.x + box.width / 2, y: Math.round((box.y + box.height / 2) * 1.85)})
+  await expect(exit).toBeVisible({timeout: 3_000})
 }
 
 /** Swipes the card left (on to the next question) or right (back). */
@@ -152,7 +186,7 @@ export async function pickLanguage(screen: Screen, to: Language, onMenuOpen?: ()
 }
 
 /** Opens Settings from the landing, picks a View on the Gameplay page, and closes it. */
-export async function pickView(screen: Screen, view: 'Card' | 'Full screen') {
+export async function pickView(screen: Screen, view: 'Card' | 'Full') {
   const segment = button(
     screen,
     `${t('settings.view')}: ${t(view === 'Card' ? 'settings.viewCard' : 'settings.viewFullScreen')}`
@@ -167,6 +201,39 @@ export async function pickView(screen: Screen, view: 'Card' | 'Full screen') {
 /** Opens Settings from the landing, taps a Theme segment, and closes it. */
 export async function pickTheme(screen: Screen, theme: 'System' | 'Light' | 'Dark') {
   await openSettings(screen)
+  await pause(500)
   await button(screen, `${t('settings.theme')}: ${t(`settings.theme${theme}`)}`).tap()
+  await pause(400)
+  await closeSettings(screen)
+}
+
+/** Opens Settings → Gameplay, picks a Second language (or None), and closes Settings. */
+export async function pickSecondLanguage(screen: Screen, to: Language | null) {
+  await openSettings(screen)
+  await tapUntil(
+    button(screen, t('settings.gameplay')),
+    picker(screen, t('settings.secondLanguage'))
+  )
+  await chooseSecondLanguage(screen, to)
+  await button(screen, t('settings.backToSettings')).tap()
+  await closeSettings(screen)
+}
+
+/** On the Gameplay page, picks a Second language (or None). */
+export async function chooseSecondLanguage(screen: Screen, to: Language | null) {
+  const name = to ? languageName(to) : t('settings.none')
+  // iOS lists buttons (with a text twin inside); Android's picker is radio rows whose name is only text.
+  const option = button(screen, name).or(screen.getByText(name)).first()
+  await tapUntil(picker(screen, t('settings.secondLanguage')), option)
+  await option.tap()
+}
+
+/** Opens Settings → Gameplay, flips Tabletop mode, and closes Settings. */
+export async function toggleTabletop(screen: Screen) {
+  const toggle = screen.getByRole('switch', t('settings.tabletop'))
+  await openSettings(screen)
+  await tapUntil(button(screen, t('settings.gameplay')), toggle)
+  await toggle.tap()
+  await button(screen, t('settings.backToSettings')).tap()
   await closeSettings(screen)
 }
