@@ -2,7 +2,7 @@ import {join} from 'node:path'
 
 import {test} from '@e2e-dev/mobile'
 import {pool} from '@whocards/decks/pool'
-import type {Screen} from 'e2e'
+import type {Locator, Screen} from 'e2e'
 import {expect} from 'e2e'
 
 import {screenshot} from '../scripts/devices.mjs'
@@ -88,6 +88,24 @@ async function showCardBar(screen: Screen) {
   await expect(exit).toBeVisible({timeout: 3_000})
 }
 
+/** Taps a player toolbar button until `until` shows; the toolbar hides 3 s after it shows, so each try brings it back first. */
+async function tapInBar(screen: Screen, show: () => Promise<void>, name: string, until: Locator) {
+  for (let tries = 3; tries > 0; tries--) {
+    await show()
+    await button(screen, name)
+      .tap()
+      .catch(() => {})
+    if (
+      await until.waitFor({timeout: 3_000}).then(
+        () => true,
+        () => false
+      )
+    )
+      return
+  }
+  await expect(until).toBeVisible()
+}
+
 /** From the player in Card view, changes Settings in one visit to the sheet and closes it. */
 async function playerSettings(
   screen: Screen,
@@ -97,22 +115,12 @@ async function playerSettings(
     secondLanguage,
   }: {theme?: 'light' | 'dark'; tabletop?: boolean; secondLanguage?: Language}
 ) {
-  // The toolbar hides 3 s after it shows, so each try brings it back before the tap.
-  const gameplay = button(screen, t('settings.gameplay'))
-  for (let tries = 3; tries > 0; tries--) {
-    await showCardBar(screen)
-    await button(screen, t('a11y.openSettings'))
-      .tap()
-      .catch(() => {})
-    if (
-      await gameplay.waitFor({timeout: 3_000}).then(
-        () => true,
-        () => false
-      )
-    )
-      break
-  }
-  await expect(gameplay).toBeVisible()
+  await tapInBar(
+    screen,
+    () => showCardBar(screen),
+    t('a11y.openSettings'),
+    button(screen, t('settings.gameplay'))
+  )
   if (theme) {
     await pause(500)
     const label = t(theme === 'light' ? 'settings.themeLight' : 'settings.themeDark')
@@ -155,8 +163,12 @@ for (const lang of STORE_LANGS ?? ['en']) {
     // 04-share: Share sheet open with "Ask someone" expanded (placeholder shown, keyboard closed).
     await openQuestion(fixtures, Q_SHARE, {asks: false})
     await expectQuestion(screen, Q_SHARE, lang)
-    await revealControls(screen)
-    await tapUntil(button(screen, t('a11y.shareQuestion')), button(screen, t('share.ask')))
+    await tapInBar(
+      screen,
+      () => revealControls(screen),
+      t('a11y.shareQuestion'),
+      button(screen, t('share.ask'))
+    )
     await button(screen, t('share.ask')).tap()
     await expect(screen.getByLabel(t('share.namePlaceholder'))).toBeVisible({timeout: 5_000})
     await pause(500)
