@@ -65,3 +65,7 @@ tag, runs the gate → `eas build` → `eas submit` (beta track) → `eas update
   per-platform flags (`PUBLIC_APP_IOS_LAUNCHED`, `PUBLIC_APP_ANDROID_LAUNCHED`): `/app` shows a real
   iOS download and routes Android visitors to `/android-testers` until the Android flag flips. See
   `whocards/whocards:docs/growth/04-app-launch-plan.md` (private) for the launch/campaign side.
+- **Amendment (2026-11-29) — no OTA in the tag workflow; Android submits to `alpha`.** The tag
+  workflow stops at `eas submit`: an OTA from the same commit as the binary carries nothing new, and
+  the step only ever crashed. OTA patches are published by hand through the fingerprint guard
+  (`pnpm mobile:ota`). Android submits to the Play `alpha` (closed) track, not Internal Testing.

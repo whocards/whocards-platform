@@ -7,6 +7,8 @@ pnpm install
 pnpm dev            # every app; or pnpm dev:web, pnpm dev:mobile, pnpm --filter app dev (port 3100)
 ```
 
+`pnpm dev:mobile` needs a dev build on the simulator or phone, not Expo Go (custom native modules): `pnpm -F mobile exec expo run:ios` / `run:android` once per device, or see [device-testing.md](../mobile/device-testing.md).
+
 A new worktree runs `pnpm wt:setup`: it copies the main checkout's `.env` and refuses one whose `DB_URL` isn't a local database.
 
 ## Env files
