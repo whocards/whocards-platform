@@ -92,26 +92,37 @@ async function showCardBar(screen: Screen) {
 async function playerSettings(
   screen: Screen,
   {
-    light,
+    theme,
     tabletop,
     secondLanguage,
-  }: {light?: boolean; tabletop?: boolean; secondLanguage?: Language | null}
+  }: {theme?: 'light' | 'dark'; tabletop?: boolean; secondLanguage?: Language}
 ) {
-  await showCardBar(screen)
-  await tapUntil(button(screen, t('a11y.openSettings')), button(screen, t('settings.gameplay')))
-  if (light) {
+  // The toolbar hides 3 s after it shows, so each try brings it back before the tap.
+  const gameplay = button(screen, t('settings.gameplay'))
+  for (let tries = 3; tries > 0; tries--) {
+    await showCardBar(screen)
+    await button(screen, t('a11y.openSettings'))
+      .tap()
+      .catch(() => {})
+    if (
+      await gameplay.waitFor({timeout: 3_000}).then(
+        () => true,
+        () => false
+      )
+    )
+      break
+  }
+  await expect(gameplay).toBeVisible()
+  if (theme) {
     await pause(500)
-    await button(screen, `${t('settings.theme')}: ${t('settings.themeLight')}`).tap()
+    const label = t(theme === 'light' ? 'settings.themeLight' : 'settings.themeDark')
+    await button(screen, `${t('settings.theme')}: ${label}`).tap()
     await pause(400)
   }
   await tapUntil(button(screen, t('settings.gameplay')), row(screen, t('settings.secondLanguage')))
+  // A toggle: true flips Tabletop on or off.
   if (tabletop) await screen.getByRole('switch', t('settings.tabletop')).tap()
   if (secondLanguage) await chooseSecondLanguage(screen, secondLanguage)
-  // With a Second language set, its page has no None; an X beside the row removes it.
-  if (secondLanguage === null) {
-    const remove = button(screen, t('settings.removeSecondLanguage'))
-    await tapUntil(remove, remove, 'hidden')
-  }
   await button(screen, t('settings.backToSettings')).tap()
   await closeSettings(screen)
 }
@@ -151,12 +162,25 @@ for (const lang of STORE_LANGS ?? ['en']) {
     await pause(500)
     shoot('04-share')
 
-    // 02-bilingual: Card view with the closest-mixture language pair, controls hidden.
+    // 03-tabletop: Light mode, Full view, one language, controls hidden; before 02, as iOS hides the Second language X from e2e.
+    await openQuestion(fixtures, Q_TABLETOP, {view: 'card', asks: false})
+    await expectQuestion(screen, Q_TABLETOP, lang)
+    await playerSettings(screen, {theme: 'light', tabletop: true})
+    await openQuestion(fixtures, Q_TABLETOP, {asks: false})
+    await expectQuestion(screen, Q_TABLETOP, lang)
+    await hidden()
+    shoot('03-tabletop')
+
+    // 02-bilingual: dark Card view with the closest-mixture language pair, Tabletop off, controls hidden.
     await openQuestion(fixtures, Q_BILINGUAL, {view: 'card', asks: false})
     await expectQuestion(screen, Q_BILINGUAL, lang)
     // The Card takes the pair a moment after the sheet closes; a pick the menu dropped gets one more try.
     const pair = () => expectQuestion(screen, Q_BILINGUAL, PAIR_LANGUAGE[lang], 3_000)
-    await playerSettings(screen, {secondLanguage: PAIR_LANGUAGE[lang]})
+    await playerSettings(screen, {
+      theme: 'dark',
+      tabletop: true,
+      secondLanguage: PAIR_LANGUAGE[lang],
+    })
     if (
       !(await pair().then(
         () => true,
@@ -168,12 +192,5 @@ for (const lang of STORE_LANGS ?? ['en']) {
     }
     await hidden()
     shoot('02-bilingual')
-
-    // 03-tabletop: Light mode, Full view (no card outline), one language, short question, controls hidden.
-    await playerSettings(screen, {light: true, tabletop: true, secondLanguage: null})
-    await openQuestion(fixtures, Q_TABLETOP, {asks: false})
-    await expectQuestion(screen, Q_TABLETOP, lang)
-    await hidden()
-    shoot('03-tabletop')
   })
 }
