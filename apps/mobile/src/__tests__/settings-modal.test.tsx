@@ -5,6 +5,13 @@ import * as Reanimated from 'react-native-reanimated'
 
 jest.setTimeout(20_000)
 
+// A large-screen Android's status bar and taskbar.
+const mockInsets = {top: 200, bottom: 200, left: 0, right: 0}
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => mockInsets,
+}))
+
 jest.mock('@/lib/game-store', () => ({
   getStoredGame: jest.fn().mockResolvedValue('wh'),
   setStoredGame: jest.fn().mockResolvedValue(undefined),
@@ -419,6 +426,26 @@ describe('SettingsModal — inline controls', () => {
     await fireEvent.press(screen.getByLabelText('Back to Settings'))
     expect(sheetHeight()).toBe(300)
   })
+
+  // The test window is 1334 tall: 80% is 1067.2; less the insets, the drag handle and padding (64) and the Header (40) leaves 830.
+  it.each([
+    ['android', 830],
+    ['ios', 1334 * 0.8],
+  ] as const)(
+    'on %s, caps the rows so the whole sheet fits between the system bars: %d',
+    async (os, max) => {
+      const platform = jest.replaceProperty(Platform, 'OS', os)
+      await renderModal()
+      // The ScrollView holds the pager, which holds the pages.
+      let rows = pageOf('Gameplay')!.parent
+      while (rows && resolvedStyle(rows).maxHeight === undefined) rows = rows.parent
+      await fireEvent(rows!, 'layout', {
+        nativeEvent: {layout: {x: 0, y: 40, width: 400, height: 500}},
+      })
+      expect(resolvedStyle(rows!).maxHeight).toBe(max)
+      platform.restore()
+    }
+  )
 
   it('lets the Gameplay page take touches only once it has slid in, so a quick second tap flips nothing', async () => {
     const slides: ((finished: boolean) => void)[] = []
