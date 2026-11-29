@@ -362,7 +362,7 @@ exports[`Play screen renders a Question 1`] = `
           | opacity: 1
           | position: "absolute"
           | top: 208.5
-          | transform: [{"perspective":1000},{"translateX":0},{"translateY":34},{"rotateY":"0deg"},{"scale":1.0889}]
+          | transform: [{"perspective":1000},{"translateX":0},{"translateY":-10.5},{"rotateY":"0deg"},{"scale":1.0889}]
           | width: 630
           | zIndex: 500
           <View>
@@ -601,7 +601,7 @@ exports[`Play screen renders a Question in the Dark Theme Display setting 1`] = 
           | opacity: 1
           | position: "absolute"
           | top: 208.5
-          | transform: [{"perspective":1000},{"translateX":0},{"translateY":34},{"rotateY":"0deg"},{"scale":1.0889}]
+          | transform: [{"perspective":1000},{"translateX":0},{"translateY":-10.5},{"rotateY":"0deg"},{"scale":1.0889}]
           | width: 630
           | zIndex: 500
           <View>

@@ -554,9 +554,11 @@ export const UnifiedPlayer = ({
 
   // Proportional scale locks identical line breaks between Classic and Card so ONE
   // single QuestionText stays on screen through the Game switch with zero fade.
+  // Full view's Question ends above the corner "?", so a long one never runs down beside it.
+  const classicHeight = measured.height - CLASSIC_Q_BOTTOM - QUESTION_MARK_LINE_HEIGHT
   const classicScale = Math.min(
     measured.width / Math.max(1, cardInner.width),
-    measured.height / Math.max(1, cardInner.height)
+    classicHeight / Math.max(1, cardInner.height)
   )
 
   const [currContentH, setCurrContentH] = useState(0)
@@ -568,7 +570,7 @@ export const UnifiedPlayer = ({
         stripTop,
         Math.max(
           winHeight * (1 - MENU_ZONE_SHARE),
-          insets.top + measured.height / 2 + (currContentH * classicScale) / 2 + MENU_ZONE_GAP
+          insets.top + classicHeight / 2 + (currContentH * classicScale) / 2 + MENU_ZONE_GAP
         )
       )
   const [peerContentH, setPeerContentH] = useState(0)
@@ -1575,7 +1577,7 @@ export const UnifiedPlayer = ({
   }))
 
   // Yoga centers the text in a card-inner box, so Classic's translateY never depends on its height.
-  const classicCenterY = insets.top + measured.height / 2
+  const classicCenterY = insets.top + classicHeight / 2
   const classicDy = classicCenterY - (cardTop + CARD_PADDING_Y + cardInner.height / 2)
   const peerQuestionId = classicPeerDir === 1 ? nextQuestionId : prevQuestionId
 
