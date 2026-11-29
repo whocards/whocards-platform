@@ -149,6 +149,18 @@ export function bootSimulator(sim) {
   }
   simctl('bootstatus', sim.udid, '-b')
   slim(sim)
+  // iOS's Language menu clips its last rows (jp, zh) on a 6.5" phone, so a flow can run the simulator in that language instead.
+  const lang = process.env.E2E_DEVICE_LANG || 'en'
+  simctl(
+    'spawn',
+    sim.udid,
+    'defaults',
+    'write',
+    '-g',
+    'AppleLanguages',
+    '-array',
+    {jp: 'ja', zh: 'zh-Hant'}[lang] ?? lang
+  )
   // Store frames hide the status bar, but the iPhone Duo's floating status column can still show: pin it to Apple's marketing look.
   simctl(
     'status_bar',

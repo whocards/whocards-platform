@@ -11,6 +11,7 @@ import {
   button,
   chooseSecondLanguage,
   closeSettings,
+  DEVICE_LANGUAGE,
   launchClean,
   openQuestion,
   picker,
@@ -125,7 +126,7 @@ for (const lang of STORE_LANGS ?? ['en']) {
     // One clean launch per language; each frame after the first only adds to the last one's settings.
     await launchClean(fixtures)
     const launched = Date.now()
-    if (lang !== 'en') await pickLanguage(screen, lang)
+    if (lang !== DEVICE_LANGUAGE) await pickLanguage(screen, lang)
     // The app counts an open 2 s in and asks on the second, so this launch must count for only the first link to bring the prompt.
     await pause(Math.max(0, launched + 2_500 - Date.now()))
 
