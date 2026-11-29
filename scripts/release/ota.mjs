@@ -4,6 +4,7 @@
 // Usage: pnpm mobile:ota "<message>"
 
 import {execFileSync} from 'node:child_process'
+import {readFileSync} from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 
@@ -67,6 +68,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     )
     process.exit(1)
   }
+  // EAS's production environment is empty: the EXPO_PUBLIC_* values live in eas.json, as for builds.
+  const buildEnv = JSON.parse(readFileSync(path.join(MOBILE_DIR, 'eas.json'), 'utf8')).build
+    .production.env
   // One platform at a time: `--platform all` also exports web, whose static render crashes.
   for (const p of PLATFORMS) {
     execFileSync(
@@ -78,11 +82,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         p,
         '--channel',
         'production',
+        '--environment',
+        'production',
         '--message',
         message,
         '--non-interactive',
       ],
-      {cwd: MOBILE_DIR, stdio: 'inherit'}
+      {cwd: MOBILE_DIR, stdio: 'inherit', env: {...process.env, ...buildEnv}}
     )
   }
 }

@@ -109,7 +109,7 @@ screenshots in 14 languages.
 ## Only the owner
 
 - Run `pnpm release` (device e2e on his Mac, pushes the tag that ships).
-- Run `pnpm mobile:ota` (publishes to every installed binary).
+- Run `pnpm mobile:ota` (publishes to every installed binary with a matching runtime).
 - App Review submission, release, Play promotion, App Privacy and Data Safety forms.
 - Android production access with Google; the closed-test cohort.
 - Credentials: `eas credentials`, `EXPO_TOKEN`, the `EAS_RELEASE_ENABLED` variable. Local
