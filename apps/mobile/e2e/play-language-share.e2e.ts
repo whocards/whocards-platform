@@ -2,6 +2,7 @@ import {test} from '@e2e-dev/mobile'
 import {expect} from 'e2e'
 
 import {
+  expectRowValue,
   button,
   closeSettings,
   languageName,
@@ -30,11 +31,24 @@ test('Play in Hebrew, swipe both ways, open Settings mid-play, and share', async
   // The player's gear shows the same sheet, Gameplay included.
   await revealControls(screen)
   await tapUntil(button(screen, t('a11y.openSettings')), settingsSheet(screen))
-  await expect(screen.getByText(languageName('he'))).toBeVisible()
+  await expectRowValue(screen, t('settings.language'), languageName('he'))
   await expect(row(screen, t('settings.gameplay'))).toBeVisible()
   await closeSettings(screen)
 
-  await revealControls(screen)
-  await button(screen, t('a11y.shareQuestion')).tap()
-  await expect(button(screen, t('share.link'))).toBeVisible()
+  // The toolbar hides 3 s after it shows, so each try brings it back first.
+  const link = button(screen, t('share.link'))
+  for (let tries = 3; tries > 0; tries--) {
+    await revealControls(screen)
+    await button(screen, t('a11y.shareQuestion'))
+      .tap()
+      .catch(() => {})
+    if (
+      await link.waitFor({timeout: 3_000}).then(
+        () => true,
+        () => false
+      )
+    )
+      break
+  }
+  await expect(link).toBeVisible()
 })

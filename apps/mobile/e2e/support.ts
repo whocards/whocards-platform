@@ -189,6 +189,12 @@ export async function closeSettings(screen: Screen) {
 export const row = (screen: Screen, label: string) =>
   button(screen, new RegExp(`^${label}(, .*)?$`))
 
+/** A Settings row shows `value`: as the button's value on iOS, inside its name on Android. */
+export async function expectRowValue(screen: Screen, label: string, value: string) {
+  if (await settled(expect(row(screen, label)).toHaveValue(value, {timeout: 2_000}))) return
+  await expect(button(screen, `${label}, ${value}`)).toBeVisible()
+}
+
 // A page's option rows are buttons named for the language; Português comes before Português (Brasil).
 const option = (screen: Screen, name: string) => button(screen, name).first()
 
