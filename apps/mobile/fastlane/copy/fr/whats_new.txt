@@ -1,0 +1,8 @@
+- Tire une carte du jeu dans le nouvel affichage Carte.
+- Mode table : lis la carte des deux côtés de la table.
+- Partage une question en image de carte, ou envoie-la à un proche avec « Demander à quelqu'un ».
+- Question du jour : une par jour à l'heure choisie, à activer ou couper dans Réglages.
+- Thème clair, et toute l'app dans les 14 langues.
+- Réglages plus simples, animations plus fluides et texte mieux ajusté en chinois et japonais.
+
+Un avis ? Réglages, puis Envoyer un avis.

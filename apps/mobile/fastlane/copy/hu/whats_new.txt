@@ -1,0 +1,8 @@
+- Húzz a pakliból az új Kártya nézetben.
+- Asztali mód: a kártya az asztal mindkét oldaláról olvasható.
+- Oszd meg a kérdést kártyaképként, vagy küldd el egy barátodnak a „Kérdezz meg valakit” segítségével.
+- Napi kérdés: napi egy a választott időpontban, a Beállításokban ki- és bekapcsolható.
+- Világos téma, és már az egész app mind a 14 nyelven szól.
+- Egyszerűbb Beállítások, simább animációk, jobb szövegméret kínaiul és japánul.
+
+Visszajelzés? Beállítások, majd Visszajelzés küldése.

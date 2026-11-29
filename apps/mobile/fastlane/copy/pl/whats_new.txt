@@ -1,0 +1,8 @@
+- Wyciągaj karty z talii w nowym widoku Karta.
+- Tryb stołowy: czytajcie kartę z obu stron stołu.
+- Udostępnij pytanie jako obraz karty albo wyślij je znajomym przez „Zapytaj kogoś”.
+- Pytanie dnia: jedno dziennie o wybranej godzinie, włączane i wyłączane w Ustawieniach.
+- Jasny motyw i cała aplikacja we wszystkich 14 językach.
+- Prostsze Ustawienia, płynniejsze animacje i lepszy rozmiar tekstu po chińsku i japońsku.
+
+Masz uwagi? Ustawienia, potem Wyślij opinię.
