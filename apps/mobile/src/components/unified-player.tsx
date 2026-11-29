@@ -563,16 +563,15 @@ export const UnifiedPlayer = ({
 
   const [currContentH, setCurrContentH] = useState(0)
   const stripTop = winHeight - Math.max(CHROME_TAP_STRIP, bottomBarH)
-  // Tabletop's Question fills both halves, so only the strip there.
-  const menuZoneTop = tabletop
-    ? stripTop
-    : Math.min(
-        stripTop,
-        Math.max(
-          winHeight * (1 - MENU_ZONE_SHARE),
-          insets.top + classicHeight / 2 + (currContentH * classicScale) / 2 + MENU_ZONE_GAP
-        )
-      )
+  // A split Question (tabletop, a second language) reports no height and can fill its whole box, so its box bounds it.
+  const questionBottom =
+    insets.top +
+    classicHeight / 2 +
+    ((isSplit ? cardInner.height : currContentH) * classicScale) / 2
+  const menuZoneTop = Math.min(
+    stripTop,
+    Math.max(winHeight * (1 - MENU_ZONE_SHARE), questionBottom + MENU_ZONE_GAP)
+  )
   const [peerContentH, setPeerContentH] = useState(0)
 
   // 5B Home ↔ Play vertical rise/drop (1 = below bottom edge, 0 = settled in place).
