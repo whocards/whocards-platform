@@ -156,8 +156,12 @@ export async function revealControls(screen: Screen) {
   if (await settled(exit.waitFor({state: 'visible', timeout: 300}))) return
   const box = await card(screen)
   // The Question is vertically centred, so ~1.85× its midpoint lands in the bottom strip (below menuZoneTop, above the home indicator).
-  await screen.tapAt({x: box.x + box.width / 2, y: Math.round((box.y + box.height / 2) * 1.85)})
-  await expect(exit).toBeVisible({timeout: 3_000})
+  // On a foldable 1.85× falls on the system taskbar, so a miss tries higher; a tap that hides the bar is undone by the next.
+  for (const factor of [1.85, 1.7, 1.55]) {
+    await screen.tapAt({x: box.x + box.width / 2, y: Math.round((box.y + box.height / 2) * factor)})
+    if (await settled(exit.waitFor({state: 'visible', timeout: 3_000}))) return
+  }
+  await expect(exit).toBeVisible()
 }
 
 /** Swipes the card left (on to the next question) or right (back). */
@@ -179,7 +183,11 @@ export const openSettings = (screen: Screen) =>
 /** Closes the Settings sheet, from its main page, with a tap on the dimmed screen above it. */
 export async function closeSettings(screen: Screen) {
   for (let tries = 3; tries > 0; tries--) {
-    await settled(screen.tapAt({x: 40, y: 120}))
+    // Android names the dimmed area; a fixed point misses it on a foldable.
+    const scrim = screen.getByLabel('Close sheet', {exact: true})
+    await settled(
+      (await settled(scrim.waitFor({timeout: 300}))) ? scrim.tap() : screen.tapAt({x: 40, y: 120})
+    )
     if (await settled(settingsSheet(screen).waitFor({state: 'hidden', timeout: 3_000}))) return
   }
   await expect(settingsSheet(screen)).toBeHidden()
@@ -206,8 +214,8 @@ export async function pickLanguage(screen: Screen, to: Language) {
   // A short screen (the folded iPhone Duo) lists only the rows in view.
   if (!(await settled(choice.waitFor({timeout: 2_000}))))
     await screen.scrollUntilVisible(choice, {direction: 'down', timeout: 15_000})
-  // The pick goes back to Settings on its own.
-  await choice.tap()
+  // The pick goes back to Settings on its own; a tap while the sheet is still growing can miss, so it retries.
+  await tapUntil(choice, button(screen, t('settings.backToSettings')), 'hidden')
   uiLanguage = to
   await closeSettings(screen)
 }
@@ -219,7 +227,7 @@ export async function pickView(screen: Screen, view: 'Card' | 'Full') {
     `${t('settings.view')}: ${t(view === 'Card' ? 'settings.viewCard' : 'settings.viewFullScreen')}`
   )
   await openSettings(screen)
-  await tapUntil(button(screen, t('settings.gameplay')), segment)
+  await tapUntil(row(screen, t('settings.gameplay')), segment)
   await segment.tap()
   await button(screen, t('settings.backToSettings')).tap()
   await closeSettings(screen)
