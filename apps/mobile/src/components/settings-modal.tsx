@@ -150,7 +150,7 @@ const useEdges = (trailing: Trailing) => {
 type RowProps = {
   label: string
   hint?: string
-  /** Shown muted before the chevron of a row that opens a page, and read as the row's value. */
+  /** Shown before the chevron of a row that opens a page, and read as the row's value. */
   value?: string
   /** The languages the label and value are written in, so each gets its script's face, whatever the app's Language. */
   labelLanguage?: string
@@ -221,7 +221,7 @@ const Row = ({
           <View className="flex-row items-center gap-3" {...behind}>
             {value === undefined ? null : (
               <Text
-                className="text-mutedOnLight dark:text-gray-dark font-sans text-lg"
+                className="text-darker dark:text-white font-sans text-lg"
                 style={valueLanguage ? {fontFamily: questionFontFamily(valueLanguage)} : undefined}
               >
                 {value}
@@ -669,7 +669,7 @@ export const SettingsModal = ({
                 hitSlop={8}
                 className={`${PILL} h-8 w-8 items-center justify-center`}
               >
-                <Ionicons name="close" size={16} color={mutedColor} />
+                <Ionicons name="close" size={16} color={isDark ? colors.white : colors.darker} />
               </Pressable>
             ) : null}
           </Row>
