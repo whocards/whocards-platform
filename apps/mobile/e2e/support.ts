@@ -18,6 +18,7 @@ import ro from '../src/i18n/ro.json'
 import sr from '../src/i18n/sr.json'
 import zh from '../src/i18n/zh.json'
 import {NATIVE_LANGUAGE_NAMES} from '../src/lib/language-names'
+import {swipeAxis} from '../src/lib/swipe-direction'
 
 export type Fixtures = TestFixtures & {device: Device}
 
@@ -164,16 +165,14 @@ export async function revealControls(screen: Screen) {
   await expect(exit).toBeVisible()
 }
 
-/** Swipes the card left (on to the next question) or right (back). */
-export async function swipeCard(screen: Screen, direction: 'left' | 'right') {
+/** Swipes the card on to the next question or back, the way the app language swipes (Hebrew mirrors). */
+export async function swipeCard(screen: Screen, step: 'next' | 'back') {
   const box = await card(screen)
   const y = box.y + box.height / 2
-  const [from, to] = [box.x + box.width * 0.9, box.x + box.width * 0.1]
-  await screen.swipe(
-    direction === 'left'
-      ? {from: {x: from, y}, to: {x: to, y}, duration: 300}
-      : {from: {x: to, y}, to: {x: from, y}, duration: 300}
-  )
+  const [right, left] = [box.x + box.width * 0.9, box.x + box.width * 0.1]
+  const towardLeft = (step === 'next') === (swipeAxis(uiLanguage) === 1)
+  const [from, to] = towardLeft ? [right, left] : [left, right]
+  await screen.swipe({from: {x: from, y}, to: {x: to, y}, duration: 300})
 }
 
 /** Opens the Settings sheet from the landing. */

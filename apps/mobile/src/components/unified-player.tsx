@@ -40,10 +40,11 @@ import type {CardAnimation} from '@/lib/card-animation-store'
 import {useIsDark} from '@/lib/color-scheme'
 import {getDeviceId} from '@/lib/device-id'
 import {impact, selection} from '@/lib/haptics'
-import {useT} from '@/lib/i18n'
+import {useT, useUiLanguage} from '@/lib/i18n'
 import {deviceLanguage} from '@/lib/device-language'
 import {getStoredLanguage, getStoredSecondaryLanguages} from '@/lib/language-store'
 import {MOTION_DURATION, MOTION_EASING, motionDuration} from '@/lib/motion'
+import {swipeAxis, swipeStep} from '@/lib/swipe-direction'
 import {notePromptShown} from '@/lib/notification-store'
 import type {Capture} from '@/lib/capture-link'
 import {parsePlayLink} from '@/lib/play-link'
@@ -61,7 +62,6 @@ import {usePlayInsets} from '@/hooks/use-play-insets'
 import {HIDE_STATUS_BAR, IS_IPHONE_DUO} from '@/lib/iphone-duo'
 import {useSideBleed, useStageDimensions} from '@/components/side-safe-area'
 
-const SWIPE_THRESHOLD = 60
 const TURN_DRAG = 260
 const FLIP_DRAG = 200
 const CARD_ASPECT = 0.72
@@ -644,9 +644,11 @@ export const UnifiedPlayer = ({
   const cardFlip = useSharedValue(initialGame === 'pick' && !startId ? 0 : 1)
   const dragX = useSharedValue(0)
   const pickBusy = useSharedValue(false)
-  // Which way the Pick a Card flip turns: 1 toward Next (left), -1 toward Back (right).
+  // Sign of the Pick a Card flip's rotateY in player x, set per move so the Card turns the way its swipe goes.
   const flipSign = useSharedValue(1)
-  // The previous Card sliding in over the open one: 0 = off to the left, 1 = covering it.
+  // Right-to-left Languages mirror every swipe and Card move; logic below works in player x (Next negative).
+  const axis = swipeAxis(useUiLanguage())
+  // The previous Card sliding in over the open one: 0 = off on the Back side, 1 = covering it.
   const backIn = useSharedValue(0)
   // The face-down Deck hands over to the Card stage while its put-down Card comes back.
   const deckPeekSV = useSharedValue(false)
@@ -865,7 +867,7 @@ export const UnifiedPlayer = ({
     impact('medium')
     track({name: EVENTS.CARD_PICKED, props: {deck_id: deckSlug, game: GAMES.PICK}})
     pickBusy.set(true)
-    flipSign.set(1)
+    flipSign.set(-1)
     dragX.set(0)
     cardFlip.set(0)
     deckPeekSV.set(false)
@@ -942,15 +944,18 @@ export const UnifiedPlayer = ({
   const pickTurnUpAfterCommit = useCallback(
     (duration: number) => {
       const epoch = navEpochRef.current
-      pickAfterCommit.current = () =>
+      pickAfterCommit.current = () => {
+        // Past edge-on the turn carries on the same way instead of swinging back.
+        flipSign.set(-flipSign.get())
         cardFlip.set(
           withTiming(1, {duration, easing: MOTION_EASING.enter}, () => {
             'worklet'
             runOnJS(releasePick)(epoch)
           })
         )
+      }
     },
-    [cardFlip, releasePick]
+    [cardFlip, releasePick, flipSign]
   )
 
   const commitPickNext = useCallback(
@@ -1103,7 +1108,7 @@ export const UnifiedPlayer = ({
       if (!dealt) return
       selection()
       pickBusy.set(true)
-      flipSign.set(-1)
+      flipSign.set(1)
       const fromDrag = deckPeekSV.get()
       deckPeekSV.set(true)
       setDeckPeek(true)
@@ -1399,7 +1404,8 @@ export const UnifiedPlayer = ({
         // Mid-step the running animation owns the Card; the swipe still counts on release.
         if (classicBusy.get()) return
         // Nothing comes before the first Card, so a Back drag there doesn't move it.
-        const tx = event.translationX > 0 && isAtFirstSV.get() ? 0 : event.translationX
+        const x = event.translationX * axis
+        const tx = x > 0 && isAtFirstSV.get() ? 0 : x
         const dir: -1 | 0 | 1 = tx < -4 ? 1 : tx > 4 ? -1 : 0
         runOnJS(setPeerDirOnJS)(dir)
         if (turnsClassicSV.get()) {
@@ -1410,10 +1416,9 @@ export const UnifiedPlayer = ({
       })
       .onEnd((event) => {
         'worklet'
-        const tx = event.translationX
-        const vx = event.velocityX
-        const next = tx <= -SWIPE_THRESHOLD || vx < -500
-        const previous = (tx >= SWIPE_THRESHOLD || vx > 500) && !isAtFirstSV.get()
+        const step = swipeStep(event.translationX, event.velocityX, axis, isAtFirstSV.get())
+        const next = step === 1
+        const previous = step === -1
         if (classicBusy.get()) {
           if (next || previous) runOnJS(next ? commitClassicNext : commitClassicPrev)()
           return
@@ -1454,6 +1459,7 @@ export const UnifiedPlayer = ({
     commitClassicPrev,
     menuZoneTop,
     goNext,
+    axis,
   ])
 
   const swipeAwayPick = useCallback(() => {
@@ -1486,12 +1492,12 @@ export const UnifiedPlayer = ({
         if (pickBusy.get()) return
         const slides = slidesPickSV.get()
         if (!onCard) {
-          // Face-down Deck: a right drag brings the put-down Card back with the finger.
-          const back = Math.max(0, event.translationX)
+          // Face-down Deck: a Back drag brings the put-down Card back with the finger.
+          const back = Math.max(0, event.translationX * axis)
           if (!dealt || (back === 0 && !deckPeekSV.get())) return
           if (!deckPeekSV.get()) {
             deckPeekSV.set(true)
-            flipSign.set(-1)
+            flipSign.set(1)
             if (slides) cardFlip.set(1)
             else dragX.set(0)
             runOnJS(setDeckPeek)(true)
@@ -1501,7 +1507,8 @@ export const UnifiedPlayer = ({
           return
         }
         // Nothing comes before the first Card, so a Back drag there doesn't move it.
-        const tx = event.translationX > 0 && isAtFirstSV.get() ? 0 : event.translationX
+        const x = event.translationX * axis
+        const tx = x > 0 && isAtFirstSV.get() ? 0 : x
         if (slides) {
           // Back brings the previous Card over this one, so this one only gives a little.
           dragX.set(tx > 0 ? tx * 0.25 : tx)
@@ -1516,13 +1523,11 @@ export const UnifiedPlayer = ({
       .onEnd((event) => {
         'worklet'
         if (pickBusy.get()) return
-        const tx = event.translationX
-        const swiped = Math.abs(tx) >= SWIPE_THRESHOLD || Math.abs(event.velocityX) > 500
-        const back = (tx || event.velocityX) > 0
         // Face-down Deck: a swipe does what the bar's Next / Back do.
         if (!onCard) {
-          if (swiped) {
-            runOnJS(back ? goPrevious : goNext)()
+          const step = swipeStep(event.translationX, event.velocityX, axis, false)
+          if (step) {
+            runOnJS(step === -1 ? goPrevious : goNext)()
           } else if (deckPeekSV.get()) {
             pickBusy.set(true)
             const endPeek = () => {
@@ -1536,11 +1541,12 @@ export const UnifiedPlayer = ({
           }
           return
         }
-        if (swiped && !back) {
+        const step = swipeStep(event.translationX, event.velocityX, axis, isAtFirstSV.get())
+        if (step === 1) {
           runOnJS(swipeAwayPick)()
           return
         }
-        if (swiped && back && !isAtFirstSV.get()) {
+        if (step === -1) {
           runOnJS(goPrevious)()
           return
         }
@@ -1566,6 +1572,7 @@ export const UnifiedPlayer = ({
     isAtFirstSV,
     pickBusy,
     flipSign,
+    axis,
   ])
 
   // --- Animated Styles (100% GPU transforms + opacity, zero layout thrash) ---
@@ -1619,7 +1626,7 @@ export const UnifiedPlayer = ({
       const flipOpacity = Math.max(0, 1 - Math.abs(t) * 2)
       return {
         opacity: flipOpacity,
-        transform: [{translateX: sx}, {translateY: morphTy}, {scale: morphScale}],
+        transform: [{translateX: sx * axis}, {translateY: morphTy}, {scale: morphScale}],
       }
     }
     const visible = Math.abs(t) < 0.5 ? 1 : 0
@@ -1627,9 +1634,10 @@ export const UnifiedPlayer = ({
       opacity: visible,
       transform: [
         {perspective: 1000},
-        {translateX: sx},
+        {translateX: sx * axis},
         {translateY: morphTy},
-        {rotateY: `${t * 180}deg`},
+        // Negative rotateY turns the Card's face leftward, the way a Next swipe goes in player x.
+        {rotateY: `${-t * 180 * axis}deg`},
         {scale: morphScale},
       ],
     }
@@ -1654,7 +1662,7 @@ export const UnifiedPlayer = ({
         transform: [
           {perspective: 1000},
           {translateY: classicDy},
-          {rotateY: `${deg}deg`},
+          {rotateY: `${-deg * axis}deg`},
           {scale: classicScale},
         ],
       }
@@ -1663,7 +1671,7 @@ export const UnifiedPlayer = ({
     return {
       opacity: 1,
       transform: [
-        {translateX: sx > 0 ? sx - winWidth : sx + winWidth},
+        {translateX: (sx > 0 ? sx - winWidth : sx + winWidth) * axis},
         {translateY: classicDy},
         {scale: classicScale},
       ],
@@ -1710,8 +1718,8 @@ export const UnifiedPlayer = ({
       : 0
     return {
       transform: [
-        {translateX: tx},
-        {rotate: `${tilt}deg`},
+        {translateX: tx * axis},
+        {rotate: `${tilt * axis}deg`},
         {translateY: interpolate(cardFlip.get(), [0, 0.5, 1], [0, -16, 0], 'clamp')},
         {scale: interpolate(cardFlip.get(), [0, 0.5, 1], [1, 1.04, 1], 'clamp')},
       ],
@@ -1722,8 +1730,8 @@ export const UnifiedPlayer = ({
     const tx = -pickOffscreen * (1 - backIn.get())
     return {
       transform: [
-        {translateX: tx},
-        {rotate: `${interpolate(tx, [-winWidth, 0], [-11, 0], 'clamp')}deg`},
+        {translateX: tx * axis},
+        {rotate: `${interpolate(tx, [-winWidth, 0], [-11, 0], 'clamp') * axis}deg`},
       ],
     }
   })
@@ -1741,7 +1749,7 @@ export const UnifiedPlayer = ({
           transform: [
             {perspective: 1000},
             {
-              rotateY: `${flipSign.get() * interpolate(cardFlip.get(), [0, 1], [0, 180], 'clamp')}deg`,
+              rotateY: `${axis * flipSign.get() * interpolate(cardFlip.get(), [0, 1], [0, 180], 'clamp')}deg`,
             },
           ],
           backfaceVisibility: 'hidden' as const,
@@ -1755,7 +1763,7 @@ export const UnifiedPlayer = ({
           transform: [
             {perspective: 1000},
             {
-              rotateY: `${flipSign.get() * interpolate(cardFlip.get(), [0, 1], [180, 360], 'clamp')}deg`,
+              rotateY: `${axis * flipSign.get() * interpolate(cardFlip.get(), [0, 1], [180, 360], 'clamp')}deg`,
             },
           ],
           backfaceVisibility: 'hidden' as const,

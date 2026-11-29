@@ -47,6 +47,7 @@ jest.mock('@whocards/observability/events', () => {
 import type {GameId} from '@whocards/decks'
 import type {Capture} from '../lib/capture-link'
 import {UnifiedPlayer} from '../components/unified-player'
+import {setUiLanguage, translate} from '../lib/i18n'
 
 const TEXTS = ['What made you smile today?', 'Who taught you to ride a bike?', 'Where next?']
 
@@ -180,6 +181,29 @@ describe.each([
     expect(barShown()).toBe(true)
     await act(() => jest.advanceTimersByTime(1000))
     expect(barShown()).toBe(false)
+  })
+})
+
+describe('in Hebrew, swipes mirror', () => {
+  beforeEach(() => setUiLanguage('he'))
+  afterEach(() => setUiLanguage('en'))
+
+  it('Full screen: right is Next, left is Back, and left on the first Question stays put', async () => {
+    await renderPlayer('wh')
+    await swipe('question-pan', -200)
+    expect(shown()).toBe(TEXTS[0])
+    await swipe('question-pan', 200)
+    expect(shown()).toBe(TEXTS[1])
+    await swipe('question-pan', -200)
+    expect(shown()).toBe(TEXTS[0])
+  })
+
+  it('Card: right puts the Card down, left brings it back', async () => {
+    await renderPlayer('pick')
+    await swipe('card-pan', 200)
+    expect(screen.getByLabelText(translate('a11y.pickACard'))).toBeTruthy()
+    await swipe('card-pan', -200)
+    expect(shown()).toBe(TEXTS[0])
   })
 })
 

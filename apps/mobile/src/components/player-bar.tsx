@@ -7,7 +7,8 @@ import {colors} from '@whocards/tokens'
 import {PressableScale} from '@/components/pressable-scale'
 import {useIsDark} from '@/lib/color-scheme'
 import {impact} from '@/lib/haptics'
-import {useT} from '@/lib/i18n'
+import {useT, useUiLanguage} from '@/lib/i18n'
+import {swipeAxis} from '@/lib/swipe-direction'
 
 type IconName = keyof typeof Ionicons.glyphMap
 
@@ -93,11 +94,13 @@ export const PlayerBar = ({
   const isDark = useIsDark()
   const iconColor = isDark ? colors.white : colors.darker
   const t = useT()
+  // Next sits, and points, where the next Card comes in from, mirrored with the swipes.
+  const nextFromRight = swipeAxis(useUiLanguage()) === 1
 
   const buttons = (
     <>
       <BarButton
-        icon="chevron-back"
+        icon={nextFromRight ? 'chevron-back' : 'chevron-forward'}
         label={t('bar.back')}
         onPress={onPrevious}
         accessibilityLabel={t('a11y.previousQuestion')}
@@ -127,7 +130,7 @@ export const PlayerBar = ({
         disabled={shareDisabled}
       />
       <BarButton
-        icon="chevron-forward"
+        icon={nextFromRight ? 'chevron-forward' : 'chevron-back'}
         label={t('bar.next')}
         onPress={onNext}
         accessibilityLabel={t('a11y.nextQuestion')}
@@ -142,7 +145,7 @@ export const PlayerBar = ({
         <GlassView
           colorScheme={isDark ? 'dark' : 'light'}
           style={{
-            flexDirection: 'row',
+            flexDirection: nextFromRight ? 'row' : 'row-reverse',
             borderRadius: 999,
             paddingHorizontal: 12,
             paddingVertical: 8,
@@ -151,7 +154,9 @@ export const PlayerBar = ({
           {buttons}
         </GlassView>
       ) : (
-        <View className="border-darker/10 bg-white/90 flex-row rounded-full border px-3 py-2 dark:border-white/10 dark:bg-darker/80">
+        <View
+          className={`border-darker/10 bg-white/90 ${nextFromRight ? 'flex-row' : 'flex-row-reverse'} rounded-full border px-3 py-2 dark:border-white/10 dark:bg-darker/80`}
+        >
           {buttons}
         </View>
       )}

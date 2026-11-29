@@ -9,7 +9,7 @@ test('A warm deep link moves the open player to its question', async (fixtures) 
   await launchClean(fixtures)
   await openQuestion(fixtures, 1)
   await expect(screen.getByText(Q1)).toBeVisible({timeout: 30_000})
-  await swipeCard(screen, 'left')
+  await swipeCard(screen, 'next')
   await expect(screen.getByText(Q2)).toBeVisible()
 
   await openQuestion(fixtures, 5, {warm: true})
