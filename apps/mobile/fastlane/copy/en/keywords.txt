@@ -1,1 +1,1 @@
-conversation,icebreaker,questions,connection,game,social,party,team,dating,talk
+icebreaker,questions,card,game,couples,friends,family,team,dating,connection,meaningful,talk,offline

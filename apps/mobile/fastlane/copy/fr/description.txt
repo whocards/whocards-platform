@@ -6,7 +6,7 @@ COMMENT ÇA MARCHE
 
 Tire une carte du jeu WhoCards, ou fais défiler les questions ensemble. Chacun son tour : ralentis quand une question ouvre quelque chose, et continue tant que la conversation reste vivante.
 
-JOUE PARTOUT, QUELLE QUE SOIT LA LANGUE
+JOUE DANS 14 LANGUES
 
 WhoCards est disponible en 14 langues, dont la prise en charge de droite à gauche pour l'hébreu, et toute l'app suit la langue que tu choisis. Change de langue à tout moment : ton choix est mémorisé. Tu peux aussi afficher une deuxième langue sur la même carte, ou activer le Mode table pour que les deux côtés de la table puissent la lire. Les questions sont écrites par des humains et traduites avec soin — pas du remplissage généré par machine.
 

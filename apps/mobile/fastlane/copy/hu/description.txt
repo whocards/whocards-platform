@@ -6,7 +6,7 @@ Minden kártyán egy kérdés vár, amely átvisz a felszínes csevegésen, és 
 
 Húzzatok egy kártyát a WhoCards-pakliból, vagy lapozzatok együtt a kérdések között. Váltsátok egymást, lassítsatok le, amikor egy kérdés megnyit valamit, és folytassátok, ameddig él a beszélgetés.
 
-JÁTSSZ BÁRHOL, BÁRMELYIK NYELVEN
+JÁTSSZ 14 NYELVEN
 
 A WhoCards 14 nyelven érhető el, beleértve a héber jobbról balra történő írásirányt is, és maga az app is követi a választott nyelvet. Bármikor válthatsz nyelvet játék közben, a beállításodat megjegyzi. Egy második nyelvet is megjeleníthetsz ugyanazon a kártyán, vagy bekapcsolhatod az Asztali módot, hogy az asztal mindkét oldaláról olvasható legyen. A kérdéseket emberek írták és gondosan fordították — nem gép által generált töltelékszöveg.
 

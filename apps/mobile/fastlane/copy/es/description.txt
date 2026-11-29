@@ -6,7 +6,7 @@ CÓMO FUNCIONA
 
 Saca una carta de la baraja de WhoCards o desliza para recorrer las preguntas en compañía. Por turnos, baja el ritmo cuando una pregunta abra algo nuevo y sigue adelante mientras la conversación siga viva.
 
-JUEGA EN CUALQUIER LUGAR Y EN CUALQUIER IDIOMA
+JUEGA EN 14 IDIOMAS
 
 WhoCards está disponible en 14 idiomas, incluido el soporte de derecha a izquierda para el hebreo, y toda la app sigue el idioma que elijas. Cambia de idioma sobre la marcha y tu preferencia quedará guardada. También puedes mostrar un segundo idioma en la misma carta o activar el Modo mesa para que se pueda leer desde ambos lados. Las preguntas están escritas por personas y traducidas con cuidado, nada de relleno generado por máquinas.
 
