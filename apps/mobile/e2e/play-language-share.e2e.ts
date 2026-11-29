@@ -7,7 +7,7 @@ import {
   languageName,
   launchClean,
   pickLanguage,
-  picker,
+  row,
   pickView,
   revealControls,
   settingsSheet,
@@ -31,7 +31,7 @@ test('Play in Hebrew, swipe both ways, open Settings mid-play, and share', async
   await revealControls(screen)
   await tapUntil(button(screen, t('a11y.openSettings')), settingsSheet(screen))
   await expect(screen.getByText(languageName('he'))).toBeVisible()
-  await expect(picker(screen, t('settings.gameplay'))).toBeVisible()
+  await expect(row(screen, t('settings.gameplay'))).toBeVisible()
   await closeSettings(screen)
 
   await revealControls(screen)

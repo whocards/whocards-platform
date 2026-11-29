@@ -17,7 +17,6 @@ import Animated, {
 } from 'react-native-reanimated'
 import {colors} from '@whocards/tokens'
 
-import {Choice} from '@/components/choice'
 import {DailyTimeWheel} from '@/components/daily-time-wheel'
 import {SegmentedControl} from '@/components/segmented-control'
 import {useIsDark} from '@/lib/color-scheme'
@@ -108,15 +107,23 @@ type SettingsModalProps = {
 
 /** Where the rows' visible left and right edges sit, in points from the window's edges. */
 type Inset = {left: number; right: number}
+type Screen = 'settings' | 'gameplay' | 'language' | 'secondLanguage'
+const TITLE = {
+  settings: 'settings.title',
+  gameplay: 'settings.gameplay',
+  language: 'settings.language',
+  secondLanguage: 'settings.secondLanguage',
+} as const satisfies Record<Screen, MessageKey>
+
 const DEFAULT_INSET: Inset = {left: 26, right: 26}
 const RowInset = createContext<Inset>(DEFAULT_INSET)
 
-type Trailing = 'picker' | 'switch' | 'segmented' | 'chevron' | 'none'
+type Trailing = 'switch' | 'segmented' | 'chevron' | 'none'
 // Where each piece is drawn relative to its layout edge inside the iOS 26 sheet (measured on device).
 const DRAWN_AT: Record<Trailing | 'label', number> =
   Platform.OS === 'ios'
-    ? {label: 8, picker: -21.3, switch: -5.7, segmented: -7.7, chevron: -14, none: 0}
-    : {label: 0, picker: 0, switch: 0, segmented: 0, chevron: 0, none: 0}
+    ? {label: 8, switch: -5.7, segmented: -7.7, chevron: -14, none: 0}
+    : {label: 0, switch: 0, segmented: 0, chevron: 0, none: 0}
 
 /** Puts a row's label and trailing control on the shared edges (the Card's, in Card view). */
 const useEdges = (trailing: Trailing) => {
@@ -130,22 +137,48 @@ const useEdges = (trailing: Trailing) => {
 type RowProps = {
   label: string
   hint?: string
+  /** Shown muted before the chevron of a row that opens a page, and read as the row's value. */
+  value?: string
+  /** A row in a page's list of options. */
+  selected?: boolean
+  /** A screen reader's way to the controls a whole-row button hides from it. */
+  actions?: {name: string; label: string; run: () => void}[]
   last?: boolean
   trailing?: Trailing
-  /** Makes the whole row a button (a row that opens another page). */
+  /** Makes the whole row a button (a row that opens another page, or an option). */
   onPress?: () => void
-  children: ReactNode
+  children?: ReactNode
 }
 
 /** One setting: its label on the left, its control inline on the right. Every row shares one min height. */
-const Row = ({label, hint, last = false, trailing = 'none', onPress, children}: RowProps) => {
+const Row = ({
+  label,
+  hint,
+  value,
+  selected,
+  actions,
+  last = false,
+  trailing = 'none',
+  onPress,
+  children,
+}: RowProps) => {
   const edges = useEdges(trailing)
+  const isDark = useIsDark()
   const Container = onPress ? Pressable : View
   return (
     <Container
       onPress={onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={onPress ? label : undefined}
+      accessibilityValue={value === undefined ? undefined : {text: value}}
+      accessibilityState={selected === undefined ? undefined : {selected}}
+      accessibilityActions={actions?.map(({name, label: actionLabel}) => ({
+        name,
+        label: actionLabel,
+      }))}
+      onAccessibilityAction={({nativeEvent}) =>
+        actions?.find(({name}) => name === nativeEvent.actionName)?.run()
+      }
       className={`border-gray-lighter dark:border-white/10 min-h-14 flex-row items-center justify-between gap-3 py-2 ${
         last ? '' : 'border-b'
       }`}
@@ -159,6 +192,17 @@ const Row = ({label, hint, last = false, trailing = 'none', onPress, children}: 
       </View>
       <View className="flex-row items-center gap-3" style={edges.trailing}>
         {children}
+        {value === undefined ? null : (
+          <Text className="text-mutedOnLight dark:text-gray-dark font-sans text-lg">{value}</Text>
+        )}
+        {value !== undefined && onPress ? (
+          <Ionicons
+            name="chevron-forward"
+            size={20}
+            color={isDark ? colors.gray.dark : colors.mutedOnLight}
+          />
+        ) : null}
+        {selected ? <Ionicons name="checkmark" size={20} color={accent(isDark)} /> : null}
       </View>
     </Container>
   )
@@ -176,10 +220,16 @@ const Page = ({active, width, children}: {active: boolean; width: number; childr
   </View>
 )
 
-type HeaderProps = {title: string; onBack?: () => void; onClose: () => void; isDark: boolean}
+type HeaderProps = {
+  title: string
+  /** Names the page Back returns to. */
+  back?: {label: string; run: () => void}
+  onClose: () => void
+  isDark: boolean
+}
 
 // No visible X: the handle, a swipe or Back closes the sheet, and screen readers get a close action.
-const Header = ({title, onBack, onClose, isDark}: HeaderProps) => {
+const Header = ({title, back, onClose, isDark}: HeaderProps) => {
   const edges = useEdges('none')
   const t = useT()
   const close = {
@@ -190,11 +240,11 @@ const Header = ({title, onBack, onClose, isDark}: HeaderProps) => {
   }
   return (
     <View className={`flex-row items-center pb-2 ${SHEET_PADDING.top}`} style={edges.row}>
-      {onBack ? (
+      {back ? (
         <Pressable
-          onPress={onBack}
+          onPress={back.run}
           accessibilityRole="button"
-          accessibilityLabel={t('settings.backToSettings')}
+          accessibilityLabel={back.label}
           {...close}
           hitSlop={12}
           className="flex-row items-center gap-1"
@@ -250,8 +300,9 @@ const accent = (isDark: boolean) => (isDark ? colors.accentOnDark : colors.accen
 
 /**
  * The one settings menu, behind the home screen's Settings button and the play bar's gear: the
- * platform's own bottom sheet (Liquid Glass on iOS, Material on Android), one screen, every
- * control inline. The View and Card animation are segmented; the languages are a Choice each (choice.tsx);
+ * platform's own bottom sheet (Liquid Glass on iOS, Material on Android). The View and Card animation
+ * are segmented; each language opens a page listing them, never a popup menu, which iOS clips to the
+ * room above the sheet and which leaves the time picker stuck when a tap on it closes the menu;
  * Tabletop mode and Daily question are native switches; the Daily question time is the system time picker.
  */
 export const SettingsModal = ({
@@ -273,30 +324,41 @@ export const SettingsModal = ({
   const t = useT()
   const mutedColor = isDark ? colors.gray.dark : colors.mutedOnLight
   const {height: windowHeight, width: windowWidth} = useStageDimensions()
-  // The sheet is one page, or the Gameplay page pushed over it the way iOS Settings does.
-  const [page, setPage] = useState<0 | 1>(0)
+  // Pages pushed over Settings the way iOS Settings does; the one Back left stays rendered to slide out.
+  const [stack, setStack] = useState<Screen[]>(['settings'])
+  const [depth, setDepth] = useState(0)
   // A page takes touches only once it has slid in, or a quick second tap on Gameplay flips the switch sliding in under it.
-  const [settledPage, setSettledPage] = useState<0 | 1 | null>(0)
+  const [settledDepth, setSettledDepth] = useState<number | null>(0)
   const [pageWidth, setPageWidth] = useState(windowWidth)
   const pageX = useSharedValue(0)
-  const goTo = (next: 0 | 1) => {
-    selection()
-    setPage(next)
-    setSettledPage(null)
+  const slideTo = (next: number) => {
+    setDepth(next)
+    setSettledDepth(null)
     pageX.set(
       withTiming(
         next,
         {duration: motionDuration(MOTION_DURATION.slide, reduceMotion)},
         (finished) => {
-          if (finished) runOnJS(setSettledPage)(next)
+          if (finished) runOnJS(settle)(next)
         }
       )
     )
   }
+  // The pages side by side are as tall as the tallest, so a page Back left goes once it is out of sight.
+  const settle = (next: number) => {
+    setSettledDepth(next)
+    setStack((pages) => pages.slice(0, next + 1))
+  }
+  const push = (screen: Screen) => {
+    selection()
+    setStack([...stack.slice(0, depth + 1), screen])
+    slideTo(depth + 1)
+  }
   useEffect(() => {
     if (!visible) return
-    setPage(0)
-    setSettledPage(0)
+    setStack(['settings'])
+    setDepth(0)
+    setSettledDepth(0)
     pageX.set(0)
   }, [visible, pageX])
   const pagerStyle = useAnimatedStyle(() => ({
@@ -407,7 +469,227 @@ export const SettingsModal = ({
   const secondaryOptions = languageOptions.filter((option) => option.value !== language)
   // A link can open a Card in the saved second language; it then shows as off, still saved.
   const activeSecondary = secondary.find((code) => code !== language)
+  // With one on, the list holds only languages: the X beside the row is the way off.
+  const secondLanguageOptions = activeSecondary
+    ? secondaryOptions
+    : [{value: '', label: t('settings.none')}, ...secondaryOptions]
+  const removeSecondary = () => setSecondaryLanguages([])
   const time = new Date(2000, 0, 1, daily.hour, daily.minute)
+
+  const pages: Record<Screen, ReactNode> = {
+    settings: (
+      <>
+        <Row
+          label={t('settings.language')}
+          value={languageName(language)}
+          trailing={hasLanguageChoice ? 'chevron' : 'none'}
+          onPress={hasLanguageChoice ? () => push('language') : undefined}
+        />
+        <Row
+          label={t('settings.gameplay')}
+          value={t(game === 'pick' ? 'settings.viewCard' : 'settings.viewFullScreen')}
+          trailing="chevron"
+          onPress={() => push('gameplay')}
+        />
+        <Row label={t('settings.theme')} trailing="segmented">
+          <SegmentedControl
+            label={t('settings.theme')}
+            options={THEME_OPTIONS.map(({value, key}) => ({value, label: t(key)}))}
+            current={theme}
+            onSelect={(next) => {
+              selection()
+              onSelectTheme(next)
+            }}
+          />
+        </Row>
+        <Row label={t('settings.dailyQuestion')} last={!daily.enabled || allowed} trailing="switch">
+          {/* Off disables the time, never removes it: the row must not jump. */}
+          {Platform.OS === 'android' ? (
+            <Pressable
+              onPress={() => setTimeOpen(true)}
+              disabled={!daily.enabled}
+              accessibilityRole="button"
+              accessibilityLabel={t('settings.time', {time: formatTime(daily)})}
+              accessibilityState={{disabled: !daily.enabled}}
+              className={`${PILL} px-3 py-1.5 ${daily.enabled ? '' : 'opacity-40'}`}
+            >
+              <Text className="text-darker dark:text-white font-sans text-base font-semibold">
+                {formatTime(daily)}
+              </Text>
+            </Pressable>
+          ) : (
+            <DateTimePicker
+              value={time}
+              mode="time"
+              display="compact"
+              disabled={!daily.enabled}
+              themeVariant={isDark ? 'dark' : 'light'}
+              accentColor={accent(isDark)}
+              onValueChange={(_, date) => changeTime(date)}
+            />
+          )}
+          <Toggle
+            label={t('settings.dailyQuestion')}
+            value={daily.enabled}
+            onChange={(enabled) => {
+              selection()
+              changeDaily({...daily, enabled})
+            }}
+            isDark={isDark}
+          />
+        </Row>
+        {Platform.OS === 'android' && timeOpen ? (
+          <DailyTimeWheel
+            hour={daily.hour}
+            minute={daily.minute}
+            uses24Hour={uses24Hour()}
+            isDark={isDark}
+            onChange={({hour, minute}) => changeDaily({...daily, hour, minute})}
+            onClose={() => setTimeOpen(false)}
+          />
+        ) : null}
+        {daily.enabled && !allowed ? (
+          <Pressable
+            onPress={() => void allowNotifications().catch(() => {})}
+            accessibilityRole="button"
+            accessibilityLabel={t('settings.allowNotifications')}
+            className="min-h-14 flex-row items-center justify-between gap-3 py-2"
+            style={{paddingLeft: inset.left - DRAWN_AT.label, paddingRight: inset.right}}
+          >
+            <View className="flex-1">
+              <Text className="text-darker dark:text-white font-sans text-lg">
+                {t('settings.allowNotifications')}
+              </Text>
+              <Text className="text-mutedOnLight dark:text-gray-dark font-sans text-sm">
+                {t('settings.notificationsOff')}
+              </Text>
+            </View>
+            <Ionicons name="open-outline" size={16} color={mutedColor} />
+          </Pressable>
+        ) : null}
+        <View className="border-gray-lighter dark:border-white/10 min-h-14 items-center justify-center border-t">
+          <Pressable
+            onPress={() => void Linking.openURL(buildFeedbackUrl()).catch(() => {})}
+            accessibilityRole="link"
+            accessibilityLabel={t('settings.sendFeedback')}
+            hitSlop={12}
+            className="flex-row items-center gap-1.5"
+          >
+            <Text className="text-mutedOnLight dark:text-gray-dark font-sans text-base font-semibold">
+              {t('settings.sendFeedback')}
+            </Text>
+            <Ionicons name="open-outline" size={15} color={mutedColor} />
+          </Pressable>
+        </View>
+      </>
+    ),
+    gameplay: (
+      <>
+        <Row label={t('settings.view')} trailing="segmented">
+          <SegmentedControl
+            label={t('settings.view')}
+            options={VIEW_OPTIONS.map(({value, key}) => ({value, label: t(key)}))}
+            current={game}
+            onSelect={(next) => {
+              selection()
+              if (next === game) return
+              track({name: EVENTS.GAME_CHANGED, props: {from: game, to: next}})
+              setGame(next)
+              void setStoredGame(next)
+              onSelectGame?.(next)
+            }}
+          />
+        </Row>
+        {hasLanguageChoice ? (
+          <Row
+            label={t('settings.secondLanguage')}
+            value={activeSecondary ? languageName(activeSecondary) : t('settings.none')}
+            trailing="chevron"
+            onPress={() => push('secondLanguage')}
+            actions={
+              activeSecondary
+                ? [
+                    {
+                      name: 'remove',
+                      label: t('settings.removeSecondLanguage'),
+                      run: removeSecondary,
+                    },
+                  ]
+                : undefined
+            }
+          >
+            {activeSecondary ? (
+              <Pressable
+                onPress={removeSecondary}
+                accessibilityRole="button"
+                accessibilityLabel={t('settings.removeSecondLanguage')}
+                hitSlop={8}
+                className={`${PILL} h-8 w-8 items-center justify-center`}
+              >
+                <Ionicons name="close" size={16} color={mutedColor} />
+              </Pressable>
+            ) : null}
+          </Row>
+        ) : null}
+        <Row label={t('settings.tabletop')} hint={t('settings.tabletopHint')} trailing="switch">
+          <Toggle
+            label={t('settings.tabletop')}
+            value={tabletop}
+            onChange={(next) => {
+              selection()
+              // Global setting with no deck context, so no deck_id (same shape as THEME_CHANGED).
+              track({name: EVENTS.TABLETOP_MODE_CHANGED, props: {enabled: next}})
+              setTabletop(next)
+              void setStoredTabletopMode(next)
+            }}
+            isDark={isDark}
+          />
+        </Row>
+        <Row label={t('settings.cardAnimation')} trailing="segmented" last>
+          <SegmentedControl
+            label={t('settings.cardAnimation')}
+            options={CARD_ANIMATION_OPTIONS.map(({value, key}) => ({
+              value,
+              label: t(key),
+            }))}
+            current={cardAnimation}
+            onSelect={(next) => {
+              selection()
+              track({name: EVENTS.CARD_ANIMATION_CHANGED, props: {animation: next}})
+              setCardAnimation(next)
+              void setStoredCardAnimation(next)
+            }}
+          />
+        </Row>
+      </>
+    ),
+    language: languageOptions.map((option, index) => (
+      <Row
+        key={option.value}
+        label={option.label}
+        selected={option.value === language}
+        trailing="chevron"
+        last={index === languageOptions.length - 1}
+        onPress={() => {
+          selectLanguage(option.value)
+          slideTo(depth - 1)
+        }}
+      />
+    )),
+    secondLanguage: secondLanguageOptions.map((option, index) => (
+      <Row
+        key={option.value}
+        label={option.label}
+        selected={option.value === (activeSecondary ?? '')}
+        trailing="chevron"
+        last={index === secondLanguageOptions.length - 1}
+        onPress={() => {
+          setSecondaryLanguages(option.value ? [option.value] : [])
+          slideTo(depth - 1)
+        }}
+      />
+    )),
+  }
 
   return (
     <BottomSheet
@@ -427,203 +709,35 @@ export const SettingsModal = ({
           {Platform.OS === 'android' ? <OnUnmount run={onGone} /> : null}
           <RowInset.Provider value={inset}>
             <Header
-              title={page === 1 ? t('settings.gameplay') : t('settings.title')}
-              onBack={page === 1 ? () => goTo(0) : undefined}
+              title={t(TITLE[stack[depth] ?? 'settings'])}
+              back={
+                depth > 0
+                  ? {
+                      label: t(
+                        stack[depth - 1] === 'gameplay'
+                          ? 'settings.backToGameplay'
+                          : 'settings.backToSettings'
+                      ),
+                      run: () => {
+                        selection()
+                        slideTo(depth - 1)
+                      },
+                    }
+                  : undefined
+              }
               onClose={() => onClose()}
               isDark={isDark}
             />
             <ScrollView style={{maxHeight: windowHeight * SHEET_MAX_HEIGHT_RATIO}} bounces={false}>
-              <Animated.View className="flex-row" style={[{width: pageWidth * 2}, pagerStyle]}>
-                <Page active={settledPage === 0} width={pageWidth}>
-                  <Row label={t('settings.language')} trailing="picker">
-                    <Choice
-                      label={t('settings.language')}
-                      options={languageOptions}
-                      current={language}
-                      onSelect={selectLanguage}
-                      enabled={hasLanguageChoice}
-                      isDark={isDark}
-                    />
-                  </Row>
-                  <Row label={t('settings.gameplay')} trailing="chevron" onPress={() => goTo(1)}>
-                    <Text className="text-mutedOnLight dark:text-gray-dark font-sans text-lg">
-                      {t(game === 'pick' ? 'settings.viewCard' : 'settings.viewFullScreen')}
-                    </Text>
-                    <Ionicons name="chevron-forward" size={20} color={mutedColor} />
-                  </Row>
-                  <Row label={t('settings.theme')} trailing="segmented">
-                    <SegmentedControl
-                      label={t('settings.theme')}
-                      options={THEME_OPTIONS.map(({value, key}) => ({value, label: t(key)}))}
-                      current={theme}
-                      onSelect={(next) => {
-                        selection()
-                        onSelectTheme(next)
-                      }}
-                    />
-                  </Row>
-                  <Row
-                    label={t('settings.dailyQuestion')}
-                    last={!daily.enabled || allowed}
-                    trailing="switch"
-                  >
-                    {/* Off disables the time, never removes it: the row must not jump. */}
-                    {Platform.OS === 'android' ? (
-                      <Pressable
-                        onPress={() => setTimeOpen(true)}
-                        disabled={!daily.enabled}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('settings.time', {time: formatTime(daily)})}
-                        accessibilityState={{disabled: !daily.enabled}}
-                        className={`${PILL} px-3 py-1.5 ${daily.enabled ? '' : 'opacity-40'}`}
-                      >
-                        <Text className="text-darker dark:text-white font-sans text-base font-semibold">
-                          {formatTime(daily)}
-                        </Text>
-                      </Pressable>
-                    ) : (
-                      <DateTimePicker
-                        value={time}
-                        mode="time"
-                        display="compact"
-                        disabled={!daily.enabled}
-                        themeVariant={isDark ? 'dark' : 'light'}
-                        accentColor={accent(isDark)}
-                        onValueChange={(_, date) => changeTime(date)}
-                      />
-                    )}
-                    <Toggle
-                      label={t('settings.dailyQuestion')}
-                      value={daily.enabled}
-                      onChange={(enabled) => {
-                        selection()
-                        changeDaily({...daily, enabled})
-                      }}
-                      isDark={isDark}
-                    />
-                  </Row>
-                  {Platform.OS === 'android' && timeOpen ? (
-                    <DailyTimeWheel
-                      hour={daily.hour}
-                      minute={daily.minute}
-                      uses24Hour={uses24Hour()}
-                      isDark={isDark}
-                      onChange={({hour, minute}) => changeDaily({...daily, hour, minute})}
-                      onClose={() => setTimeOpen(false)}
-                    />
-                  ) : null}
-                  {daily.enabled && !allowed ? (
-                    <Pressable
-                      onPress={() => void allowNotifications().catch(() => {})}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('settings.allowNotifications')}
-                      className="min-h-14 flex-row items-center justify-between gap-3 py-2"
-                      style={{paddingLeft: inset.left - DRAWN_AT.label, paddingRight: inset.right}}
-                    >
-                      <View className="flex-1">
-                        <Text className="text-darker dark:text-white font-sans text-lg">
-                          {t('settings.allowNotifications')}
-                        </Text>
-                        <Text className="text-mutedOnLight dark:text-gray-dark font-sans text-sm">
-                          {t('settings.notificationsOff')}
-                        </Text>
-                      </View>
-                      <Ionicons name="open-outline" size={16} color={mutedColor} />
-                    </Pressable>
-                  ) : null}
-                  <View className="border-gray-lighter dark:border-white/10 min-h-14 items-center justify-center border-t">
-                    <Pressable
-                      onPress={() => void Linking.openURL(buildFeedbackUrl()).catch(() => {})}
-                      accessibilityRole="link"
-                      accessibilityLabel={t('settings.sendFeedback')}
-                      hitSlop={12}
-                      className="flex-row items-center gap-1.5"
-                    >
-                      <Text className="text-mutedOnLight dark:text-gray-dark font-sans text-base font-semibold">
-                        {t('settings.sendFeedback')}
-                      </Text>
-                      <Ionicons name="open-outline" size={15} color={mutedColor} />
-                    </Pressable>
-                  </View>
-                </Page>
-                <Page active={settledPage === 1} width={pageWidth}>
-                  <Row label={t('settings.view')} trailing="segmented">
-                    <SegmentedControl
-                      label={t('settings.view')}
-                      options={VIEW_OPTIONS.map(({value, key}) => ({value, label: t(key)}))}
-                      current={game}
-                      onSelect={(next) => {
-                        selection()
-                        if (next === game) return
-                        track({name: EVENTS.GAME_CHANGED, props: {from: game, to: next}})
-                        setGame(next)
-                        void setStoredGame(next)
-                        onSelectGame?.(next)
-                      }}
-                    />
-                  </Row>
-                  {hasLanguageChoice ? (
-                    <Row label={t('settings.secondLanguage')} trailing="none">
-                      {activeSecondary ? (
-                        <Pressable
-                          onPress={() => setSecondaryLanguages([])}
-                          accessibilityRole="button"
-                          accessibilityLabel={t('settings.removeSecondLanguage')}
-                          hitSlop={8}
-                          className={`${PILL} h-8 w-8 items-center justify-center`}
-                        >
-                          <Ionicons name="close" size={16} color={mutedColor} />
-                        </Pressable>
-                      ) : null}
-                      <Choice
-                        label={t('settings.secondLanguage')}
-                        options={
-                          activeSecondary
-                            ? secondaryOptions
-                            : [{value: '', label: t('settings.none')}, ...secondaryOptions]
-                        }
-                        current={activeSecondary ?? ''}
-                        onSelect={(next) => setSecondaryLanguages(next ? [next] : [])}
-                        pill
-                        isDark={isDark}
-                      />
-                    </Row>
-                  ) : null}
-                  <Row
-                    label={t('settings.tabletop')}
-                    hint={t('settings.tabletopHint')}
-                    trailing="switch"
-                  >
-                    <Toggle
-                      label={t('settings.tabletop')}
-                      value={tabletop}
-                      onChange={(next) => {
-                        selection()
-                        // Global setting with no deck context, so no deck_id (same shape as THEME_CHANGED).
-                        track({name: EVENTS.TABLETOP_MODE_CHANGED, props: {enabled: next}})
-                        setTabletop(next)
-                        void setStoredTabletopMode(next)
-                      }}
-                      isDark={isDark}
-                    />
-                  </Row>
-                  <Row label={t('settings.cardAnimation')} trailing="segmented" last>
-                    <SegmentedControl
-                      label={t('settings.cardAnimation')}
-                      options={CARD_ANIMATION_OPTIONS.map(({value, key}) => ({
-                        value,
-                        label: t(key),
-                      }))}
-                      current={cardAnimation}
-                      onSelect={(next) => {
-                        selection()
-                        track({name: EVENTS.CARD_ANIMATION_CHANGED, props: {animation: next}})
-                        setCardAnimation(next)
-                        void setStoredCardAnimation(next)
-                      }}
-                    />
-                  </Row>
-                </Page>
+              <Animated.View
+                className="flex-row"
+                style={[{width: pageWidth * stack.length}, pagerStyle]}
+              >
+                {stack.map((screen, index) => (
+                  <Page key={screen} active={settledDepth === index} width={pageWidth}>
+                    {pages[screen]}
+                  </Page>
+                ))}
               </Animated.View>
             </ScrollView>
           </RowInset.Provider>
