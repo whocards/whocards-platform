@@ -184,6 +184,7 @@ export default function LandingScreen() {
   // that same centre, hide the splash, then animate it up into its landing position
   // (logoShift 0) while the tagline / Play block and the background texture fade in.
   const logoShift = useSharedValue(0) // vertical px offset from the final landing spot
+  const logoShiftX = useSharedValue(0) // horizontal: a one-sided safe area (folded iPhone Duo) moves the landing off centre
   const logoScale = useSharedValue(SPLASH_SCALE)
   const contentOpacity = useSharedValue(0) // tagline + bottom block
   const bgOpacity = useSharedValue(0) // background texture
@@ -205,17 +206,19 @@ export default function LandingScreen() {
   const logoBoxRef = useRef<HostInstance>(null)
   const pinLogo = useCallback(
     (then?: () => void) =>
-      logoBoxRef.current?.measureInWindow((_x, y, _w, h) => {
+      logoBoxRef.current?.measureInWindow((x, y, w, h) => {
         if (h) logoShift.set(winHeight / 2 - (y + h / 2))
+        if (w) logoShiftX.set(winWidth / 2 - (x + w / 2))
         then?.()
       }),
-    [winHeight, logoShift]
+    [winHeight, winWidth, logoShift, logoShiftX]
   )
 
   const reveal = useCallback(() => {
     void SplashScreen.hideAsync()
     if (reduceMotion) {
       logoShift.set(0)
+      logoShiftX.set(0)
       logoScale.set(1)
       contentOpacity.set(1)
       bgOpacity.set(1)
@@ -224,10 +227,11 @@ export default function LandingScreen() {
     // logo glides up + background fades in together; tagline/Play wait until the logo
     // has settled so they never overlap the moving mark
     logoShift.set(withDelay(SPLASH_GONE_MS, withTiming(0, {duration: LOGO_MS})))
+    logoShiftX.set(withDelay(SPLASH_GONE_MS, withTiming(0, {duration: LOGO_MS})))
     logoScale.set(withDelay(SPLASH_GONE_MS, withTiming(1, {duration: LOGO_MS})))
     bgOpacity.set(withDelay(SPLASH_GONE_MS, withTiming(1, {duration: LOGO_MS})))
     contentOpacity.set(withDelay(SPLASH_GONE_MS + LOGO_MS, withTiming(1, {duration: FADE_MS})))
-  }, [reduceMotion, logoShift, logoScale, contentOpacity, bgOpacity])
+  }, [reduceMotion, logoShift, logoShiftX, logoScale, contentOpacity, bgOpacity])
 
   const runEntrance = useCallback(() => {
     if (startedRef.current) return
@@ -263,7 +267,11 @@ export default function LandingScreen() {
   }, [runEntrance, logoShown])
 
   const logoStyle = useAnimatedStyle(() => ({
-    transform: [{translateY: logoShift.get()}, {scale: logoScale.get()}],
+    transform: [
+      {translateX: logoShiftX.get()},
+      {translateY: logoShift.get()},
+      {scale: logoScale.get()},
+    ],
   }))
   // Keep translateY always attached on the same animated style so Fabric never strands
   // the native view off-screen when exitProgress resets back to 0.
