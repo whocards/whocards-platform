@@ -173,8 +173,9 @@ export async function closeSettings(screen: Screen) {
   await expect(settingsSheet(screen)).toBeHidden()
 }
 
-/** A Settings row that opens a page, by its label alone: "Language", never Second language. */
-export const row = (screen: Screen, label: string) => button(screen, new RegExp(`^${label}$`))
+/** A Settings row that opens a page: "Language" on iOS, "Language, English" on Android, never Second language. */
+export const row = (screen: Screen, label: string) =>
+  button(screen, new RegExp(`^${label}(, .*)?$`))
 
 // A page's option rows are buttons named for the language; Português comes before Português (Brasil).
 const option = (screen: Screen, name: string) => button(screen, name).first()
