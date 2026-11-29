@@ -1,8 +1,8 @@
-Novidades desta versão:
-- Pergunta diária: uma pergunta por dia, no horário que você escolher.
-- Perguntar a alguém: envie uma pergunta para um amigo ao compartilhar.
-- O próprio app agora está no seu idioma, em todos os 14.
-- Ajustes em uma tela só, com uma página de Jogo.
-- Animação das cartas: Deslizar ou Virar.
-- Animações mais suaves e tamanho de texto melhor em chinês e japonês.
-Tem algum feedback? Ajustes e depois Enviar feedback.
+- Puxe uma carta do baralho na nova visualização Carta.
+- Modo mesa: leia a carta dos dois lados da mesa.
+- Compartilhe uma pergunta como imagem de carta, ou use Perguntar a alguém para enviar a um amigo.
+- Pergunta diária: uma por dia no horário que você escolher, ative ou desative nos Ajustes.
+- Tema claro, e o app inteiro agora nos 14 idiomas.
+- Ajustes mais simples, animações mais suaves e tamanho de texto melhor em chinês e japonês.
+
+Tem feedback? Ajustes e depois Enviar feedback.

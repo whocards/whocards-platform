@@ -1,8 +1,8 @@
-New in this version:
-- Daily question: one question a day, at the time you pick.
-- Ask someone: send a question to a friend from Share.
-- The app itself is now in your language, in all 14.
-- Settings on one screen, with a Gameplay page.
-- Card animation: Slide or Flip.
-- Smoother animations and better text sizing for Chinese and Japanese.
+- Draw from a deck in the new Card view.
+- Tabletop mode: read a card from both sides of the table.
+- Share a question as a card image, or use Ask someone to send one to a friend.
+- Daily question: one a day at a time you pick, on or off in Settings.
+- Light theme, and the whole app in all 14 languages.
+- Simpler Settings, smoother animations, and better sizing for Chinese and Japanese.
+
 Feedback? Settings, then Send feedback.

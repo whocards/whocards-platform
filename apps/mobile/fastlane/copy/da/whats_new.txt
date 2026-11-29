@@ -1,8 +1,8 @@
-Nyt i denne version:
-- Dagens spørgsmål: ét spørgsmål om dagen, på det tidspunkt du vælger.
-- Spørg en anden: send et spørgsmål til en ven, når du deler.
-- Selve appen er nu på dit sprog, på alle 14.
-- Indstillinger på én skærm, med en side til Spil.
-- Kortanimation: Glid eller Vend.
-- Blødere animationer og bedre tekststørrelse på kinesisk og japansk.
+- Træk et kort i den nye Kort-visning.
+- Bordtilstand: læs kortet fra begge sider af bordet.
+- Del et spørgsmål som kortbillede, eller brug Spørg en anden til at sende et til en ven.
+- Dagens spørgsmål: ét om dagen, når du vælger det — til eller fra i Indstillinger.
+- Lyst tema, og hele appen nu på alle 14 sprog.
+- Enklere Indstillinger, blødere animationer og bedre tekststørrelse på kinesisk og japansk.
+
 Feedback? Indstillinger, derefter Send feedback.

@@ -1,8 +1,8 @@
-Neu in dieser Version:
-- Tägliche Frage: eine Frage pro Tag, zu der Uhrzeit, die du wählst.
-- Jemanden fragen: Schick beim Teilen eine Frage an eine Freundin oder einen Freund.
-- Die App selbst gibt es jetzt in deiner Sprache, in allen 14.
-- Einstellungen auf einem Bildschirm, mit einer Seite für die Spielweise.
-- Kartenanimation: Schieben oder Drehen.
-- Flüssigere Animationen und bessere Textgrößen für Chinesisch und Japanisch.
+- Karten ziehen in der neuen Ansicht „Karte“.
+- Tischmodus: die Karte von beiden Seiten des Tischs lesen.
+- Frage als Kartenbild teilen oder mit „Jemanden fragen“ an Freunde schicken.
+- Tägliche Frage: eine pro Tag zur gewählten Uhrzeit, an oder aus in den Einstellungen.
+- Helles Design, und die ganze App in allen 14 Sprachen.
+- Klarere Einstellungen, flüssigere Animationen, bessere Textgrößen für Chinesisch und Japanisch.
+
 Feedback? Einstellungen, dann „Feedback senden“.
