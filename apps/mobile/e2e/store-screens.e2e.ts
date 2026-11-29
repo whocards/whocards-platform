@@ -67,7 +67,7 @@ const expectQuestion = (screen: Screen, q: number, lang: Language, timeout = 10_
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** In Card view, opens the bottom toolbar with a tap on the table above the Card. */
+/** In Card view, opens the bottom toolbar with a tap on the table below the Card. */
 async function showCardBar(screen: Screen) {
   const exit = button(screen, t('a11y.exitDeck'))
   if (
@@ -77,7 +77,10 @@ async function showCardBar(screen: Screen) {
     )
   )
     return
-  await screen.tapAt({x: 200, y: 120})
+  // The folded iPhone Duo's Card reaches almost to the top, so the free table is at the bottom.
+  const stage = await screen.getByTestId('pick-stage').boundingBox()
+  if (!stage) throw new Error('e2e: Card view has no stage')
+  await screen.tapAt({x: stage.x + stage.width / 2, y: stage.y + stage.height * 0.92})
   await expect(exit).toBeVisible({timeout: 3_000})
 }
 
