@@ -62,7 +62,12 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&
 // Android's openQuestion doesn't wait for the Card, so a cold launch could shoot the loading screen.
 const expectQuestion = (screen: Screen, q: number, lang: Language, timeout = 10_000) =>
   expect(
-    screen.getByText(new RegExp(escapeRegExp(pool[String(q)][lang].split('\n')[0]))).first()
+    screen
+      .getByText(
+        // The Card puts a word joiner after "/" (joinAfterSlash).
+        new RegExp(escapeRegExp(pool[String(q)][lang].split('\n')[0]).replaceAll('/', '/\u2060?'))
+      )
+      .first()
   ).toBeVisible({timeout})
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))

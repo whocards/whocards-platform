@@ -663,9 +663,12 @@ export const UnifiedPlayer = ({
   })
 
   // --- Game switch (GPU-only, zero unmount, zero fade!) ---
+  // The Game being switched to: Pick → Full commits `game` only when its morph lands.
+  const gameTargetRef = useRef(game)
   const switchGameTo = useCallback(
     (nextGame: GameId) => {
-      if (nextGame === game) return
+      if (nextGame === gameTargetRef.current) return
+      gameTargetRef.current = nextGame
       setIsMorphing(true)
       onChangeGame?.(nextGame)
       if (nextGame === 'pick') {
@@ -680,9 +683,9 @@ export const UnifiedPlayer = ({
               duration: motionDuration(MOTION_DURATION.gameMorph, reduceMotion),
               easing: MOTION_EASING.standard,
             },
-            () => {
+            (finished) => {
               'worklet'
-              runOnJS(setIsMorphing)(false)
+              if (finished) runOnJS(setIsMorphing)(false)
             }
           )
         )
@@ -707,15 +710,16 @@ export const UnifiedPlayer = ({
               duration: motionDuration(MOTION_DURATION.gameMorph, reduceMotion),
               easing: MOTION_EASING.standard,
             },
-            () => {
+            (finished) => {
               'worklet'
-              runOnJS(finish)()
+              // A link back to Card view mid-morph replaces this one, which must not commit Full.
+              if (finished) runOnJS(finish)()
             }
           )
         )
       }
     },
-    [game, onChangeGame, cardFlip, dragX, morph, reduceMotion, dealt, phase]
+    [onChangeGame, cardFlip, dragX, morph, reduceMotion, dealt, phase]
   )
   useEffect(() => {
     switchGameRef.current = switchGameTo
@@ -738,13 +742,13 @@ export const UnifiedPlayer = ({
       if (sheetCloseTimerRef.current) clearTimeout(sheetCloseTimerRef.current)
       sheetChangesRef.current = () => {
         void readSettings(true)
-        if (nextGame && nextGame !== game) switchGameTo(nextGame)
+        if (nextGame) switchGameTo(nextGame)
       }
       const wait = sheetGone ? 0 : motionDuration(SHEET_CLOSE_MS, reduceMotion)
       if (wait === 0) applySheetChanges()
       else sheetCloseTimerRef.current = setTimeout(applySheetChanges, wait)
     },
-    [readSettings, game, switchGameTo, reduceMotion, applySheetChanges]
+    [readSettings, switchGameTo, reduceMotion, applySheetChanges]
   )
 
   // Reset Classic flip/slide offsets synchronously BEFORE native paint once React commits
@@ -876,17 +880,26 @@ export const UnifiedPlayer = ({
     )
   }, [deckSlug, dragX, cardFlip, pickDuration, pickBusy, flipSign, deckPeekSV])
 
-  const releasePick = useCallback(() => {
-    setHeldUnder(undefined)
-    setHeldPrev(undefined)
-    pickBusy.set(false)
-  }, [pickBusy])
+  // A release from before a warm link's reset must not clear a newer move's busy state or held faces.
+  const releasePick = useCallback(
+    (epoch: number) => {
+      if (epoch !== navEpochRef.current) return
+      setHeldUnder(undefined)
+      setHeldPrev(undefined)
+      pickBusy.set(false)
+    },
+    [pickBusy]
+  )
 
-  const releasePickDeck = useCallback(() => {
-    setDeckPeek(false)
-    deckPeekSV.set(false)
-    pickBusy.set(false)
-  }, [deckPeekSV, pickBusy])
+  const releasePickDeck = useCallback(
+    (epoch: number) => {
+      if (epoch !== navEpochRef.current) return
+      setDeckPeek(false)
+      deckPeekSV.set(false)
+      pickBusy.set(false)
+    },
+    [deckPeekSV, pickBusy]
+  )
 
   // A Question and a Card move never land in the same frame: the Question (or phase) commits, the Card moves a frame later, then held faces let go.
   const pickAfterCommit = useRef<(() => void) | null>(null)
@@ -925,11 +938,12 @@ export const UnifiedPlayer = ({
 
   const pickTurnUpAfterCommit = useCallback(
     (duration: number) => {
+      const epoch = navEpochRef.current
       pickAfterCommit.current = () =>
         cardFlip.set(
           withTiming(1, {duration, easing: MOTION_EASING.enter}, () => {
             'worklet'
-            runOnJS(releasePick)()
+            runOnJS(releasePick)(epoch)
           })
         )
     },
@@ -954,7 +968,7 @@ export const UnifiedPlayer = ({
           dragX.set(
             withTiming(0, {duration: 0}, () => {
               'worklet'
-              runOnJS(releasePick)()
+              runOnJS(releasePick)(epoch)
             })
           )
         }
@@ -986,7 +1000,7 @@ export const UnifiedPlayer = ({
     const done = (finished?: boolean) => {
       'worklet'
       if (finished) runOnJS(commitPickNext)(advanceSeen, epoch)
-      else runOnJS(releasePick)()
+      else runOnJS(releasePick)(epoch)
     }
     if (slidesPick) {
       const fullDur = motionDuration(MOTION_DURATION.slide, reduceMotion)
@@ -1045,7 +1059,7 @@ export const UnifiedPlayer = ({
           backIn.set(
             withTiming(0, {duration: 0}, () => {
               'worklet'
-              runOnJS(releasePick)()
+              runOnJS(releasePick)(epoch)
             })
           )
       } else {
@@ -1093,7 +1107,7 @@ export const UnifiedPlayer = ({
       const land = (finished?: boolean) => {
         'worklet'
         if (finished) runOnJS(commitPickBackFromDeck)(epoch)
-        else runOnJS(releasePickDeck)()
+        else runOnJS(releasePickDeck)(epoch)
       }
       if (slidesPick) {
         if (!fromDrag) {
@@ -1136,7 +1150,7 @@ export const UnifiedPlayer = ({
         withTiming(1, {duration, easing: MOTION_EASING.enter}, (finished) => {
           'worklet'
           if (finished) runOnJS(commitPickPrevious)(true, epoch)
-          else runOnJS(releasePick)()
+          else runOnJS(releasePick)(epoch)
         })
       )
     } else {
@@ -1150,7 +1164,7 @@ export const UnifiedPlayer = ({
           (finished) => {
             'worklet'
             if (finished) runOnJS(commitPickPrevious)(false, epoch)
-            else runOnJS(releasePick)()
+            else runOnJS(releasePick)(epoch)
           }
         )
       )
