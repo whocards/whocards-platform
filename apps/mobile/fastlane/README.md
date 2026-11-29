@@ -40,7 +40,7 @@ Both lanes first run `scripts/store-metadata.js`: it reads `fastlane/copy/`, fai
 
 - Dry run: makes the API token, finds the app, prints the editable App Store version. `deliver` has no metadata dry run, so nothing else is checked until upload.
 - `upload:true`: `deliver` with `skip_binary_upload`, `submit_for_review: false`, `automatic_release: false`. It opens an HTML preview and asks before uploading.
-- Edits the version in "Prepare for Submission"; `version:1.2.0` creates or renames it first.
+- Edits the version in "Prepare for Submission"; `version:1.1.0` creates or renames it first.
 - Text: `release_notes` (What's New) per locale, `promotional_text` and `description` for en-US only. Name, subtitle and keywords are not uploaded; store-listing.md's candidates are unresolved, so the live values stay.
 - Screenshots: `overwrite_screenshots: true`, so each locale with screenshots loses its old ones first. Sources: `store-assets/framed/iphone-6.5` (6.5" slot) and `store-assets/framed/iphone-duo` (deliver detects the Duo slot by size).
 

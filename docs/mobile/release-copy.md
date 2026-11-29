@@ -71,7 +71,7 @@ Each language's text is `apps/mobile/fastlane/copy/<lang>/whats_new.txt` ([folde
 
 Players never see this; it labels the update in the EAS dashboard. `mobile-release.yml` already labels
 the update that rides a tag with the tag name, so this template is for hand-run patches
-(`pnpm -F mobile eas:update --message "..."`).
+(`pnpm mobile:ota "..."`).
 
 Message template:
 
@@ -87,7 +87,6 @@ Patch 1 for v<store version>: fixes <the bug, as a player would describe it>. No
 
 ## 5. Claims left out or softened
 
-- **Version number.** app.json still says 1.1.0, the branch is `chore/mobile-release-1-1-0`, and one commit calls this v1.2.0. The copy names no version.
 - **Light mode, Tabletop mode, Pick a Card, Share Card images.** Already in v1.1.0 per CHANGELOG.md, so not listed as new. Tabletop and Second language go into the description only, where they were missing.
 - **Tabletop shows one language per side.** Merged after v1.1.0, but the later animation rework rebuilt that layout and I did not confirm on a device what it shows now. Left out.
 - **iPhone Duo layout.** The fix is in the code; I left a named device out of public notes. Add a line if you want it.
