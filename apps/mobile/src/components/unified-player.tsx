@@ -58,6 +58,7 @@ import {
 import {buildShareCardUrl, buildShareUrl} from '@/lib/share-url'
 import {getStoredTabletopMode} from '@/lib/tabletop-store'
 import {usePlayInsets} from '@/hooks/use-play-insets'
+import {IS_IPHONE_DUO} from '@/lib/iphone-duo'
 import {useStageDimensions} from '@/components/side-safe-area'
 
 const SWIPE_THRESHOLD = 60
@@ -554,8 +555,9 @@ export const UnifiedPlayer = ({
 
   // Proportional scale locks identical line breaks between Classic and Card so ONE
   // single QuestionText stays on screen through the Game switch with zero fade.
-  // Full view's Question ends above the corner "?", so a long one never runs down beside it.
-  const classicHeight = measured.height - CLASSIC_Q_BOTTOM - QUESTION_MARK_LINE_HEIGHT
+  // On iPhone Duo, Full view's Question ends above the corner "?", so a long one never runs down beside it.
+  const classicHeight =
+    measured.height - (IS_IPHONE_DUO ? CLASSIC_Q_BOTTOM + QUESTION_MARK_LINE_HEIGHT : 0)
   const classicScale = Math.min(
     measured.width / Math.max(1, cardInner.width),
     classicHeight / Math.max(1, cardInner.height)

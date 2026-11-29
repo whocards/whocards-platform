@@ -45,6 +45,7 @@ import {
   subscribePlayTransition,
   subscribeReturnedHome,
 } from '@/lib/play-transition'
+import {IS_IPHONE_DUO} from '@/lib/iphone-duo'
 import {splashLogoWidth} from '@/lib/splash-logo'
 import {trpc} from '@/lib/trpc'
 
@@ -348,7 +349,7 @@ export default function LandingScreen() {
       <StatusBar style={isDark ? 'light' : 'dark'} hidden={env.EXPO_PUBLIC_HIDE_STATUS_BAR} />
       <SafeAreaView
         testID="library-safe-area"
-        edges={{top: 'additive', bottom: 'maximum'}}
+        edges={{top: 'additive', bottom: IS_IPHONE_DUO ? 'maximum' : 'additive'}}
         style={libraryContainerStyle}
       >
         <View className="flex-1 items-center justify-center">

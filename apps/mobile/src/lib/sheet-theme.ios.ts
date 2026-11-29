@@ -1,10 +1,7 @@
 import type {BottomSheetProps} from '@expo/ui'
 import {ignoreSafeArea, preferredColorScheme} from '@expo/ui/swift-ui/modifiers'
-import * as Device from 'expo-device'
 
-// shortcut: a simulator reports no model, so a Duo simulator is known by its name; drop that half once expo-device maps simulator models.
-const IS_IPHONE_DUO =
-  Device.modelName === 'iPhone Duo' || (!Device.isDevice && /Duo/.test(Device.deviceName ?? ''))
+import {IS_IPHONE_DUO} from '@/lib/iphone-duo'
 
 /**
  * Makes a native sheet follow the app's Theme, which the OS never hears about (color-scheme.ts).
