@@ -12,7 +12,8 @@ def env!(name)
 end
 
 def file!(name)
-  path = File.expand_path(env!(name))
+  # Relative paths are from the repo root, like the .env file that holds them.
+  path = File.expand_path(env!(name), File.expand_path("../..", MOBILE))
   UI.user_error!("#{name} points at #{path}, which does not exist") unless File.file?(path)
   path
 end
