@@ -29,7 +29,6 @@ import {ScreenBackground} from '@/components/screen-background'
 import {SettingsModal, SHEET_CLOSE_MS} from '@/components/settings-modal'
 import type {ShareFormat} from '@/components/share-modal'
 import {ShareModal} from '@/components/share-modal'
-import {env} from '@/env'
 import {usePlayerChrome} from '@/hooks/use-player-chrome'
 import {useReviewPrompt} from '@/hooks/use-review-prompt'
 import {useThemeSetting} from '@/hooks/use-theme-setting'
@@ -59,7 +58,7 @@ import {
 import {buildShareCardUrl, buildShareUrl} from '@/lib/share-url'
 import {getStoredTabletopMode} from '@/lib/tabletop-store'
 import {usePlayInsets} from '@/hooks/use-play-insets'
-import {IS_IPHONE_DUO} from '@/lib/iphone-duo'
+import {HIDE_STATUS_BAR, IS_IPHONE_DUO} from '@/lib/iphone-duo'
 import {useSideBleed, useStageDimensions} from '@/components/side-safe-area'
 
 const SWIPE_THRESHOLD = 60
@@ -1812,7 +1811,7 @@ export const UnifiedPlayer = ({
           <ScreenBackground table>{null}</ScreenBackground>
         </Animated.View>
 
-        <StatusBar style={isDark ? 'light' : 'dark'} hidden={env.EXPO_PUBLIC_HIDE_STATUS_BAR} />
+        <StatusBar style={isDark ? 'light' : 'dark'} hidden={HIDE_STATUS_BAR} />
 
         {/* Layout box measurer matching both Games' exact chrome padding. */}
         <View

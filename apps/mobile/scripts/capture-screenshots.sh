@@ -131,9 +131,9 @@ for entry in $DEVICES; do
     exit 1
   fi
   platform="$(node -e 'import("./scripts/devices.mjs").then(({DEVICES}) => console.log(DEVICES[process.argv[1]]?.platform ?? ""))' "$key")"
-  # The iPhone Duo's set is light; every other device's Card, Bilingual and Share frames are dark (Tabletop is always light).
-  theme=dark
-  [[ "$key" == iduo ]] && theme=light
+  # The iPhone Duo shoots Bilingual and Tabletop unfolded (e2e/store-screens.e2e.ts).
+  fold=0
+  [[ "$key" == iduo ]] && fold=1
   dir="$ASSETS/$name"
   todo="${STORE_LANG:-en}"
   for ((pass = 1; pass <= PASSES; pass++)); do
@@ -146,7 +146,7 @@ for entry in $DEVICES; do
     started=$SECONDS
     lang_env="$todo"
     [[ -n "${STORE_LANG// /}" ]] || lang_env=""
-    STORE_DIR="$dir" STORE_LANG="$lang_env" STORE_THEME="$theme" \
+    STORE_DIR="$dir" STORE_LANG="$lang_env" STORE_FOLD="$fold" \
       node scripts/e2e.mjs --device "$key" --tag screenshots store-screens &
     run_pid=$!
     wait "$run_pid" || true
@@ -161,7 +161,7 @@ for entry in $DEVICES; do
 done
 
 if [[ -n "$still_failed" ]]; then
-  echo "✗ still failed: $still_failed— re-run those with STORE_LANG=\"<languages>\"" >&2
+  echo "✗ still failed: ${still_failed}— re-run those with STORE_LANG=\"<languages>\"" >&2
   exit 1
 fi
 if [[ "$mismatch" == 1 ]]; then

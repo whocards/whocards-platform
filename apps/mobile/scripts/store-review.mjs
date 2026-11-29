@@ -20,7 +20,7 @@ const ASSETS = execFileSync(path.join(HERE, 'store-assets-dir.sh'), {encoding: '
 // key: the device in scripts/devices.mjs that `pnpm -F mobile screenshots` takes for this folder.
 const DEVICES = [
   {key: 'plus', folder: 'iphone-6.5', title: 'iPhone 6.5"'},
-  {key: 'iduo', folder: 'iphone-duo', title: 'iPhone Duo (folded)'},
+  {key: 'iduo', folder: 'iphone-duo', title: 'iPhone Duo (01, 04 folded; 02, 03 open)'},
   {key: 'pixel', folder: 'android-phone', title: 'Android phone'},
 ]
 const PROMOS = ['app-store-promo', 'play-store-promo']
