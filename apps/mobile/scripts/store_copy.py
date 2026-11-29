@@ -8,6 +8,7 @@ else a macOS system face that covers every string; font_for() fails if none does
 from __future__ import annotations
 
 import json
+import subprocess
 import unicodedata
 from functools import cache
 from pathlib import Path
@@ -17,6 +18,7 @@ from PIL import ImageFont
 MOBILE = Path(__file__).resolve().parent.parent
 FONTS = MOBILE / 'assets' / 'fonts'
 POOL = json.loads((MOBILE.parent.parent / 'packages' / 'decks' / 'src' / 'pool' / 'questions.json').read_text())
+STORE_ASSETS = Path(subprocess.check_output([MOBILE / 'scripts' / 'store-assets-dir.sh'], text=True).strip())
 
 LANGS = ['da', 'de', 'en', 'es', 'fr', 'he', 'hu', 'jp', 'pl', 'pt', 'pt-br', 'ro', 'sr', 'zh']
 

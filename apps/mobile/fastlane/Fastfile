@@ -3,7 +3,7 @@
 skip_docs # keeps fastlane from overwriting fastlane/README.md
 
 MOBILE = File.expand_path("..", __dir__)
-OUT = File.join(MOBILE, "store-assets/fastlane")
+OUT = File.join(`#{MOBILE}/scripts/store-assets-dir.sh`.strip, "fastlane")
 
 def env!(name)
   value = ENV[name].to_s
@@ -27,7 +27,7 @@ def prepare(options)
 end
 
 platform :ios do
-  desc "App Store Connect: release notes, promo text, description, screenshots. Options: upload:true only:text|screenshots version:X.Y.Z"
+  desc "App Store Connect: full listing per listed language, screenshots. Options: upload:true only:text|screenshots version:X.Y.Z"
   lane :metadata do |options|
     only, upload = prepare(options)
     app_store_connect_api_key(
@@ -35,12 +35,19 @@ platform :ios do
       issuer_id: env!("ASC_API_ISSUER_ID"),
       key_filepath: file!("ASC_API_KEY_PATH"),
     )
-    # deliver has no metadata dry run, so the dry run proves the key and shows the version an upload would edit.
+    # deliver has no metadata dry run, so the dry run proves the key and shows what an upload would change.
     unless upload
       app = Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier))
       UI.user_error!("This key cannot see the app on App Store Connect") unless app
-      version = app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
-      UI.success("Dry run: key works; an upload edits #{version ? version.version_string : "no version (pass version:X.Y.Z to create one)"}. Nothing uploaded; add upload:true.")
+      ios = Spaceship::ConnectAPI::Platform::IOS
+      version = app.get_edit_app_store_version(platform: ios)
+      live = app.get_live_app_store_version(platform: ios)
+      # A new version starts with the live version's locales.
+      have = (version || live)&.get_app_store_version_localizations&.map(&:locale) || []
+      added = Dir.children(File.join(OUT, "ios/metadata")).sort - have
+      UI.important("No editable App Store version (live is #{live&.version_string || "none"}): an upload needs version:X.Y.Z to create one.") unless version
+      UI.message("The App Store has #{have.join(", ")}; an upload to #{version&.version_string || "the new version"} adds #{added.empty? ? "no locales" : added.join(", ")}.")
+      UI.success("Dry run: key works. Nothing uploaded; add upload:true.")
       next
     end
     deliver(
@@ -58,10 +65,19 @@ platform :ios do
   end
 end
 
+# supply saves a listing for every locale folder, so a release-notes-only one would become an empty Play listing.
+module SkipEmptyListings
+  def upload_metadata(language, listing)
+    super if Supply::AVAILABLE_METADATA_FIELDS.any? { |key| File.exist?(File.join(metadata_path, language, "#{key}.txt")) }
+  end
+end
+
 platform :android do
-  desc "Google Play: release notes for a version code, description, screenshots, feature graphic. Options: upload:true only:text|screenshots track:alpha version_code:N"
+  desc "Google Play: release notes for a version code, full listing per listed language, screenshots, feature graphic. Options: upload:true only:text|screenshots track:alpha version_code:N"
   lane :metadata do |options|
     only, upload = prepare(options)
+    require "supply"
+    Supply::Uploader.prepend(SkipEmptyListings)
     json_key = file!("PLAY_SERVICE_ACCOUNT_JSON_PATH")
     track = options[:track] || "alpha"
     version_code = options[:version_code] || google_play_track_version_codes(track: track, json_key: json_key).max

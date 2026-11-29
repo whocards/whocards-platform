@@ -3,18 +3,18 @@
 images, and the Google Play feature graphic, all opaque RGB PNGs (both stores refuse alpha).
 Copy comes from store_copy.py; the Cards show the Pool's own Questions in each language.
 
-usage: python3 scripts/store-promo.py [<out_root>]   (default store-assets; needs Google Chrome for the background)
+usage: python3 scripts/store-promo.py [<out_root>]   (default: the shared store-assets folder; needs Google Chrome for the background)
 writes <out_root>/app-store-promo/[<lang>/]{product-page-header-3840x1646,search-results-3840x2560}.png
 and <out_root>/play-store-promo/[<lang>/]feature-graphic-1024x500.png, English with no <lang>/ folder."""
 import base64, math, os, subprocess, sys, tempfile
 from functools import cache
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 sys.dont_write_bytecode = True  # no __pycache__ beside the scripts
-from store_copy import COPY, LANGS, PAIR_LANGUAGE, Q_BILINGUAL, Q_KNOW_BETTER, Q_TEENAGER, is_rtl, load_font, question
+from store_copy import COPY, LANGS, PAIR_LANGUAGE, STORE_ASSETS, Q_BILINGUAL, Q_KNOW_BETTER, Q_TEENAGER, is_rtl, load_font, question
 
 MOBILE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEBSITE = os.path.join(MOBILE, '..', 'website')
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(MOBILE, 'store-assets')
+OUT = sys.argv[1] if len(sys.argv) > 1 else str(STORE_ASSETS)
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 logo_raw = Image.open(f'{MOBILE}/assets/images/logo.png').convert('RGBA')

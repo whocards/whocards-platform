@@ -5,13 +5,17 @@ Metadata only: EAS still builds, uploads and submits every binary. Every run is 
 
 ```sh
 pnpm -F mobile store:check                              # build + limit-check the tree, no keys needed
-pnpm -F mobile store:ios                                # dry run: checks the key, uploads nothing
-pnpm -F mobile store:ios upload:true only:text          # release notes, promo text, description
-pnpm -F mobile store:android upload:true only:text      # release notes on the alpha release, description
+pnpm -F mobile store:ios                                # dry run: checks the key, lists the locales an upload adds
+pnpm -F mobile store:ios upload:true version:1.1.0 only:text   # full listing per language; version: when none is editable
+pnpm -F mobile store:android upload:true only:text      # release notes on the alpha release, full listing per language
 pnpm -F mobile store:ios upload:true only:screenshots   # replaces the screenshots in every locale it has
 ```
 
 Edit copy in `fastlane/copy/<app language>/`, nowhere else. The 13 translations are machine-drafted: get them checked before an upload.
+
+**A language has every listing file or none.** With all of them it gets a full listing on both stores. With none it gets Play release notes only and stays off the App Store. Anything in between fails the check, naming the language and the missing files.
+
+Screenshots live in one place for every checkout and worktree: the main checkout's `apps/mobile/store-assets/` (gitignored). `STORE_ASSETS=<dir>` overrides it.
 
 ## One-time setup (owner)
 
@@ -34,23 +38,32 @@ Edit copy in `fastlane/copy/<app language>/`, nowhere else. The 13 translations 
 
 ## What each lane does
 
-Both lanes first run `scripts/store-metadata.js`: it reads `fastlane/copy/`, fails on any store character limit, unknown language or field, and writes `store-assets/fastlane/{ios,android}/` (gitignored, wiped each run). `only:screenshots` also fails when no framed screenshots exist.
+Both lanes first run `scripts/store-metadata.js`: it reads `fastlane/copy/`, fails on any store character limit, unknown language or field, or incomplete listing, and writes `<store-assets>/fastlane/{ios,android}/` (wiped each run). `only:screenshots` also fails when no framed screenshots exist.
+
+`<store-assets>` is what `scripts/store-assets-dir.sh` prints: `$STORE_ASSETS`, else the parent of `git rev-parse --git-common-dir` + `apps/mobile/store-assets`, the same folder from the main checkout and every worktree. `capture-screenshots.sh`, `ui-diff.sh`, `store-frames.py`, `store-promo.py` (via `store_copy.STORE_ASSETS`), `store-metadata.js` and the Fastfile all use it.
+
+### Listed and notes-only languages
+
+Listing files: `subtitle.txt`, `keywords.txt`, `promotional_text.txt`, `description.txt`, `play_short_description.txt`; a language needs the ones with a target in a store it has (Serbian, Play only: `description.txt` and `play_short_description.txt`; any App Store-only file there is ignored).
+
+- Listed (all present): every field below, plus screenshots and the feature graphic.
+- Notes-only (none present): `changelogs/default.txt` on Play only. No App Store locale, no screenshots, so neither store gets a half-empty listing.
+- supply saves a listing for every locale folder even when it holds only a changelog, which Google rejects (`This app has no title for language fr-FR`); the Fastfile's `SkipEmptyListings` skips that save for folders with no listing file.
 
 ### `fastlane ios metadata` (`deliver`)
 
-- Dry run: makes the API token, finds the app, prints the editable App Store version. `deliver` has no metadata dry run, so nothing else is checked until upload.
+- Dry run: makes the API token, finds the app, warns when no version is editable (an upload then needs `version:X.Y.Z`), and prints the locales the App Store has and which ones an upload adds (a new version starts with the live version's locales). `deliver` has no metadata dry run, so text and screenshots are not checked until upload.
 - `upload:true`: `deliver` with `skip_binary_upload`, `submit_for_review: false`, `automatic_release: false`. It opens an HTML preview and asks before uploading.
 - Edits the version in "Prepare for Submission"; `version:1.1.0` creates or renames it first.
-- Text: `release_notes` (What's New) per locale, `promotional_text` and `description` for en-US only. Name, subtitle and keywords are not uploaded; store-listing.md's candidates are unresolved, so the live values stay.
-- Screenshots: `overwrite_screenshots: true`, so each locale with screenshots loses its old ones first. Sources: `store-assets/framed/iphone-6.5` (6.5" slot) and `store-assets/framed/iphone-duo` (deliver detects the Duo slot by size).
+- Text per listed locale: `name.txt` (WhoCards), `subtitle.txt`, `keywords.txt`, `description.txt`, `promotional_text.txt`, `release_notes.txt`, `support_url.txt` (https://whocards.cc/contact), `marketing_url.txt` (https://whocards.cc), `privacy_url.txt` (https://whocards.cc/legal/pp, the live en-US value; App Information needs one per localization). Name, subtitle and privacy URL sit on App Information, the rest on the version. The constants are in `CONSTANTS` in `store-metadata.js`, not in `copy/`.
+- Screenshots: `overwrite_screenshots: true`, so each locale with screenshots loses its old ones first. Sources: `<store-assets>/framed/iphone-6.5` (6.5" slot, 1284×2778) and `<store-assets>/framed/iphone-duo` (1398×2034, which deliver 2.242's table maps to `APP_IPHONE_DUO`).
 
 ### `fastlane android metadata` (`supply`)
 
 - Dry run: `validate_only: true`, so Google validates the whole edit and nothing is committed.
 - `track:` defaults to `alpha`; `version_code:` defaults to the highest version code on that track.
-- Text: release notes per locale on that track's release (from `changelogs/default.txt`), `full_description` for en-US only. Title and short description keep their live values.
-- Images: `phoneScreenshots` from `store-assets/framed/android-phone`, `featureGraphic` from `store-assets/play-store-promo`. supply replaces each locale's screenshots.
-- A locale with no Play listing yet makes supply save an empty listing; if validation complains, add that language's listing in Play Console first.
+- Text: release notes per locale on that track's release (from `changelogs/default.txt`); per listed locale `title.txt` (WhoCards), `short_description.txt` (80), `full_description.txt` (4000). Google accepts a new locale with those three and no localized graphics (validated with a fixture 2026-11-29).
+- Images, listed locales only: `phoneScreenshots` from `<store-assets>/framed/android-phone`, `featureGraphic` from `<store-assets>/play-store-promo`. supply replaces each locale's screenshots.
 
 ## Screenshots
 
@@ -59,7 +72,7 @@ Captured and framed outside this tool, as `apps/mobile/e2e/README.md` describes:
 ```sh
 DEVICES="plus:iphone-6.5 iduo:iphone-duo" STORE_LANG="en da de ..." pnpm -F mobile screenshots
 DEVICES="pixel:android-phone" STORE_LANG="en da de ..." pnpm -F mobile screenshots
-python3 scripts/store-frames.py store-assets/iphone-6.5   # and iphone-duo, android-phone
+python3 scripts/store-frames.py iphone-6.5   # and iphone-duo, android-phone
 python3 scripts/store-promo.py
 ```
 
@@ -92,8 +105,11 @@ The app's `zh` is Traditional Chinese, so it maps to the Traditional locales. `d
 
 - `whats_new.txt`: release notes for both stores (Play limit 500, App Store 4000).
 - `whats_new.app_store.txt`: App Store notes when they differ (en only today).
+- `subtitle.txt`: App Store, 30.
+- `keywords.txt`: App Store, comma-separated, 100.
 - `promotional_text.txt`: App Store, 170.
 - `description.txt`: App Store description and Play full description, 4000.
+- `play_short_description.txt`: Play short description, 80.
 
 ## Still manual
 
