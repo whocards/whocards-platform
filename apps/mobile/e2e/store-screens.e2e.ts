@@ -113,7 +113,7 @@ async function playerSettings(
     theme,
     tabletop,
     secondLanguage,
-  }: {theme?: 'light' | 'dark'; tabletop?: boolean; secondLanguage?: Language}
+  }: {theme?: 'light' | 'system'; tabletop?: boolean; secondLanguage?: Language}
 ) {
   await tapInBar(
     screen,
@@ -123,7 +123,7 @@ async function playerSettings(
   )
   if (theme) {
     await pause(500)
-    const label = t(theme === 'light' ? 'settings.themeLight' : 'settings.themeDark')
+    const label = t(theme === 'light' ? 'settings.themeLight' : 'settings.themeSystem')
     await button(screen, `${t('settings.theme')}: ${label}`).tap()
     await pause(400)
   }
@@ -183,13 +183,13 @@ for (const lang of STORE_LANGS ?? ['en']) {
     await hidden()
     shoot('03-tabletop')
 
-    // 02-bilingual: dark Card view with the closest-mixture language pair, Tabletop off, controls hidden.
+    // 02-bilingual: Card view in the device's theme with the closest-mixture language pair, Tabletop off, controls hidden.
     await openQuestion(fixtures, Q_BILINGUAL, {view: 'card', asks: false})
     await expectQuestion(screen, Q_BILINGUAL, lang)
     // The Card takes the pair a moment after the sheet closes; a pick the menu dropped gets one more try.
     const pair = () => expectQuestion(screen, Q_BILINGUAL, PAIR_LANGUAGE[lang], 3_000)
     await playerSettings(screen, {
-      theme: 'dark',
+      theme: 'system',
       tabletop: true,
       secondLanguage: PAIR_LANGUAGE[lang],
     })
