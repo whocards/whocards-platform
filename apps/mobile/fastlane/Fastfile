@@ -1,9 +1,14 @@
 # Store metadata only: listing text, release notes and screenshots. EAS uploads and submits every binary.
 # Dry run by default; upload:true writes to the store. How-to: fastlane/README.md.
+require "open3"
 skip_docs # keeps fastlane from overwriting fastlane/README.md
 
 MOBILE = File.expand_path("..", __dir__)
-OUT = File.join(`#{MOBILE}/scripts/store-assets-dir.sh`.strip, "fastlane")
+# No shell: a checkout path with a space must not split.
+helper = File.join(MOBILE, "scripts/store-assets-dir.sh")
+assets, status = Open3.capture2([helper, helper])
+UI.user_error!("scripts/store-assets-dir.sh failed") unless status.success?
+OUT = File.join(assets.strip, "fastlane")
 
 def env!(name)
   value = ENV[name].to_s
@@ -74,7 +79,7 @@ platform :ios do
     have = build.get_beta_build_localizations.to_h { |localization| [localization.locale, localization.id] }
     Dir.glob(File.join(OUT, "ios/metadata/*/release_notes.txt")).sort.each do |file|
       locale = File.basename(File.dirname(file))
-      notes = {whatsNew: File.read(file)}
+      notes = {whatsNew: File.read(file).strip}
       if have[locale]
         Spaceship::ConnectAPI.patch_beta_build_localizations(localization_id: have[locale], attributes: notes)
       else
