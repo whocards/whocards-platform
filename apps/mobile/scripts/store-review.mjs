@@ -48,6 +48,8 @@ function shot(rel) {
   return {rel, size: pngSize(file), at: statSync(file).mtimeMs}
 }
 
+const attr = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+
 const when = (ms) =>
   new Date(ms).toLocaleString('en-GB', {
     day: '2-digit',
@@ -66,7 +68,7 @@ function tile(device, lang, name) {
     framed,
     html: (at) => `
     <figure data-device="${device.key}:${device.folder}" data-lang="${lang}" data-frame="${frame}" class="${raw.at < at - STALE_MS ? 'stale' : ''}">
-      <img loading="lazy" data-raw="${raw.rel}" data-framed="${framed?.rel ?? ''}" alt="${device.title}, ${lang}, ${frame}">
+      <img loading="lazy" data-raw="${raw.rel}" data-framed="${framed?.rel ?? ''}" alt="${attr(`${device.title}, ${lang}, ${frame}`)}">
       <figcaption><b>${lang}</b> ${frame}<br>${raw.size}${framed ? ` · framed ${framed.size}` : ' · not framed'}<br>${when(raw.at)}${framed && framed.at < raw.at ? ' · <em>framed copy is older</em>' : ''}</figcaption>
     </figure>`,
   }
@@ -92,7 +94,7 @@ const promos = PROMOS.map((folder) => {
   ]
   const tiles = files.map((f) => {
     const s = shot(path.join(folder, f))
-    return `<figure class="promo"><img loading="lazy" src="${s.rel}" alt="${f}"><figcaption><b>${f}</b><br>${s.size}<br>${when(s.at)}</figcaption></figure>`
+    return `<figure class="promo"><img loading="lazy" src="${s.rel}" alt="${attr(f)}"><figcaption><b>${f}</b><br>${s.size}<br>${when(s.at)}</figcaption></figure>`
   })
   return `<h2>${folder} <small>${files.length} images · made by store-promo.py, not retaken here</small></h2><div class="grid wide">${tiles.join('')}</div>`
 })
