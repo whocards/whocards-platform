@@ -34,6 +34,15 @@ beforeEach(() => {
 })
 
 describe('theme-store', () => {
+  it('keeps a write made while a launch read was in flight', async () => {
+    const {store, storage} = load()
+    await storage.setItem('whocards-theme', 'light')
+    const read = store.getStoredTheme()
+    await store.setStoredTheme('dark')
+    expect(await read).toBe('dark')
+    expect(await store.getStoredTheme()).toBe('dark')
+  })
+
   it('falls back to "system" when nothing is stored', async () => {
     const {store} = load()
     expect(await store.getStoredTheme()).toBe('system')

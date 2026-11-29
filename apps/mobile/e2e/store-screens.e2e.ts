@@ -2,23 +2,12 @@ import {join} from 'node:path'
 
 import {test} from '@e2e-dev/mobile'
 import {pool} from '@whocards/decks/pool'
-import type {Locator, Screen} from 'e2e'
+import type {Screen} from 'e2e'
 import {expect} from 'e2e'
 
 import {screenshot} from '../scripts/devices.mjs'
 import type {Language} from './support'
-import {
-  button,
-  chooseSecondLanguage,
-  closeSettings,
-  launchClean,
-  openQuestion,
-  row,
-  pickLanguage,
-  revealControls,
-  t,
-  tapUntil,
-} from './support'
+import {button, launchClean, openQuestion, t} from './support'
 
 // Closest-mixture second language per store language; English where the app has no closer one.
 const PAIR_LANGUAGE: Record<Language, Language> = {
@@ -71,70 +60,6 @@ const expectQuestion = (screen: Screen, q: number, lang: Language, timeout = 10_
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** In Card view, opens the bottom toolbar with a tap on the table below the Card. */
-async function showCardBar(screen: Screen) {
-  const exit = button(screen, t('a11y.exitDeck'))
-  if (
-    await exit.waitFor({state: 'visible', timeout: 300}).then(
-      () => true,
-      () => false
-    )
-  )
-    return
-  // The folded iPhone Duo's Card reaches almost to the top, so the free table is at the bottom.
-  const stage = await screen.getByTestId('pick-stage').boundingBox()
-  if (!stage) throw new Error('e2e: Card view has no stage')
-  await screen.tapAt({x: stage.x + stage.width / 2, y: stage.y + stage.height * 0.92})
-  await expect(exit).toBeVisible({timeout: 3_000})
-}
-
-/** Taps a player toolbar button until `until` shows; the toolbar hides 3 s after it shows, so each try brings it back first. */
-async function tapInBar(screen: Screen, show: () => Promise<void>, name: string, until: Locator) {
-  for (let tries = 3; tries > 0; tries--) {
-    await show()
-    await button(screen, name)
-      .tap()
-      .catch(() => {})
-    if (
-      await until.waitFor({timeout: 3_000}).then(
-        () => true,
-        () => false
-      )
-    )
-      return
-  }
-  await expect(until).toBeVisible()
-}
-
-/** From the player in Card view, changes Settings in one visit to the sheet and closes it. */
-async function playerSettings(
-  screen: Screen,
-  {
-    theme,
-    tabletop,
-    secondLanguage,
-  }: {theme?: 'light' | 'system'; tabletop?: boolean; secondLanguage?: Language}
-) {
-  await tapInBar(
-    screen,
-    () => showCardBar(screen),
-    t('a11y.openSettings'),
-    button(screen, t('settings.gameplay'))
-  )
-  if (theme) {
-    await pause(500)
-    const label = t(theme === 'light' ? 'settings.themeLight' : 'settings.themeSystem')
-    await button(screen, `${t('settings.theme')}: ${label}`).tap()
-    await pause(400)
-  }
-  await tapUntil(button(screen, t('settings.gameplay')), row(screen, t('settings.secondLanguage')))
-  // A toggle: true flips Tabletop on or off.
-  if (tabletop) await screen.getByRole('switch', t('settings.tabletop')).tap()
-  if (secondLanguage) await chooseSecondLanguage(screen, secondLanguage)
-  await button(screen, t('settings.backToSettings')).tap()
-  await closeSettings(screen)
-}
-
 for (const lang of STORE_LANGS ?? ['en']) {
   test(`Store listing frames (${lang})`, {tags: ['screenshots']}, async (fixtures) => {
     const {E2E_DEVICE, STORE_DIR} = process.env
@@ -146,63 +71,42 @@ for (const lang of STORE_LANGS ?? ['en']) {
     const hidden = () =>
       expect(button(screen, t('a11y.nextQuestion'))).toBeHidden({timeout: 10_000})
 
-    // One clean launch per language; each frame after the first only adds to the last one's settings.
-    await launchClean(fixtures)
-    const launched = Date.now()
-    if (lang !== 'en') await pickLanguage(screen, lang)
-    // The app counts an open 2 s in and asks on the second, so this launch must count for only the first link to bring the prompt.
-    await pause(Math.max(0, launched + 2_500 - Date.now()))
+    // Each link sets its frame's whole state, so frames don't depend on one another; light/dark per device as its store set has it.
+    const theme = process.env.STORE_THEME === 'light' ? 'light' : 'dark'
+    const frame = (q: number, view: 'card' | 'full', state: Record<string, string>, asks = false) =>
+      openQuestion(fixtures, q, {
+        view,
+        asks,
+        state: {lang, second: 'none', theme, tabletop: '0', ...state},
+      })
 
-    // 01-card: Card view with q=59 ("know better") and the bottom toolbar open.
-    await openQuestion(fixtures, Q_KNOW_BETTER, {view: 'card'})
+    await launchClean(fixtures)
+    // The app counts an open 2 s in and asks on the second, so this launch must count for only the first link to bring the prompt.
+    await pause(2_500)
+
+    // 01-card: Card view with q=59 ("know better") and the bottom toolbar pinned open.
+    await frame(Q_KNOW_BETTER, 'card', {bar: '1'}, true)
     await expectQuestion(screen, Q_KNOW_BETTER, lang)
-    await showCardBar(screen)
     await pause(400)
     shoot('01-card')
 
-    // 04-share: Share sheet open with "Ask someone" expanded (placeholder shown, keyboard closed).
-    await openQuestion(fixtures, Q_SHARE, {asks: false})
-    await expectQuestion(screen, Q_SHARE, lang)
-    await tapInBar(
-      screen,
-      () => revealControls(screen),
-      t('a11y.shareQuestion'),
-      button(screen, t('share.ask'))
-    )
-    await button(screen, t('share.ask')).tap()
-    await expect(screen.getByLabel(t('share.namePlaceholder'))).toBeVisible({timeout: 5_000})
-    await pause(500)
-    shoot('04-share')
+    // 02-bilingual: Card view with the closest-mixture language pair, controls hidden.
+    await frame(Q_BILINGUAL, 'card', {second: PAIR_LANGUAGE[lang]})
+    await expectQuestion(screen, Q_BILINGUAL, lang)
+    await expectQuestion(screen, Q_BILINGUAL, PAIR_LANGUAGE[lang])
+    await hidden()
+    shoot('02-bilingual')
 
-    // 03-tabletop: Light mode, Full view, one language, controls hidden; before 02, as iOS hides the Second language X from e2e.
-    await openQuestion(fixtures, Q_TABLETOP, {view: 'card', asks: false})
-    await expectQuestion(screen, Q_TABLETOP, lang)
-    await playerSettings(screen, {theme: 'light', tabletop: true})
-    await openQuestion(fixtures, Q_TABLETOP, {asks: false})
+    // 03-tabletop: Light mode, Full view, one language, mirrored, controls hidden.
+    await frame(Q_TABLETOP, 'full', {theme: 'light', tabletop: '1'})
     await expectQuestion(screen, Q_TABLETOP, lang)
     await hidden()
     shoot('03-tabletop')
 
-    // 02-bilingual: Card view in the device's theme with the closest-mixture language pair, Tabletop off, controls hidden.
-    await openQuestion(fixtures, Q_BILINGUAL, {view: 'card', asks: false})
-    await expectQuestion(screen, Q_BILINGUAL, lang)
-    // The Card takes the pair a moment after the sheet closes; a pick the menu dropped gets one more try.
-    const pair = () => expectQuestion(screen, Q_BILINGUAL, PAIR_LANGUAGE[lang], 3_000)
-    await playerSettings(screen, {
-      theme: 'system',
-      tabletop: true,
-      secondLanguage: PAIR_LANGUAGE[lang],
-    })
-    if (
-      !(await pair().then(
-        () => true,
-        () => false
-      ))
-    ) {
-      await playerSettings(screen, {secondLanguage: PAIR_LANGUAGE[lang]})
-      await pair()
-    }
-    await hidden()
-    shoot('02-bilingual')
+    // 04-share: Share sheet open with "Ask someone" expanded (placeholder shown, keyboard closed); last, so four frames mean the language passed.
+    await frame(Q_SHARE, 'full', {sheet: 'share-ask'})
+    await expect(screen.getByLabel(t('share.namePlaceholder'))).toBeVisible({timeout: 10_000})
+    await pause(500)
+    shoot('04-share')
   })
 }
