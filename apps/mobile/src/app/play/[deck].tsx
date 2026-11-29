@@ -9,6 +9,7 @@ import {ScreenBackground} from '@/components/screen-background'
 import {UnifiedPlayer} from '@/components/unified-player'
 import {getStoredGame} from '@/lib/game-store'
 import {useT} from '@/lib/i18n'
+import {viewGame} from '@/lib/play-link'
 import {peekPendingTargetGame} from '@/lib/play-transition'
 
 // react-native-css's safe-area adapter re-exports the platform SafeAreaView,
@@ -18,12 +19,19 @@ const missingDeckContainerStyle = StyleSheet.create({
 }).root
 
 export default function PlayScreen() {
-  const {deck: slug, q, lang} = useLocalSearchParams<{deck: string; q?: string; lang?: string}>()
+  const {
+    deck: slug,
+    q,
+    lang,
+    view,
+  } = useLocalSearchParams<{deck: string; q?: string; lang?: string; view?: string}>()
   const deck = getDeck(slug)
   const t = useT()
 
-  // A deep link (`?q=`) opens in the player's stored view, like any other way into Play.
-  const [initialGame, setInitialGame] = useState<GameId | null>(peekPendingTargetGame)
+  // A link's `?view=` picks the view; without one it opens in the stored view, like any other way into Play.
+  const [initialGame, setInitialGame] = useState<GameId | null>(
+    () => viewGame(typeof view === 'string' ? view : undefined) ?? peekPendingTargetGame()
+  )
 
   useEffect(() => {
     if (initialGame !== null) return

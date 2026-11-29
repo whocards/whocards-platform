@@ -345,8 +345,9 @@ export const UnifiedPlayer = ({
   // Bumped on warm deep-link resets so any already-queued runOnJS nav callback from before the link is dropped.
   const navEpochRef = useRef(0)
   const cancelInFlightRef = useRef<() => void>(() => {})
+  const switchGameRef = useRef<(next: GameId) => void>(() => {})
 
-  // Warm deep link handling for both Games: the link's Question opens face up in the current view.
+  // Warm deep link handling for both Games: the link's Question opens face up, in its `view` if it has one.
   useEffect(() => {
     const sub = Linking.addEventListener('url', ({url}) => {
       const link = parsePlayLink(url)
@@ -364,6 +365,7 @@ export const UnifiedPlayer = ({
         cardFlip.set(1)
         dispatch({type: 'classic_nav', action: {type: 'reset', startId: link.q}})
       }
+      if (link.view) switchGameRef.current(link.view)
     })
     return () => sub.remove()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -712,6 +714,9 @@ export const UnifiedPlayer = ({
     },
     [game, onChangeGame, cardFlip, dragX, morph, reduceMotion, dealt, phase]
   )
+  useEffect(() => {
+    switchGameRef.current = switchGameTo
+  }, [switchGameTo])
 
   const applySheetChanges = useCallback(() => {
     if (sheetCloseTimerRef.current) clearTimeout(sheetCloseTimerRef.current)
@@ -2160,7 +2165,7 @@ export const UnifiedPlayer = ({
         <ShareModal
           visible={shareModalOpen}
           questionText={text}
-          shareUrl={buildShareUrl(deckSlug, language, questionId)}
+          shareUrl={buildShareUrl(deckSlug, language, questionId, game)}
           storyImageUrl={poolBacked ? buildShareCardUrl('story', language, questionId) : undefined}
           postImageUrl={poolBacked ? buildShareCardUrl('post', language, questionId) : undefined}
           onShareEvent={handleShareEvent}

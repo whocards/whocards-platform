@@ -59,7 +59,7 @@ describe.each(
     ['ask', deck],
   ])
 )('%s link for %s', (kind, deck) => {
-  const share = buildShareUrl(deck, 'es', '42')
+  const share = buildShareUrl(deck, 'es', '42', 'pick')
   const url = new URL(kind === 'ask' ? buildAskUrl(share, 'Avi & co') : share)
 
   it('carries the share UTM', () => {

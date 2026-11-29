@@ -20,6 +20,12 @@ describe('parsePlayLink', () => {
     })
   })
 
+  it('parses `view` as the Game it opens, and ignores an unknown one', () => {
+    expect(parsePlayLink('mobile://play/library?q=5&view=card')?.view).toBe('pick')
+    expect(parsePlayLink('https://whocards.cc/play?q=5&view=full')?.view).toBe('wh')
+    expect(parsePlayLink('https://whocards.cc/play?q=5&view=toString')?.view).toBeUndefined()
+  })
+
   it('parses an explicit deck (universal link)', () => {
     expect(parsePlayLink('https://whocards.cc/play/ai-at-work?q=3')).toEqual({
       deck: 'ai-at-work',
