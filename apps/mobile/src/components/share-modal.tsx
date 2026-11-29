@@ -49,6 +49,8 @@ type ShareModalProps = {
   /** Opened on every OS share sheet; completed only when the OS confirms it (an iOS link share). */
   onShareEvent: (name: ShareEventName, format: ShareFormat) => void
   onClose: () => void
+  /** Opens with "Ask someone" already expanded (a capture link's frame). */
+  startAsk?: boolean
 }
 
 type Row = {
@@ -78,6 +80,7 @@ export const ShareModal = ({
   postImageUrl,
   onShareEvent,
   onClose,
+  startAsk = false,
 }: ShareModalProps) => {
   // The row currently downloading its image — drives the spinner + disables the
   // other rows so a slow download can't be started twice from a double-tap.
@@ -171,7 +174,7 @@ export const ShareModal = ({
     if (visible) {
       setPending(null)
       setError(null)
-      setAskOpen(false)
+      setAskOpen(startAsk)
       setAskerName('')
     }
   }

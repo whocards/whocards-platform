@@ -101,7 +101,9 @@ def render_frame(src_path: Path, dst_path: Path, lang: str) -> tuple[int, int]:
 
     # Typography block at top
     top_pad = int(h * 0.052)
-    eyebrow_size = max(16, int(w * 0.031))
+    # The open iPhone Duo's frames are landscape, so type and corners scale off the short side.
+    short = min(w, h)
+    eyebrow_size = max(16, int(short * 0.031))
     eyebrow_font = load_font(lang, eyebrow_size)
     eyebrow_color = (0x6B, 0x21, 0xA8, 255) if is_light else (0xFA, 0xCC, 0x15, 255)
     y = draw_tracked_centered(
@@ -116,7 +118,7 @@ def render_frame(src_path: Path, dst_path: Path, lang: str) -> tuple[int, int]:
 
     y += int(h * 0.015)
 
-    headline_size = max(24, int(w * 0.068))
+    headline_size = max(24, int(short * 0.068))
     headline_font = load_font(lang, headline_size)
     headline_color = (0x1A, 0x0B, 0x2E, 255) if is_light else (0xFF, 0xFF, 0xFF, 255)
     line_step = int(headline_size * 1.18)
@@ -142,7 +144,7 @@ def render_frame(src_path: Path, dst_path: Path, lang: str) -> tuple[int, int]:
     bezel = max(4, int(round(screen_w * 0.014)))
     phone_w = screen_w + bezel * 2
     phone_h = screen_h + bezel * 2
-    outer_r = int(round(phone_w * 0.115))
+    outer_r = int(round(min(phone_w, phone_h) * 0.115))
     inner_r = max(4, outer_r - bezel)
 
     phone_x = (w - phone_w) // 2

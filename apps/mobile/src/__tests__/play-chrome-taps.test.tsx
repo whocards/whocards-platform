@@ -45,11 +45,12 @@ jest.mock('@whocards/observability/events', () => {
 })
 
 import type {GameId} from '@whocards/decks'
+import type {Capture} from '../lib/capture-link'
 import {UnifiedPlayer} from '../components/unified-player'
 
 const TEXTS = ['What made you smile today?', 'Who taught you to ride a bike?', 'Where next?']
 
-const renderPlayer = async (initialGame: GameId) => {
+const renderPlayer = async (initialGame: GameId, capture?: Capture) => {
   await render(
     <GestureHandlerRootView>
       <UnifiedPlayer
@@ -60,6 +61,7 @@ const renderPlayer = async (initialGame: GameId) => {
         poolBacked={false}
         initialGame={initialGame}
         startId="q1"
+        capture={capture}
       />
     </GestureHandlerRootView>
   )
@@ -178,5 +180,28 @@ describe.each([
     expect(barShown()).toBe(true)
     await act(() => jest.advanceTimersByTime(1000))
     expect(barShown()).toBe(false)
+  })
+})
+
+describe('a capture link', () => {
+  it('bar=1 keeps the bar up past its hide timer', async () => {
+    await renderPlayer('pick', {bar: true})
+    expect(barShown()).toBe(true)
+  })
+
+  it('sheet=share-ask opens the Share sheet with Ask someone expanded', async () => {
+    await renderPlayer('pick', {sheet: 'share-ask', bar: false})
+    expect(screen.getByLabelText('Your name (optional)')).toBeTruthy()
+  })
+
+  it('sheet=share opens the Share sheet on its rows', async () => {
+    await renderPlayer('wh', {sheet: 'share', bar: false})
+    expect(screen.getByText('Ask someone')).toBeTruthy()
+    expect(screen.queryByLabelText('Your name (optional)')).toBeNull()
+  })
+
+  it('no sheet leaves the Share sheet closed', async () => {
+    await renderPlayer('wh', {bar: false})
+    expect(screen.queryByText('Ask someone')).toBeNull()
   })
 })

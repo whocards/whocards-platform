@@ -16,7 +16,7 @@ import {questionFontFamily} from '@/components/question-text'
 import {PlayTransitionOverlay} from '@/components/play-transition-overlay'
 import {SideSafeArea} from '@/components/side-safe-area'
 import {VersionGate} from '@/components/version-gate'
-import {env} from '@/env'
+import {HIDE_STATUS_BAR} from '@/lib/iphone-duo'
 import {setColorScheme, useColorScheme} from '@/lib/color-scheme'
 import {getDeviceId} from '@/lib/device-id'
 import {setUiLanguage, useUiLanguage} from '@/lib/i18n'
@@ -52,8 +52,6 @@ import '../global.css'
 void SplashScreen.preventAutoHideAsync()
 // Android fades the splash out over 400ms by default, so its logo would ghost over the landing's moving one.
 SplashScreen.setOptions({duration: 0})
-
-const HIDE_STATUS_BAR = env.EXPO_PUBLIC_HIDE_STATUS_BAR
 
 export default function RootLayout() {
   useEffect(() => {

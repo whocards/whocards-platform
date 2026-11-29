@@ -22,6 +22,8 @@
 # STORE_LANG=<app languages, e.g. es, pt-br> localizes the set into a subfolder per language, e.g. <store-assets>/iphone-6.5/es,
 # all in one run per device:
 #   STORE_LANG="en es" pnpm -F mobile screenshots
+# A language's old frames are deleted before it is shot, and a language missing any frame afterwards counts as failed and keeps none.
+# PASSES=<n> (default 1) retakes the failed languages up to n passes in all.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -34,6 +36,9 @@ python3 -c 'import PIL' 2>/dev/null || {
 DEVICES="${DEVICES:-plus:iphone-6.5}"
 ASSETS="$(scripts/store-assets-dir.sh)"
 STORE_LANG="${STORE_LANG:-}"
+PASSES="${PASSES:-1}"
+FRAMES=(01-card 02-bilingual 03-tabletop 04-share)
+AGENT_DEVICE="$(cd -P node_modules/@e2e-dev/mobile && cd ../.. && pwd)/agent-device/bin/agent-device.mjs"
 
 # Apple-accepted portrait pixel sizes per known App Store slot folder name. A folder
 # named for a slot is dimension-checked; any other name is captured without a check.
@@ -49,7 +54,6 @@ accepted_sizes_for() {
 }
 
 mismatch=0
-failed=0
 
 verify_sizes() {
   local name="$1" dir="$2"
@@ -73,6 +77,52 @@ verify_sizes() {
   done
 }
 
+kill_tree() {
+  local child
+  for child in $(pgrep -P "$1"); do kill_tree "$child"; done
+  kill "$1" 2>/dev/null || true
+}
+
+# The frame folder for a language, or the device folder itself when STORE_LANG is unset.
+lang_dir() { if [[ -n "${STORE_LANG// /}" ]]; then echo "$dir/$1"; else echo "$dir"; fi; }
+
+# Strips alpha from and size-checks each language with all four frames; a language missing one loses the rest and is listed in $failed_langs.
+finish_langs() {
+  local lang d f complete pngs
+  failed_langs=""
+  for lang in $1; do
+    d="$(lang_dir "$lang")"
+    complete=1
+    pngs=()
+    for f in "${FRAMES[@]}"; do
+      pngs+=("$d/$f.png")
+      [[ -s "$d/$f.png" ]] || complete=0
+    done
+    if [[ "$complete" == 0 ]]; then
+      rm -f "${pngs[@]}"
+      failed_langs+="$lang "
+      continue
+    fi
+    # Both stores refuse PNGs with an alpha channel, which simctl and screencap both write.
+    python3 -c 'import sys; from PIL import Image
+for p in sys.argv[1:]: Image.open(p).convert("RGB").save(p)' "${pngs[@]}"
+    verify_sizes "$name" "$d"
+  done
+}
+
+# Ctrl-C or a kill: stop this run's e2e CLI (which otherwise respawns the agent-device daemon), free its session, and leave no half-done frames.
+run_pid=""
+on_signal() {
+  trap - INT TERM
+  [[ -n "$run_pid" ]] && kill_tree "$run_pid"
+  [[ -n "${platform:-}" ]] && node "$AGENT_DEVICE" close --session "e2e-$platform-0" >/dev/null 2>&1 || true
+  [[ -n "${todo:-}" ]] && finish_langs "$todo"
+  echo "✗ interrupted" >&2
+  exit 130
+}
+trap on_signal INT TERM
+
+still_failed=""
 for entry in $DEVICES; do
   key="${entry%%:*}"
   name="${entry##*:}"
@@ -80,27 +130,38 @@ for entry in $DEVICES; do
     echo "✗ bad DEVICES entry '$entry' — expected '<device>:<name>'" >&2
     exit 1
   fi
+  platform="$(node -e 'import("./scripts/devices.mjs").then(({DEVICES}) => console.log(DEVICES[process.argv[1]]?.platform ?? ""))' "$key")"
+  # The iPhone Duo shoots Bilingual and Tabletop unfolded (e2e/store-screens.e2e.ts).
+  fold=0
+  [[ "$key" == iduo ]] && fold=1
   dir="$ASSETS/$name"
-  dirs=("$dir")
-  if [[ -n "${STORE_LANG// /}" ]]; then
-    dirs=()
-    for lang in $STORE_LANG; do dirs+=("$dir/$lang"); done
-  fi
-  echo "▶ capturing on $name ($key) to ${dirs[*]}"
-  mkdir -p "${dirs[@]}"
-  # A failed language must not skip stripping and checking the ones that passed.
-  STORE_DIR="$dir" node scripts/e2e.mjs --device "$key" --tag screenshots store-screens || failed=1
-  for d in "${dirs[@]}"; do
-    compgen -G "$d/*.png" >/dev/null || continue
-    # Both stores refuse PNGs with an alpha channel, which simctl and screencap both write.
-    python3 -c 'import sys; from PIL import Image
-for p in sys.argv[1:]: Image.open(p).convert("RGB").save(p)' "$d"/*.png
-    verify_sizes "$name" "$d"
+  todo="${STORE_LANG:-en}"
+  for ((pass = 1; pass <= PASSES; pass++)); do
+    echo "▶ $name ($key) pass $pass/$PASSES: $todo"
+    for lang in $todo; do
+      d="$(lang_dir "$lang")"
+      mkdir -p "$d"
+      for f in "${FRAMES[@]}"; do rm -f "$d/$f.png"; done
+    done
+    started=$SECONDS
+    lang_env="$todo"
+    [[ -n "${STORE_LANG// /}" ]] || lang_env=""
+    STORE_DIR="$dir" STORE_LANG="$lang_env" STORE_FOLD="$fold" \
+      node scripts/e2e.mjs --device "$key" --tag screenshots store-screens &
+    run_pid=$!
+    wait "$run_pid" || true
+    run_pid=""
+    finish_langs "$todo"
+    echo "  pass $pass took $((SECONDS - started)) s; failed: ${failed_langs:-none}"
+    todo="$failed_langs"
+    [[ -z "$todo" ]] && break
   done
+  for lang in $todo; do still_failed+="$name/$lang "; done
+  todo=""
 done
 
-if [[ "$failed" == 1 ]]; then
-  echo "✗ some languages failed — re-run them with STORE_LANG=\"<those>\"" >&2
+if [[ -n "$still_failed" ]]; then
+  echo "✗ still failed: ${still_failed}— re-run those with STORE_LANG=\"<languages>\"" >&2
   exit 1
 fi
 if [[ "$mismatch" == 1 ]]; then

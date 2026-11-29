@@ -7,18 +7,7 @@ import {expect} from 'e2e'
 
 import {screenshot} from '../scripts/devices.mjs'
 import type {Language} from './support'
-import {
-  button,
-  chooseSecondLanguage,
-  closeSettings,
-  launchClean,
-  openQuestion,
-  row,
-  pickLanguage,
-  revealControls,
-  t,
-  tapUntil,
-} from './support'
+import {button, launchClean, openQuestion, t} from './support'
 
 // Closest-mixture second language per store language; English where the app has no closer one.
 const PAIR_LANGUAGE: Record<Language, Language> = {
@@ -71,50 +60,8 @@ const expectQuestion = (screen: Screen, q: number, lang: Language, timeout = 10_
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** In Card view, opens the bottom toolbar with a tap on the table below the Card. */
-async function showCardBar(screen: Screen) {
-  const exit = button(screen, t('a11y.exitDeck'))
-  if (
-    await exit.waitFor({state: 'visible', timeout: 300}).then(
-      () => true,
-      () => false
-    )
-  )
-    return
-  // The folded iPhone Duo's Card reaches almost to the top, so the free table is at the bottom.
-  const stage = await screen.getByTestId('pick-stage').boundingBox()
-  if (!stage) throw new Error('e2e: Card view has no stage')
-  await screen.tapAt({x: stage.x + stage.width / 2, y: stage.y + stage.height * 0.92})
-  await expect(exit).toBeVisible({timeout: 3_000})
-}
-
-/** From the player in Card view, changes Settings in one visit to the sheet and closes it. */
-async function playerSettings(
-  screen: Screen,
-  {
-    light,
-    tabletop,
-    secondLanguage,
-  }: {light?: boolean; tabletop?: boolean; secondLanguage?: Language | null}
-) {
-  await showCardBar(screen)
-  await tapUntil(button(screen, t('a11y.openSettings')), button(screen, t('settings.gameplay')))
-  if (light) {
-    await pause(500)
-    await button(screen, `${t('settings.theme')}: ${t('settings.themeLight')}`).tap()
-    await pause(400)
-  }
-  await tapUntil(button(screen, t('settings.gameplay')), row(screen, t('settings.secondLanguage')))
-  if (tabletop) await screen.getByRole('switch', t('settings.tabletop')).tap()
-  if (secondLanguage) await chooseSecondLanguage(screen, secondLanguage)
-  // With a Second language set, its page has no None; an X beside the row removes it.
-  if (secondLanguage === null) {
-    const remove = button(screen, t('settings.removeSecondLanguage'))
-    await tapUntil(remove, remove, 'hidden')
-  }
-  await button(screen, t('settings.backToSettings')).tap()
-  await closeSettings(screen)
-}
+// The Duo's hinge pose across languages; unknown until the first fold, or after one that threw.
+let pose: 'open' | 'closed' | undefined
 
 for (const lang of STORE_LANGS ?? ['en']) {
   test(`Store listing frames (${lang})`, {tags: ['screenshots']}, async (fixtures) => {
@@ -123,57 +70,67 @@ for (const lang of STORE_LANGS ?? ['en']) {
     if (!isLanguage(lang)) throw new Error(`e2e: STORE_LANG "${lang}" is not an app language`)
     const dir = STORE_LANGS ? join(STORE_DIR, lang) : STORE_DIR
     const shoot = (name: string) => screenshot(E2E_DEVICE, join(dir, `${name}.png`))
-    const {screen} = fixtures
+    const {device, screen} = fixtures
     const hidden = () =>
       expect(button(screen, t('a11y.nextQuestion'))).toBeHidden({timeout: 10_000})
+    const toolbar = () =>
+      expect(button(screen, t('a11y.nextQuestion'))).toBeVisible({timeout: 10_000})
 
-    // One clean launch per language; each frame after the first only adds to the last one's settings.
+    // The iPhone Duo (STORE_FOLD=1) shoots Card and Share folded, Bilingual and Tabletop open, with the toolbar so the big screen isn't empty.
+    const foldable = process.env.STORE_FOLD === '1'
+    const unfold = async (open: boolean) => {
+      if (!foldable || pose === (open ? 'open' : 'closed')) return
+      pose = undefined
+      await device.fold(open ? 'open' : 'closed')
+      // The open Duo comes up in landscape.
+      if (open) await device.setOrientation('portrait')
+      pose = open ? 'open' : 'closed'
+    }
+    const openState: Record<string, string> = foldable ? {bar: '1'} : {}
+    const openReady = foldable ? toolbar : hidden
+
+    // Each link sets its frame's whole state, so frames don't depend on one another; dark but for Tabletop.
+    const frame = (q: number, view: 'card' | 'full', state: Record<string, string>, asks = false) =>
+      openQuestion(fixtures, q, {
+        view,
+        asks,
+        state: {lang, second: 'none', theme: 'dark', tabletop: '0', ...state},
+      })
+
+    await unfold(false)
     await launchClean(fixtures)
-    const launched = Date.now()
-    if (lang !== 'en') await pickLanguage(screen, lang)
     // The app counts an open 2 s in and asks on the second, so this launch must count for only the first link to bring the prompt.
-    await pause(Math.max(0, launched + 2_500 - Date.now()))
+    await pause(2_500)
 
-    // 01-card: Card view with q=59 ("know better") and the bottom toolbar open.
-    await openQuestion(fixtures, Q_KNOW_BETTER, {view: 'card'})
+    // 01-card: Card view with q=59 ("know better") and the bottom toolbar pinned open.
+    await frame(Q_KNOW_BETTER, 'card', {bar: '1'}, true)
     await expectQuestion(screen, Q_KNOW_BETTER, lang)
-    await showCardBar(screen)
     await pause(400)
     shoot('01-card')
 
-    // 04-share: Share sheet open with "Ask someone" expanded (placeholder shown, keyboard closed).
-    await openQuestion(fixtures, Q_SHARE, {asks: false})
-    await expectQuestion(screen, Q_SHARE, lang)
-    await revealControls(screen)
-    await tapUntil(button(screen, t('a11y.shareQuestion')), button(screen, t('share.ask')))
-    await button(screen, t('share.ask')).tap()
-    await expect(screen.getByLabel(t('share.namePlaceholder'))).toBeVisible({timeout: 5_000})
+    // 04-share: Share sheet open with "Ask someone" expanded (placeholder shown, keyboard closed); shot second so the Duo folds only twice.
+    await frame(Q_SHARE, 'full', {sheet: 'share-ask'})
+    await expect(screen.getByLabel(t('share.namePlaceholder'))).toBeVisible({timeout: 10_000})
     await pause(500)
     shoot('04-share')
 
-    // 02-bilingual: Card view with the closest-mixture language pair, controls hidden.
-    await openQuestion(fixtures, Q_BILINGUAL, {view: 'card', asks: false})
+    // 02-bilingual: Card view with the closest-mixture language pair.
+    await unfold(true)
+    await frame(Q_BILINGUAL, 'card', {second: PAIR_LANGUAGE[lang], ...openState})
     await expectQuestion(screen, Q_BILINGUAL, lang)
-    // The Card takes the pair a moment after the sheet closes; a pick the menu dropped gets one more try.
-    const pair = () => expectQuestion(screen, Q_BILINGUAL, PAIR_LANGUAGE[lang], 3_000)
-    await playerSettings(screen, {secondLanguage: PAIR_LANGUAGE[lang]})
-    if (
-      !(await pair().then(
-        () => true,
-        () => false
-      ))
-    ) {
-      await playerSettings(screen, {secondLanguage: PAIR_LANGUAGE[lang]})
-      await pair()
-    }
-    await hidden()
+    await expectQuestion(screen, Q_BILINGUAL, PAIR_LANGUAGE[lang])
+    await openReady()
+    await pause(400)
     shoot('02-bilingual')
 
-    // 03-tabletop: Light mode, Full view (no card outline), one language, short question, controls hidden.
-    await playerSettings(screen, {light: true, tabletop: true, secondLanguage: null})
-    await openQuestion(fixtures, Q_TABLETOP, {asks: false})
+    // 03-tabletop: Light mode, Full view, one language, mirrored.
+    await frame(Q_TABLETOP, 'full', {theme: 'light', tabletop: '1', ...openState})
     await expectQuestion(screen, Q_TABLETOP, lang)
-    await hidden()
+    await openReady()
+    await pause(400)
     shoot('03-tabletop')
+
+    // Every language ends folded, as the next one starts.
+    await unfold(false)
   })
 }

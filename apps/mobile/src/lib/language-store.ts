@@ -26,6 +26,8 @@ export const getStoredLanguage = async (deckSlug: string): Promise<string | unde
   if (cache[deckSlug]) return cache[deckSlug]
 
   const stored = await AsyncStorage.getItem(storageKey(deckSlug)).catch(() => null)
+  // A write made while this read was in flight (a capture link at launch) is newer than what it read.
+  if (cache[deckSlug]) return cache[deckSlug]
   if (stored) {
     cache[deckSlug] = stored
     return stored

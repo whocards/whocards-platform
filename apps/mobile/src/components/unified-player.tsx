@@ -29,7 +29,6 @@ import {ScreenBackground} from '@/components/screen-background'
 import {SettingsModal, SHEET_CLOSE_MS} from '@/components/settings-modal'
 import type {ShareFormat} from '@/components/share-modal'
 import {ShareModal} from '@/components/share-modal'
-import {env} from '@/env'
 import {usePlayerChrome} from '@/hooks/use-player-chrome'
 import {useReviewPrompt} from '@/hooks/use-review-prompt'
 import {useThemeSetting} from '@/hooks/use-theme-setting'
@@ -46,6 +45,7 @@ import {deviceLanguage} from '@/lib/device-language'
 import {getStoredLanguage, getStoredSecondaryLanguages} from '@/lib/language-store'
 import {MOTION_DURATION, MOTION_EASING, motionDuration} from '@/lib/motion'
 import {notePromptShown} from '@/lib/notification-store'
+import type {Capture} from '@/lib/capture-link'
 import {parsePlayLink} from '@/lib/play-link'
 import {
   consumePendingPlayEntrance,
@@ -58,7 +58,7 @@ import {
 import {buildShareCardUrl, buildShareUrl} from '@/lib/share-url'
 import {getStoredTabletopMode} from '@/lib/tabletop-store'
 import {usePlayInsets} from '@/hooks/use-play-insets'
-import {IS_IPHONE_DUO} from '@/lib/iphone-duo'
+import {HIDE_STATUS_BAR, IS_IPHONE_DUO} from '@/lib/iphone-duo'
 import {useSideBleed, useStageDimensions} from '@/components/side-safe-area'
 
 const SWIPE_THRESHOLD = 60
@@ -240,6 +240,8 @@ export type UnifiedPlayerProps = {
   initialGame: GameId
   startId?: string
   startLanguage?: string
+  /** A capture link's open Share sheet and pinned toolbar (store screenshots only). */
+  capture?: Capture
   /** Optional external callback (used by PickPlayer wrapper tests). */
   onChangeGame?: (game: GameId) => void
 }
@@ -258,6 +260,7 @@ export const UnifiedPlayer = ({
   initialGame,
   startId,
   startLanguage,
+  capture,
   onChangeGame,
 }: UnifiedPlayerProps) => {
   const router = useRouter()
@@ -515,7 +518,7 @@ export const UnifiedPlayer = ({
     bottomBarH,
     onBottomBarLayout,
     bottomChromeStyle,
-  } = usePlayerChrome()
+  } = usePlayerChrome(capture?.bar)
 
   // --- layout geometry: shared between Classic and Pick a Card ---
   const [box, setBox] = useState<{width: number; height: number} | null>(null)
@@ -1330,6 +1333,13 @@ export const UnifiedPlayer = ({
     setShareModalOpen(true)
   }, [text])
 
+  const captureSheetShownRef = useRef(false)
+  useEffect(() => {
+    if (!capture?.sheet || !languageReady || !text || captureSheetShownRef.current) return
+    captureSheetShownRef.current = true
+    setShareModalOpen(true)
+  }, [capture?.sheet, languageReady, text])
+
   const handleShareEvent = useCallback(
     (name: ShareEventName, format: ShareFormat) => {
       track({
@@ -1801,7 +1811,7 @@ export const UnifiedPlayer = ({
           <ScreenBackground table>{null}</ScreenBackground>
         </Animated.View>
 
-        <StatusBar style={isDark ? 'light' : 'dark'} hidden={env.EXPO_PUBLIC_HIDE_STATUS_BAR} />
+        <StatusBar style={isDark ? 'light' : 'dark'} hidden={HIDE_STATUS_BAR} />
 
         {/* Layout box measurer matching both Games' exact chrome padding. */}
         <View
@@ -2193,6 +2203,7 @@ export const UnifiedPlayer = ({
           postImageUrl={poolBacked ? buildShareCardUrl('post', language, questionId) : undefined}
           onShareEvent={handleShareEvent}
           onClose={() => setShareModalOpen(false)}
+          startAsk={capture?.sheet === 'share-ask'}
         />
 
         <SettingsModal

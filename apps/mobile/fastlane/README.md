@@ -56,7 +56,7 @@ Listing files: `subtitle.txt`, `keywords.txt`, `promotional_text.txt`, `descript
 - `upload:true`: `deliver` with `skip_binary_upload`, `submit_for_review: false`, `automatic_release: false`. It opens an HTML preview and asks before uploading.
 - Edits the version in "Prepare for Submission"; `version:1.1.0` creates or renames it first.
 - Text per listed locale: `name.txt` (WhoCards), `subtitle.txt`, `keywords.txt`, `description.txt`, `promotional_text.txt`, `release_notes.txt`, `support_url.txt` (https://whocards.cc/contact), `marketing_url.txt` (https://whocards.cc), `privacy_url.txt` (https://whocards.cc/legal/pp, the live en-US value; App Information needs one per localization). Name, subtitle and privacy URL sit on App Information, the rest on the version. The constants are in `CONSTANTS` in `store-metadata.js`, not in `copy/`.
-- Screenshots: `overwrite_screenshots: true`, so each locale with screenshots loses its old ones first. Sources: `<store-assets>/framed/iphone-6.5` (6.5" slot, 1284×2778) and `<store-assets>/framed/iphone-duo` (1398×2034, which deliver 2.242's table maps to `APP_IPHONE_DUO`).
+- Screenshots: `overwrite_screenshots: true`, so each locale with screenshots loses its old ones first. Sources: `<store-assets>/framed/iphone-6.5` (6.5" slot, 1284×2778) and `<store-assets>/framed/iphone-duo` (1398×2034 folded, 2853×2007 open; deliver 2.242 maps both to `APP_IPHONE_DUO`).
 
 ### `fastlane android metadata` (`supply`)
 

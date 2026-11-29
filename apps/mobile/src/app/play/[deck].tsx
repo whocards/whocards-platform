@@ -7,6 +7,9 @@ import {getDeck, isPoolBacked} from '@whocards/decks'
 
 import {ScreenBackground} from '@/components/screen-background'
 import {UnifiedPlayer} from '@/components/unified-player'
+import {env} from '@/env'
+import type {Capture} from '@/lib/capture-link'
+import {applyCaptureLink} from '@/lib/capture-link'
 import {getStoredGame} from '@/lib/game-store'
 import {useT} from '@/lib/i18n'
 import {viewGame} from '@/lib/play-link'
@@ -19,12 +22,8 @@ const missingDeckContainerStyle = StyleSheet.create({
 }).root
 
 export default function PlayScreen() {
-  const {
-    deck: slug,
-    q,
-    lang,
-    view,
-  } = useLocalSearchParams<{deck: string; q?: string; lang?: string; view?: string}>()
+  const params = useLocalSearchParams<{deck: string; q?: string; lang?: string; view?: string}>()
+  const {deck: slug, q, lang, view} = params
   const deck = getDeck(slug)
   const t = useT()
 
@@ -38,6 +37,15 @@ export default function PlayScreen() {
     void getStoredGame().then(setInitialGame)
   }, [initialGame])
 
+  // A capture build holds the player until the link's frame state is stored, so the Card never shows the old one.
+  const [capture, setCapture] = useState<Capture | null>(() =>
+    env.EXPO_PUBLIC_HIDE_STATUS_BAR ? null : {bar: false}
+  )
+  useEffect(() => {
+    if (capture || !deck) return
+    void applyCaptureLink(deck.slug, deck.languages, params).then(setCapture)
+  }, [capture, deck, params])
+
   if (!deck) {
     return (
       <ScreenBackground>
@@ -48,7 +56,7 @@ export default function PlayScreen() {
     )
   }
 
-  if (initialGame === null) {
+  if (initialGame === null || capture === null) {
     return (
       <ScreenBackground>
         <View className="flex-1" />
@@ -66,6 +74,7 @@ export default function PlayScreen() {
       initialGame={initialGame}
       startId={typeof q === 'string' ? q : undefined}
       startLanguage={typeof lang === 'string' ? lang : undefined}
+      capture={capture}
     />
   )
 }
