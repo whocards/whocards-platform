@@ -349,8 +349,10 @@ export const SettingsModal = ({
     setSettledDepth(next)
     setStack((pages) => pages.slice(0, next + 1))
   }
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null)
   const push = (screen: Screen) => {
     selection()
+    scrollRef.current?.scrollTo({y: 0, animated: false})
     setStack([...stack.slice(0, depth + 1), screen])
     slideTo(depth + 1)
   }
@@ -728,7 +730,11 @@ export const SettingsModal = ({
               onClose={() => onClose()}
               isDark={isDark}
             />
-            <ScrollView style={{maxHeight: windowHeight * SHEET_MAX_HEIGHT_RATIO}} bounces={false}>
+            <ScrollView
+              ref={scrollRef}
+              style={{maxHeight: windowHeight * SHEET_MAX_HEIGHT_RATIO}}
+              bounces={false}
+            >
               <Animated.View
                 className="flex-row"
                 style={[{width: pageWidth * stack.length}, pagerStyle]}
