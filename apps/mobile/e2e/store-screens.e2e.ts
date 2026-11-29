@@ -14,7 +14,6 @@ import {
   openQuestion,
   pickLanguage,
   pickTheme,
-  pickView,
   revealControls,
   t,
   tapUntil,
@@ -69,7 +68,7 @@ const expectQuestion = (screen: Screen, q: number, lang: Language) =>
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-// A deep link always opens Full view, so Card view (and a second language) is picked in the player after it.
+// openQuestion's links open Full view, so Card view (and a second language) is picked in the player after it.
 async function switchToCardView(screen: Screen, secondLanguage?: Language) {
   await revealControls(screen)
   await tapUntil(button(screen, t('a11y.openSettings')), button(screen, t('settings.gameplay')))
@@ -119,7 +118,6 @@ test('Store listing frames', {tags: ['screenshots']}, async (fixtures) => {
   await launchClean(fixtures)
   if (lang !== 'en') await pickLanguage(screen, lang)
   await pickTheme(screen, 'Light')
-  await pickView(screen, 'Full')
   await toggleTabletop(screen)
   await openQuestion(fixtures, Q_TABLETOP)
   await expectQuestion(screen, Q_TABLETOP, lang)
@@ -129,7 +127,6 @@ test('Store listing frames', {tags: ['screenshots']}, async (fixtures) => {
   // 04-share: Share sheet open with "Ask someone" expanded (placeholder shown, keyboard closed).
   await launchClean(fixtures)
   if (lang !== 'en') await pickLanguage(screen, lang)
-  await pickView(screen, 'Full')
   await openQuestion(fixtures, Q_SHARE)
   await expectQuestion(screen, Q_SHARE, lang)
   await revealControls(screen)

@@ -103,10 +103,14 @@ async function declineDailyQuestion(screen: Screen) {
 }
 
 /** Opens question `q` of the library deck by deep link, cold unless `warm`. */
-export async function openQuestion(fixtures: Fixtures, q: number, {warm = false} = {}) {
+export async function openQuestion(
+  fixtures: Fixtures,
+  q: number,
+  {warm = false, view = 'full'}: {warm?: boolean; view?: 'card' | 'full'} = {}
+) {
   const {device, platform, screen} = fixtures
   if (!warm) await device.closeApp()
-  await device.openLink(`mobile://play/library?q=${q}`)
+  await device.openLink(`mobile://play/library?q=${q}&view=${view}`)
   // iOS may ask "Open in “WhoCards”?" first, and until it's answered the app can't be read.
   const end = platform === 'ios' ? Date.now() + (warm ? 5_000 : 15_000) : 0
   while (Date.now() < end) {
