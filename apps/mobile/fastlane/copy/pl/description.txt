@@ -26,7 +26,5 @@ CZEGO NIE ROBIMY
 
 Bez zakładania konta. Bez reklam. Bez śledzenia w innych aplikacjach. Bez sprzedaży danych. Zbieramy tylko to, co potrzebne do działania i ulepszania WhoCards: anonimowy identyfikator urządzenia, aktywność pytań oraz szanującą prywatność analitykę produktu.
 
-WhoCards tworzy Alles ist Dialog — stowarzyszenie kulturalne z siedzibą w Szwajcarii.
-
 Masz pytania? hello@whocards.cc
 Polityka prywatności: https://whocards.cc/legal/pp

@@ -102,8 +102,6 @@ No account required. No advertising. No tracking across other apps. No data sold
 what's needed to run and improve WhoCards: an anonymous device id, question activity, and
 privacy-conscious product analytics.
 
-WhoCards is made by Alles ist Dialog, a cultural association based in Switzerland.
-
 Questions? hello@whocards.cc
 Privacy Policy: https://whocards.cc/legal/pp
 ```
@@ -144,7 +142,7 @@ Support URL:     https://whocards.cc/contact
 Support Email:   hello@whocards.cc
 Marketing URL:   https://whocards.cc
 Privacy Policy:  https://whocards.cc/legal/pp
-Copyright:       © 2025–2026 Alles ist Dialog - Verein für Kulturentwicklung
+Copyright:       2025 <owner's name>; the LLC's name once it exists (January 2027)
 ```
 
 ### Age Rating

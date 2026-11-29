@@ -26,7 +26,5 @@ LO QUE NO HACEMOS
 
 Sin cuenta obligatoria. Sin publicidad. Sin rastreo entre otras apps. Sin venta de datos. Solo recogemos lo necesario para operar y mejorar WhoCards: un identificador anónimo de dispositivo, la actividad de preguntas y analíticas de producto respetuosas con la privacidad.
 
-WhoCards es un proyecto de Alles ist Dialog, una asociación cultural con sede en Suiza.
-
 ¿Preguntas? hello@whocards.cc
 Política de privacidad: https://whocards.cc/legal/pp

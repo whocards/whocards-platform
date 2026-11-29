@@ -26,7 +26,5 @@ AMIT NEM TESZÜNK
 
 Nincs szükség fiókra. Nincsenek reklámok. Nincs más appokon átívelő követés. Nem adunk el adatokat. Csak azt gyűjtjük, ami a WhoCards működtetéséhez és fejlesztéséhez szükséges: egy anonim eszközazonosítót, kérdésaktivitást és adatvédelem-barát termékanalitikát.
 
-A WhoCards alkotója a svájci székhelyű Alles ist Dialog kulturális egyesület.
-
 Kérdésed van? hello@whocards.cc
 Adatvédelmi tájékoztató: https://whocards.cc/legal/pp

@@ -26,7 +26,5 @@ DET VI IKKE GØR
 
 Ingen konto krævet. Ingen reklamer. Ingen sporing på tværs af andre apps. Ingen data solgt. Vi indsamler kun det, der skal til for at drive og forbedre WhoCards: et anonymt enheds-id, spørgsmålsaktivitet og privatlivsvenlig produktanalyse.
 
-WhoCards er skabt af Alles ist Dialog, en kulturforening med base i Schweiz.
-
 Spørgsmål? hello@whocards.cc
 Privatlivspolitik: https://whocards.cc/legal/pp
