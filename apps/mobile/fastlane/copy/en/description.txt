@@ -26,7 +26,5 @@ WHAT WE DON'T DO
 
 No account required. No advertising. No tracking across other apps. No data sold. We collect only what's needed to operate and improve WhoCards: an anonymous device ID, question activity, and privacy-conscious product analytics.
 
-WhoCards is made by Alles ist Dialog, a cultural association based in Switzerland.
-
 Questions? hello@whocards.cc
 Privacy Policy: https://whocards.cc/legal/pp
