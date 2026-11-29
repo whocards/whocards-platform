@@ -6,7 +6,7 @@ Copy comes from store_copy.py; the Cards show the Pool's own Questions in each l
 usage: python3 scripts/store-promo.py [<out_root>]   (default store-assets; needs Google Chrome for the background)
 writes <out_root>/app-store-promo/[<lang>/]{product-page-header-3840x1646,search-results-3840x2560}.png
 and <out_root>/play-store-promo/[<lang>/]feature-graphic-1024x500.png, English with no <lang>/ folder."""
-import base64, os, subprocess, sys, tempfile
+import base64, math, os, subprocess, sys, tempfile
 from functools import cache
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 sys.dont_write_bytecode = True  # no __pycache__ beside the scripts
@@ -77,7 +77,7 @@ def wrap(text, font, max_w):
     return lines
 
 
-def make_card(cw, ch, lang, questions, q_scale=0.080):
+def make_card(cw, ch, lang, questions, q_scale=0.080, rtl_right=None):
     """A Card showing each Question in turn, a blank line between; the type shrinks until it clears the '?'."""
     card = Image.new('RGBA', (cw, ch), (0, 0, 0, 0))
     mask = Image.new('L', (cw, ch), 0)
@@ -101,8 +101,8 @@ def make_card(cw, ch, lang, questions, q_scale=0.080):
         if top + step * len(lines) <= bottom:
             break
         q_scale *= 0.95
-    # RTL lines right-align to the block's own edge, not the Card's, which the fanned Card in front covers.
-    block_right = margin + max(draw.textlength(line, font=qfont) for line in lines)
+    # RTL lines right-align to the block's own edge, or to rtl_right where a Card in front covers the rest.
+    block_right = rtl_right or margin + max(draw.textlength(line, font=qfont) for line in lines)
     y = top
     for line in lines:
         x = block_right - draw.textlength(line, font=qfont) if is_rtl(line) else margin
@@ -112,6 +112,14 @@ def make_card(cw, ch, lang, questions, q_scale=0.080):
     draw.text((cw - int(cw * 0.19), ch - int(cw * 0.21)), '?', font=qm_font, fill=(192, 108, 255, 255))
     card.paste(base, (0, 0), mask)
     return card
+
+
+def visible_right(cw, ch, angle, paste_x, cover_x):
+    """Card-local x, a margin short of cover_x, where a Card rotated by angle (CCW) and pasted at paste_x goes under the one in front, at its text's height."""
+    rad = math.radians(angle)
+    centre = paste_x + (cw * math.cos(rad) + ch * math.sin(rad)) / 2
+    dy = ch * 0.2 - ch / 2
+    return int((cover_x - cw * 0.105 - centre - dy * math.sin(rad)) / math.cos(rad) + cw / 2)
 
 
 def fit_font(lang, text, size, max_w):
@@ -146,7 +154,8 @@ def header(lang, h=1646):
               font=fit_font(lang, COPY[lang]['tagline'], 76, 1500), fill=(238, 230, 252, 240))
     draw.text((446, ly + lg.height + 172), COPY[lang]['stats'],
               font=fit_font(lang, COPY[lang]['stats'], 54, 1500), fill=(250, 204, 21, 240))
-    back = make_card(700, 1020, lang, [question(lang, Q_TEENAGER)], q_scale=0.082).rotate(
+    back = make_card(700, 1020, lang, [question(lang, Q_TEENAGER)], q_scale=0.082,
+                     rtl_right=visible_right(700, 1020, 12, 2010, 2610)).rotate(
         12, expand=True, resample=Image.Resampling.BICUBIC)
     paste_with_shadow(im, back, (2010, 290 + dy), blur=36, alpha=130)
     front = make_card(740, 1060, lang, [question(lang, Q_KNOW_BETTER)], q_scale=0.082)
@@ -164,7 +173,8 @@ def search_results(lang):
     font = fit_font(lang, tag, 90, w - 400)
     tb = draw.textbbox((0, 0), tag, font=font)
     draw.text(((w - (tb[2] - tb[0])) // 2, 240 + lg.height + 54), tag, font=font, fill=(238, 232, 250, 235))
-    left = make_card(760, 1100, lang, [question(lang, Q_TEENAGER)]).rotate(
+    left = make_card(760, 1100, lang, [question(lang, Q_TEENAGER)],
+                     rtl_right=visible_right(760, 1100, 12, 810, (w - 820) // 2)).rotate(
         12, expand=True, resample=Image.Resampling.BICUBIC)
     bilingual = [question(lang, Q_BILINGUAL), question(PAIR_LANGUAGE[lang], Q_BILINGUAL)]
     right = make_card(760, 1100, lang, bilingual).rotate(-12, expand=True, resample=Image.Resampling.BICUBIC)

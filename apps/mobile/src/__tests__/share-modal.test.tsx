@@ -9,6 +9,8 @@ jest.mock('@/lib/share-image', () => ({
 }))
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import {setUiLanguage, translate} from '@/lib/i18n'
+import {resolvedStyle} from '@/test-utils/resolved-style'
 import {ShareModal} from '../components/share-modal'
 
 const PROPS = {
@@ -319,6 +321,19 @@ describe('ShareModal', () => {
     await fireEvent(screen.getByText('Share'), 'accessibilityEscape')
 
     expect(onClose).toHaveBeenCalledTimes(2)
+  })
+
+  it('lays the sheet out right to left in a right-to-left Language', async () => {
+    setUiLanguage('he')
+    try {
+      await render(<ShareModal visible {...PROPS} onShareEvent={() => {}} onClose={() => {}} />)
+      const title = screen.getByText(translate('share.title', undefined, 'he'))
+      expect(resolvedStyle(title)).toMatchObject({textAlign: 'right', writingDirection: 'rtl'})
+      const linkRow = screen.getByLabelText(translate('share.link', undefined, 'he'))
+      expect(resolvedStyle(linkRow).flexDirection).toBe('row-reverse')
+    } finally {
+      setUiLanguage('en')
+    }
   })
 
   it('does not restore a saved name after the player types and clears the field while storage is pending', async () => {

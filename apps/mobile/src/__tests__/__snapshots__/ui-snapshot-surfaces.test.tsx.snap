@@ -726,6 +726,8 @@ exports[`Share sheet renders all three rows for a Pool-backed Deck 1`] = `
             | fontFamily: "aptly"
             | fontSize: 21
             | lineHeight: 28
+            | textAlign: "left"
+            | writingDirection: "ltr"
             "Share"
         <View accessibilityRole="button" accessibilityLabel="Share link" accessibilityState={"busy":false,"disabled":false}>
           | alignItems: "center"
@@ -748,6 +750,8 @@ exports[`Share sheet renders all three rows for a Pool-backed Deck 1`] = `
             | fontFamily: "golos-text"
             | fontSize: 15.75
             | lineHeight: 24.5
+            | textAlign: "left"
+            | writingDirection: "ltr"
             "Share link"
         <View accessibilityRole="button" accessibilityLabel="Ask someone" accessibilityState={"busy":false,"disabled":false}>
           | alignItems: "center"
@@ -770,6 +774,8 @@ exports[`Share sheet renders all three rows for a Pool-backed Deck 1`] = `
             | fontFamily: "golos-text"
             | fontSize: 15.75
             | lineHeight: 24.5
+            | textAlign: "left"
+            | writingDirection: "ltr"
             "Ask someone"
         <View accessibilityRole="button" accessibilityLabel="Story image" accessibilityState={"busy":false,"disabled":false}>
           | alignItems: "center"
@@ -792,6 +798,8 @@ exports[`Share sheet renders all three rows for a Pool-backed Deck 1`] = `
             | fontFamily: "golos-text"
             | fontSize: 15.75
             | lineHeight: 24.5
+            | textAlign: "left"
+            | writingDirection: "ltr"
             "Story image"
         <View accessibilityRole="button" accessibilityLabel="Post image" accessibilityState={"busy":false,"disabled":false}>
           | alignItems: "center"
@@ -812,6 +820,8 @@ exports[`Share sheet renders all three rows for a Pool-backed Deck 1`] = `
             | fontFamily: "golos-text"
             | fontSize: 15.75
             | lineHeight: 24.5
+            | textAlign: "left"
+            | writingDirection: "ltr"
             "Post image"
 `;
 
@@ -832,6 +842,8 @@ exports[`Share sheet renders the link row alone for an inline-source Deck 1`] = 
             | fontFamily: "aptly"
             | fontSize: 21
             | lineHeight: 28
+            | textAlign: "left"
+            | writingDirection: "ltr"
             "Share"
         <View accessibilityRole="button" accessibilityLabel="Share link" accessibilityState={"busy":false,"disabled":false}>
           | alignItems: "center"
@@ -854,6 +866,8 @@ exports[`Share sheet renders the link row alone for an inline-source Deck 1`] = 
             | fontFamily: "golos-text"
             | fontSize: 15.75
             | lineHeight: 24.5
+            | textAlign: "left"
+            | writingDirection: "ltr"
             "Share link"
         <View accessibilityRole="button" accessibilityLabel="Ask someone" accessibilityState={"busy":false,"disabled":false}>
           | alignItems: "center"
@@ -874,5 +888,7 @@ exports[`Share sheet renders the link row alone for an inline-source Deck 1`] = 
             | fontFamily: "golos-text"
             | fontSize: 15.75
             | lineHeight: 24.5
+            | textAlign: "left"
+            | writingDirection: "ltr"
             "Ask someone"
 `;

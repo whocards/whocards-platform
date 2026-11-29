@@ -1,5 +1,6 @@
 import {Ionicons} from '@expo/vector-icons'
 import {BottomSheet, RNHostView} from '@expo/ui'
+import {getDirection} from '@whocards/decks'
 import {logWarn} from '@whocards/observability'
 import {EVENTS} from '@whocards/observability/events'
 import type {ShareEventName, ShareFormat} from '@whocards/observability/events'
@@ -20,7 +21,7 @@ import {colors} from '@whocards/tokens'
 
 import {getStoredAskerName, setStoredAskerName} from '@/lib/asker-name-store'
 import {useIsDark} from '@/lib/color-scheme'
-import {useT} from '@/lib/i18n'
+import {useT, useUiLanguage} from '@/lib/i18n'
 import {downloadAndShareImage} from '@/lib/share-image'
 import {ASKER_NAME_MAX, buildAskMessage, buildAskUrl} from '@/lib/share-url'
 import {SHEET_PADDING, sheetTheme} from '@/lib/sheet-theme'
@@ -89,6 +90,13 @@ export const ShareModal = ({
   // pre-existing light sheet surface in light mode.
   const isDark = useIsDark()
   const t = useT()
+  // The app isn't forced RTL (I18nManager), so a right-to-left Language mirrors the sheet itself.
+  const rtl = getDirection(useUiLanguage()) === 'rtl'
+  const textDirection = {
+    textAlign: rtl ? 'right' : 'left',
+    writingDirection: rtl ? 'rtl' : 'ltr',
+  } as const
+  const rowDirection = rtl ? 'flex-row-reverse' : 'flex-row'
   const iconColor = isDark ? colors.white : colors.darker
   const spinnerColor = isDark ? colors.gray.dark : colors.mutedOnLight
 
@@ -278,6 +286,7 @@ export const ShareModal = ({
                 if (nativeEvent.actionName === 'close') onClose()
               }}
               className="text-darker dark:text-white font-title text-2xl"
+              style={textDirection}
             >
               {t('share.title')}
             </Text>
@@ -291,7 +300,10 @@ export const ShareModal = ({
             const divider = `border-gray-lighter dark:border-white/10 h-14 ${index < rows.length - 1 ? 'border-b' : ''}`
             if (row.format === 'ask' && askOpen) {
               return (
-                <View key={row.format} className={`flex-row items-center gap-3 px-5 ${divider}`}>
+                <View
+                  key={row.format}
+                  className={`${rowDirection} items-center gap-3 px-5 ${divider}`}
+                >
                   <Ionicons name={row.icon} size={22} color={iconColor} />
                   <TextInput
                     value={askerName}
@@ -306,6 +318,7 @@ export const ShareModal = ({
                     returnKeyType="send"
                     accessibilityLabel={t('share.namePlaceholder')}
                     className="text-darker dark:text-white font-sans text-lg flex-1 py-0"
+                    style={textDirection}
                   />
                   <Pressable
                     onPress={sendAsk}
@@ -327,15 +340,20 @@ export const ShareModal = ({
                 accessibilityRole="button"
                 accessibilityLabel={row.label}
                 accessibilityState={{disabled, busy: isPending}}
-                className={`flex-row items-center gap-3 px-5 ${divider} ${disabled ? 'opacity-40' : ''}`}
+                className={`${rowDirection} items-center gap-3 px-5 ${divider} ${disabled ? 'opacity-40' : ''}`}
               >
                 <Ionicons name={row.icon} size={22} color={iconColor} />
-                <Text className="text-darker dark:text-white font-sans text-lg">{row.label}</Text>
+                <Text
+                  className="text-darker dark:text-white font-sans text-lg"
+                  style={textDirection}
+                >
+                  {row.label}
+                </Text>
                 {isPending ? (
                   <ActivityIndicator
                     size="small"
                     color={spinnerColor}
-                    style={{marginLeft: 'auto'}}
+                    style={rtl ? {marginRight: 'auto'} : {marginLeft: 'auto'}}
                   />
                 ) : null}
               </Pressable>
@@ -344,7 +362,10 @@ export const ShareModal = ({
 
           {error ? (
             <View className="px-5 pt-2">
-              <Text className="text-errorOnLight dark:text-errorOnDark font-sans text-sm">
+              <Text
+                className="text-errorOnLight dark:text-errorOnDark font-sans text-sm"
+                style={textDirection}
+              >
                 {error}
               </Text>
             </View>

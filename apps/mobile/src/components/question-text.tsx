@@ -228,6 +228,9 @@ type QuestionTextProps = {
   verticalCenter?: SharedValue<number>
 }
 
+// Gendered endings ("вољен/а", "amado/a") keep to the slash's line: iOS and Android allow a break after "/".
+export const joinAfterSlash = (text: string) => text.replace(/\/(?=\S)/g, '/\u2060')
+
 /** One language's text block with the right script font, bidi direction, and alignment. */
 const LanguageBlock = ({
   text,
@@ -281,7 +284,7 @@ const LanguageBlock = ({
           fontStyle,
         ]}
       >
-        {text}
+        {joinAfterSlash(text)}
       </Animated.Text>
     )
   }
@@ -292,7 +295,7 @@ const LanguageBlock = ({
       className={themedText ? 'text-darker dark:text-white' : 'text-white'}
       style={baseStyle}
     >
-      {text}
+      {joinAfterSlash(text)}
     </Text>
   )
 }

@@ -20,7 +20,18 @@ import {
   QuestionText,
   fitFontSize,
   fitSecondaryFontSize,
+  joinAfterSlash,
 } from '../components/question-text'
+
+describe('joinAfterSlash', () => {
+  it('keeps a gendered ending on the line of its slash', () => {
+    expect(joinAfterSlash('Како волиш бити вољен/а?')).toBe('Како волиш бити вољен/\u2060а?')
+  })
+
+  it('leaves a spaced slash breakable', () => {
+    expect(joinAfterSlash('családi / baráti')).toBe('családi / baráti')
+  })
+})
 
 describe('fitFontSize — minFont override', () => {
   it('defaults to a 22px floor when the box cannot be computed from', () => {
