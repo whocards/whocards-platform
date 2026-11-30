@@ -48,6 +48,7 @@ jobs:
           node --test evals/whocards-questions/scripts/prepare-run.test.mjs
           node --test scripts/ci/review-diff.test.mjs
           node --test scripts/release/ota.test.mjs
+          node --test apps/mobile/scripts/e2e-flows.test.mjs apps/mobile/scripts/e2e-lint.test.mjs
 
       - name: Format check
         run: pnpm format

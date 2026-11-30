@@ -7,6 +7,7 @@ pnpm -F mobile devices                 # create WhoCards iPhone 17 Pro, WhoCards
 pnpm -F mobile e2e                     # every flow on WhoCards iPhone 17 Pro
 pnpm -F mobile e2e --device duo        # every flow on the WhoCards Duo emulator (Android)
 pnpm -F mobile e2e deep-link-back      # one flow, by file name
+pnpm -F mobile e2e --changed           # the flows that cover what changed since origin/main (scripts/e2e-flows.mjs)
 SHOTS_DIR=/tmp/shots pnpm -F mobile e2e   # also save each flow's last screen as <flow>.png
 ```
 
@@ -16,6 +17,7 @@ SHOTS_DIR=/tmp/shots pnpm -F mobile e2e   # also save each flow's last screen as
 
 Each `*.e2e.ts` is one flow. `support.ts` has the shared steps: a clean launch, cold deep links into the player (`mobile://play/library?q=N`, which pins the Pool's natural order so the question is known), and the Settings sheet.
 
+- Never tap or swipe a literal point: derive it from an element's `boundingBox()` (`scripts/e2e-lint.test.mjs` fails on one).
 - Selectors are accessibility labels (`exit deck`, `open settings`, `share question`, `Game: <title>`, `Theme: <label>`, `Language: <name>`), since those buttons collapse their inner text.
 - The player's controls auto-hide after 3 s; flows tap the card to bring them back before tapping one.
 - Deep links go to a closed app: a foregrounded app makes iOS ask "Open in WhoCards?".

@@ -115,7 +115,7 @@ run_pid=""
 on_signal() {
   trap - INT TERM
   [[ -n "$run_pid" ]] && kill_tree "$run_pid"
-  [[ -n "${platform:-}" ]] && node "$AGENT_DEVICE" close --session "e2e-$platform-0" >/dev/null 2>&1 || true
+  [[ -n "${key:-}" ]] && node "$AGENT_DEVICE" close --session "whocards-$key-0" >/dev/null 2>&1 || true
   [[ -n "${todo:-}" ]] && finish_langs "$todo"
   echo "✗ interrupted" >&2
   exit 130
