@@ -63,11 +63,11 @@ pnpm -F mobile ui-diff compare before after
 
 ## Building and installing
 
-`pnpm release:check ios|android` builds a self-contained Release app (JS embedded, no Metro) and installs it on the WhoCards device. By hand:
+`pnpm release:check ios|android` builds a self-contained Release app (JS embedded, no Metro) and installs it on the WhoCards device. By hand (the flows need a test build):
 
 ```bash
-pnpm -F mobile exec expo run:ios --configuration Release --device "WhoCards iPhone 17 Pro"
-pnpm -F mobile exec expo run:android --variant release
+EXPO_PUBLIC_TEST_BUILD=true pnpm -F mobile exec expo run:ios --configuration Release --device "WhoCards iPhone 17 Pro"
+EXPO_PUBLIC_TEST_BUILD=true pnpm -F mobile exec expo run:android --variant release
 ```
 
 Android release builds need JDK 17 (`brew install openjdk@17`) and `.env` loaded: run Gradle through `pnpm with-env`, as `scripts/release/pre-release-check.mjs` does. A blank landing on a cold emulator is a first-paint stall on an overloaded emulator, not an app bug: boot it fresh with `-gpu host` (which `scripts/devices.mjs` does).
