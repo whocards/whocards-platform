@@ -28,4 +28,6 @@ Astro's dev toolbar intercepts clicks in the local SSR suite (Share tests), not 
 
 ## Review bots
 
-Greptile and CodeRabbit review on PR open and read their config from `main`. The `skip-pr-bots` label opts a PR out of both.
+Greptile and CodeRabbit review on PR open and read their config from `main`. The `skip-pr-bots` label opts a PR out of both. Both read [CODING_STANDARDS.md](../../CODING_STANDARDS.md).
+
+`.claude/hooks/merge-guard.mjs` refuses a merge with `--auto`, with a bot thread nobody answered, or, when no bot reviewed, without a `<!-- claude-review -->` comment from a code-review pass.
