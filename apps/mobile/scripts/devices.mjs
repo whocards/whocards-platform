@@ -4,8 +4,18 @@
 //
 //   node scripts/devices.mjs                 create any that are missing, and list them
 //   node scripts/devices.mjs prepare <key>   also boot it (and slim an iOS one), then print its id
+//   node scripts/devices.mjs shutdown <key>… shut down the ones a WhoCards script booted
+// Devices boot without a window; SHOW_DEVICE=1 opens one and keeps what was booted running.
 import {execFileSync, spawn} from 'node:child_process'
-import {appendFileSync, copyFileSync, existsSync, rmSync, statSync, writeFileSync} from 'node:fs'
+import {
+  appendFileSync,
+  copyFileSync,
+  existsSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -243,7 +253,8 @@ export function emulatorSerial(avd) {
 /** Starts the AVD's emulator detached and returns its process; the caller waits for the serial. */
 export function startEmulator(avd) {
   log(`booting ${avd.displayName}`)
-  const child = spawn(EMULATOR, ['-avd', avd.name, '-no-snapshot-save', '-gpu', 'host'], {
+  const quiet = process.env.SHOW_DEVICE ? [] : ['-no-window', '-no-boot-anim', '-no-audio']
+  const child = spawn(EMULATOR, ['-avd', avd.name, '-no-snapshot-save', '-gpu', 'host', ...quiet], {
     detached: true,
     stdio: 'ignore',
   })
@@ -278,29 +289,66 @@ function ensure(device) {
   return device.name
 }
 
-/** Creates, boots and (iOS) slims the device; returns its udid or adb serial. */
+// Marks a device a script booted, and which run (DEVICES_RUN) booted it, so `shutdown` stops only those.
+const bootMarker = (device) => path.join(os.tmpdir(), `whocards-booted-${device.name}`)
+const markerRun = () => process.env.DEVICES_RUN ?? null
+const mark = (device, id) =>
+  process.env.SHOW_DEVICE ||
+  writeFileSync(bootMarker(device), JSON.stringify({id, run: markerRun()}))
+
+/** Creates, boots and (iOS) slims the device; returns its udid or adb serial, and whether this call booted it. */
 export function prepare(device) {
   if (device.platform === 'ios') {
     const sim = ensureSimulator(device)
+    const booted = sim.state !== 'Booted'
+    if (booted) mark(device, sim.udid)
     bootSimulator(sim)
-    return sim.udid
+    if (booted && process.env.SHOW_DEVICE) ok('open', ['-a', 'Simulator'])
+    return {id: sim.udid, booted}
   }
   ensureAvd(device)
-  if (!emulatorSerial(device)) startEmulator(device)
-  const serial = waitForEmulator(device)
-  if (!serial) throw new Error(`${device.displayName} did not finish booting`)
-  return serial
+  const booted = !emulatorSerial(device)
+  if (booted) {
+    mark(device, null)
+    startEmulator(device)
+  }
+  const id = waitForEmulator(device)
+  if (!id) throw new Error(`${device.displayName} did not finish booting`)
+  if (booted) mark(device, id)
+  return {id, booted}
+}
+
+/** Shuts the device down if this run (DEVICES_RUN, or none) booted it; keeps the mark when that fails. */
+export function shutdown(device) {
+  let marker
+  try {
+    marker = JSON.parse(readFileSync(bootMarker(device), 'utf8'))
+  } catch {
+    return
+  }
+  if (marker.run !== markerRun()) return
+  log(`shutting down ${device.displayName ?? device.name}`)
+  const done =
+    device.platform === 'ios'
+      ? ok('xcrun', ['simctl', 'shutdown', marker.id])
+      : marker.id
+        ? ok(ADB, ['-s', marker.id, 'emu', 'kill'], {timeout: 10_000})
+        : ok('pkill', ['-f', `-avd ${device.name} `])
+  if (done) rmSync(bootMarker(device))
+  else log(`could not shut down ${device.displayName ?? device.name}; it is still marked`)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [command, key] = process.argv.slice(2)
+  const [command, ...keys] = process.argv.slice(2)
+  const unknown = keys.filter((k) => !DEVICES[k])
+  if (unknown.length) {
+    log(`unknown device "${unknown[0]}"; one of ${Object.keys(DEVICES).join(', ')}`)
+    process.exit(1)
+  }
   if (command === 'prepare') {
-    const device = DEVICES[key]
-    if (!device) {
-      log(`unknown device "${key}"; one of ${Object.keys(DEVICES).join(', ')}`)
-      process.exit(1)
-    }
-    console.log(prepare(device))
+    console.log(prepare(DEVICES[keys[0]]).id)
+  } else if (command === 'shutdown') {
+    for (const k of keys) shutdown(DEVICES[k])
   } else if (command) {
     log(`unknown command "${command}"`)
     process.exit(1)
