@@ -5,6 +5,7 @@ Metadata only: EAS still builds, uploads and submits every binary. Every run is 
 
 ```sh
 pnpm -F mobile store:check                              # build + limit-check the tree, no keys needed
+pnpm -F mobile store:status                             # read only: versions, screenshot sets, What to Test, copyright, alpha version codes; not during an Android upload (Play allows one open edit)
 pnpm -F mobile store:ios                                # dry run: checks the key, lists the locales an upload adds
 pnpm -F mobile store:ios upload:true version:1.1.0 only:text   # full listing per language; version: when none is editable
 pnpm -F mobile store:android upload:true only:text      # release notes on the alpha release, full listing per language
@@ -98,7 +99,7 @@ English is read from the device folder's root or its `en/` subfolder.
 | sr    | (none)    | sr    |
 | zh    | zh-Hant   | zh-TW |
 
-The app's `zh` is Traditional Chinese, so it maps to the Traditional locales. `docs/mobile/store-listing.md` plans `zh-Hans`; no Simplified text exists.
+The app's `zh` is Traditional Chinese, so it maps to the Traditional locales. No Simplified text exists.
 
 ## Copy files
 
