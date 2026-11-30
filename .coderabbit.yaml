@@ -6,3 +6,6 @@ reviews:
     drafts: false
     labels: ['!skip-pr-bots', '!dependencies', '!documentation']
     ignore_usernames: ['dependabot[bot]']
+knowledge_base:
+  code_guidelines:
+    filePatterns: ['CODING_STANDARDS.md']

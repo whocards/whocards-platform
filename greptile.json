@@ -4,5 +4,13 @@
   "disabledLabels": ["skip-pr-bots", "dependencies", "documentation"],
   "excludeAuthors": ["dependabot[bot]"],
   "ignorePatterns": "**/*.md\ndocs/**\npnpm-lock.yaml\n**/*.snap\n**/CHANGELOG.md",
-  "strictness": 2
+  "strictness": 2,
+  "customContext": {
+    "files": [
+      {
+        "path": "CODING_STANDARDS.md",
+        "description": "Review rules for every PR"
+      }
+    ]
+  }
 }
