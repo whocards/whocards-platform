@@ -14,4 +14,4 @@ What every agent brief here repeats. A brief points at this file instead.
 
 ## Tool noise
 
-`gh pr view` on an open PR prints an eight-line `gh event listen` hint on stderr whenever it sees an agent (`CLAUDECODE` or `AI_AGENT` set). gh 2.106 has no config key or env var for it. Ignore it, or drop it for one call: `env -u CLAUDECODE -u AI_AGENT gh pr view <n>`.
+`gh pr view` (and `gh pr create`) on an open PR prints an eight-line `gh event listen` hint on stderr whenever it sees an agent (`CLAUDECODE` or `AI_AGENT` set). gh 2.106 has no config key or env var for it. Ignore it, or drop it for one call: `env -u CLAUDECODE -u AI_AGENT gh pr view <n>`.

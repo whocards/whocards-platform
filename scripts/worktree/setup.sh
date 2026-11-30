@@ -5,7 +5,8 @@ main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 [ -f .env ] || cp "$main/.env" .env
 # Linked, never copied: key material stays in one place. Lets a worktree dry-run the store lanes.
 for f in .env.mobile apps/mobile/credentials; do
-  if [ -e "$main/$f" ] && [ ! -e "$f" ]; then ln -s "$main/$f" "$f"; fi
+  # A stale link (main checkout moved) is re-pointed; a real file or folder is left alone.
+  if [ -e "$main/$f" ] && { [ -L "$f" ] || [ ! -e "$f" ]; }; then ln -sfn "$main/$f" "$f"; fi
 done
 # The effective value: an exported DB_URL beats .env, and the last line in .env wins.
 url=${DB_URL:-$(grep '^DB_URL=' .env | tail -n 1 | cut -d= -f2-)}
