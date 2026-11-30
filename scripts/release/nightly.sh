@@ -5,8 +5,8 @@
 set -u
 main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 dir=${1:-$(dirname "$main")/whocards-nightly}
-git -C "$main" fetch -q origin main
-if [ -d "$dir" ]; then git -C "$dir" checkout -q --detach origin/main; else git -C "$main" worktree add -q --detach "$dir" origin/main; fi
+git -C "$main" fetch -q origin main || exit 1
+if [ -d "$dir" ]; then git -C "$dir" checkout -q --detach origin/main || exit 1; else git -C "$main" worktree add -q --detach "$dir" origin/main || exit 1; fi
 cd "$dir" && sh scripts/worktree/setup.sh >/dev/null || exit 1
 report="apps/mobile/.e2e/nightly-$(date +%F).md"
 mkdir -p apps/mobile/.e2e

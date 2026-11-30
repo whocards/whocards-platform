@@ -89,7 +89,7 @@ const {say, step, summary} = createGateLog(LOG_FILE, `[${only}] `)
 
 // ── cache ─────────────────────────────────────────────────────────────────────────────
 // Per platform: the native fingerprint and JS key of the last build, the build's mtime (another script
-// building into the same folder makes it untrustworthy), and the JS key that passed.
+// building into the same folder makes it untrustworthy), and the device and JS key that passed.
 // One file per checkout and platform, so worktrees and the nightly run never read each other's builds.
 const CHECKOUT = createHash('sha1').update(REPO_ROOT).digest('hex').slice(0, 8)
 const CACHE_FILE = path.join(os.tmpdir(), `whocards-prerelease-e2e-${CHECKOUT}-${only}.json`)
@@ -108,7 +108,7 @@ function jsKey() {
       // removed mid-run
     }
   }
-  const env = path.join(REPO_ROOT, '.env')
+  const env = path.join(REPO_ROOT, `.env${process.env.ENV ? `.${process.env.ENV}` : ''}`)
   if (existsSync(env)) hash.update(readFileSync(env))
   for (const [k, v] of Object.entries(process.env).toSorted(([a], [b]) => a.localeCompare(b)))
     if (k.startsWith('EXPO_PUBLIC_')) hash.update(`${k}=${v}`)
@@ -393,6 +393,8 @@ for (const [id, label, device, cmd] of suites) {
   const deviceId = bootedDevice[id]()
   if (!deviceId) fail(`no booted ${device}.`)
   let state = platforms[id] ?? {}
+  // A pass counts for the device it ran on: a Pixel pass doesn't skip the Duo.
+  const passKey = `${device}@${js}`
 
   if (process.env.RELEASE_SKIP_BUILD) {
     say(`\n— ${label}: RELEASE_SKIP_BUILD set; trusting the installed build.`)
@@ -407,7 +409,7 @@ for (const [id, label, device, cmd] of suites) {
     saveCache(platforms)
   }
 
-  if (state.passed === js) {
+  if (state.passed === passKey) {
     say(
       `   ${label} already passed for this tree; skipping the suite (RELEASE_FORCE_E2E=1 reruns).`
     )
@@ -432,7 +434,7 @@ for (const [id, label, device, cmd] of suites) {
     )
   }
   if (!process.env.RELEASE_SKIP_BUILD) {
-    platforms[id] = {...state, passed: js}
+    platforms[id] = {...state, passed: passKey}
     saveCache(platforms)
   }
 }
