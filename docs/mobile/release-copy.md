@@ -2,7 +2,6 @@
 
 Draft. English, 13 machine-drafted translations, OTA templates.
 Needs from Avi: pick the version number, approve the promo text and description, get the translations checked.
-Supersedes the "What's New, v1 release notes" block in [store-listing.md](store-listing.md) for this release.
 
 The store copy lives in [`apps/mobile/fastlane/copy/`](../../apps/mobile/fastlane/copy), the only place to edit it; this file keeps the notes. Upload: [apps/mobile/fastlane/README.md](../../apps/mobile/fastlane/README.md).
 
@@ -26,15 +25,15 @@ Turn on Daily question in Settings and tap the notification when it arrives, sen
 
 ## 2. Store listing changes, English
 
-| Field                   | Store     | Verdict                                                                                                             |
-| ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------------- |
-| Name / Title (30)       | both      | Stays `WhoCards` (8/30).                                                                                            |
-| Subtitle (30)           | App Store | Stays. Candidates A/B/C in store-listing.md are still the open pick; nothing new changes it.                        |
-| Promotional text (170)  | App Store | Change for this release, text below. Revert to candidate A when the release is old news.                            |
-| Keywords (100)          | App Store | Stays. Candidate C is at 96/100, so there is no room for a new word, and none of the new features is a search term. |
-| Description (4000)      | App Store | Change: three paragraphs, text below.                                                                               |
-| Short description (80)  | Play      | Stays. Candidates A/B/C still the open pick.                                                                        |
-| Full description (4000) | Play      | Change: same text as the App Store description.                                                                     |
+| Field                   | Store     | Verdict                                                                                           |
+| ----------------------- | --------- | ------------------------------------------------------------------------------------------------- |
+| Name / Title (30)       | both      | Stays `WhoCards` (8/30).                                                                          |
+| Subtitle (30)           | App Store | Stays.                                                                                            |
+| Promotional text (170)  | App Store | Change for this release, text below. Revert to the standing pitch when the release is old news.   |
+| Keywords (100)          | App Store | Stays. At 100/100 there is no room for a new word, and none of the new features is a search term. |
+| Description (4000)      | App Store | Change: three paragraphs, text below.                                                             |
+| Short description (80)  | Play      | Stays.                                                                                            |
+| Full description (4000) | Play      | Change: same text as the App Store description.                                                   |
 
 ### Promotional text (limit 170)
 
@@ -61,7 +60,7 @@ copied from the app's own catalogs in `apps/mobile/src/i18n`, so the note names 
 Store locale notes:
 
 - `jp` is the stores' `ja`.
-- `zh` in the app is Traditional Chinese, so this text goes to the Traditional locale (`zh-Hant` / `zh-TW`). store-listing.md's plan says `zh-Hans`; that needs a decision, see section 5.
+- `zh` in the app is Traditional Chinese, so this text goes to the Traditional locale (`zh-Hant` / `zh-TW`). No Simplified text exists; see section 5.
 - Serbian (`sr`) is Play only; App Store Connect has no Serbian locale.
 - `pt` is Portugal (`pt-PT`), `pt-br` is Brazil (`pt-BR`).
 
@@ -95,7 +94,7 @@ Patch 1 for v<store version>: fixes <the bug, as a player would describe it>. No
 - **Daily question arrives "at the time you pick".** Default is 18:00 and the app asks once, on the second open. The notes do not say it is on by default, because it is not.
 - **"With your name on it".** The name is optional and shows on the web page the friend opens. Worded as "if you like".
 - **Update screen for builds below the minimum version.** Reachable, but not something to announce.
-- **Chinese locale.** The app's `zh` catalog is Traditional; the listing plan says `zh-Hans`. The draft follows the app. A Simplified text is not written.
+- **Chinese locale.** The app's `zh` catalog is Traditional; the draft follows the app. A Simplified text is not written.
 - **Landscape.** app.json went from `default` orientation at v1.1.0 to `portrait`. Not mentioned anywhere; check whether the current description or screenshots imply landscape.
 - **Description paragraphs I did not touch** still carry em dashes and the line "Switch language mid-game and your preference is remembered" is gone from my version of the languages paragraph, folded into "follows the language you choose".
 
@@ -109,6 +108,6 @@ Evidence on HEAD (`c6d73cb`), all under `apps/mobile/src`:
 - Settings on one screen plus Gameplay page (View, Second language, Tabletop mode, Card animation), Send feedback: `components/settings-modal.tsx`. PRs [#462 🔀](https://github.com/whocards/whocards-platform/pull/462), [#458 🔀](https://github.com/whocards/whocards-platform/pull/458), [#459 🔀](https://github.com/whocards/whocards-platform/pull/459).
 - CJK: bundled Noto Sans SC/JP subset and full-width sizing. PRs [#452 🔀](https://github.com/whocards/whocards-platform/pull/452), [#469 🔀](https://github.com/whocards/whocards-platform/pull/469).
 - Not verified on a device: nothing here was run; all checks are code reading.
-- Wording: store copy uses lowercase question, card, deck, as store-listing.md does; UI labels keep the app's capitals. No glossary-banned word is used ("Tabletop mode" and "Gameplay" are the app's own labels).
+- Wording: store copy uses lowercase question, card, deck, as the live listing does; UI labels keep the app's capitals. No glossary-banned word is used ("Tabletop mode" and "Gameplay" are the app's own labels).
 
 </details>

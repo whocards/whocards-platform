@@ -3,6 +3,9 @@ packages:
   - packages/*
   - tooling/*
 
+# pnpm's default (install) installs only a filtered command's projects, which left worktrees half-installed.
+verifyDepsBeforeRun: warn
+
 allowBuilds:
   '@parcel/watcher': true
   # Transitive optional deps pulled in by @better-auth/cli (its setup wizard supports

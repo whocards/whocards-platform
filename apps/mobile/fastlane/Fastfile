@@ -90,6 +90,42 @@ platform :ios do
   end
 end
 
+# Read only: reads both stores and writes nothing (Play's edit is opened and deleted, never committed).
+lane :status do
+  app_store_connect_api_key(
+    key_id: env!("ASC_API_KEY_ID"),
+    issuer_id: env!("ASC_API_ISSUER_ID"),
+    key_filepath: file!("ASC_API_KEY_PATH"),
+  )
+  app = Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier))
+  UI.user_error!("This key cannot see the app on App Store Connect") unless app
+  ios = Spaceship::ConnectAPI::Platform::IOS
+  live = app.get_live_app_store_version(platform: ios)
+  edit = app.get_edit_app_store_version(platform: ios)
+  lines = ["App Store"]
+  lines << "  live:     #{live ? "#{live.version_string} (#{live.app_version_state})" : "none"}"
+  lines << "  editable: #{edit ? "#{edit.version_string} (#{edit.app_version_state})" : "none"}"
+  shown = edit || live
+  if shown
+    lines << "  copyright (#{shown.version_string}): #{shown.copyright || "not set"}"
+    lines << "  screenshot sets (#{shown.version_string}):"
+    shown.get_app_store_version_localizations.sort_by(&:locale).each do |localization|
+      sets = localization.get_app_screenshot_sets.map { |set| "#{set.screenshot_display_type} x#{set.app_screenshots&.size || 0}" }
+      lines << "    #{localization.locale}: #{sets.empty? ? "none" : sets.sort.join(", ")}"
+    end
+    build = Spaceship::ConnectAPI::Build.all(app_id: app.id, version: shown.version_string, sort: "-uploadedDate", limit: 1).first
+    lines << "  What to Test (newest #{shown.version_string} build: #{build&.version || "none"}):"
+    (build&.get_beta_build_localizations || []).sort_by(&:locale).each do |localization|
+      notes = localization.whats_new.to_s.strip
+      lines << "    #{localization.locale}: #{notes.empty? ? "(empty)" : notes.lines.first.strip[0, 70]}"
+    end
+  end
+  codes = google_play_track_version_codes(track: "alpha", json_key: file!("PLAY_SERVICE_ACCOUNT_JSON_PATH"))
+  lines << "Google Play"
+  lines << "  alpha version codes: #{codes.empty? ? "none" : codes.sort.join(", ")}"
+  puts lines.join("\n")
+end
+
 # supply saves a listing for every locale folder, so a release-notes-only one would become an empty Play listing.
 module SkipEmptyListings
   def upload_metadata(language, listing)

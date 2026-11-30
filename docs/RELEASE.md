@@ -11,7 +11,7 @@ OTA reaches it).
 
 Why the pipeline looks like this: [ADR-0005](adr/0005-mobile-release-pipeline.md). Install a build
 on a phone: [device-testing.md](mobile/device-testing.md). Store text drafts:
-[release-copy.md](mobile/release-copy.md), [store-listing.md](mobile/store-listing.md).
+[release-copy.md](mobile/release-copy.md); console-only store settings: [store-listing.md](mobile/store-listing.md).
 
 </details>
 

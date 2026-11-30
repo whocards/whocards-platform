@@ -2,6 +2,8 @@
 
 WhoCards is a conversation game: curated questions on Cards, played on the web, in the Expo app and in hosted workshop games. This file adds to the factory handbook and names this repo's exceptions. Read it before building here.
 
+What every brief repeats (trailer, links, pixels, devices, no uploads, merging): [docs/agents/house-rules.md](docs/agents/house-rules.md).
+
 ## Words
 
 [CONTEXT.md](CONTEXT.md) is the glossary: Question, Card, Deck, Library, Pool, Game, Hosted Game, Round, Pair, Turn, Response and the rest. Use its words in code, tickets and copy, and the words it says to avoid nowhere.
