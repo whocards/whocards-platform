@@ -4,7 +4,7 @@ import {spawnSync} from 'node:child_process'
 import {existsSync, mkdirSync} from 'node:fs'
 import path from 'node:path'
 
-import {DEVICES, hasApp, MOBILE_DIR, prepare} from './devices.mjs'
+import {DEVICES, hasApp, MOBILE_DIR, prepare, shutdown} from './devices.mjs'
 
 const args = process.argv.slice(2)
 const at = args.indexOf('--device')
@@ -15,8 +15,9 @@ if (!device) {
   process.exit(1)
 }
 
-const id = prepare(device)
+const {id, booted} = prepare(device)
 if (!hasApp(id)) {
+  if (booted) shutdown(device)
   console.error(
     `e2e: no WhoCards build on ${device.displayName ?? device.name}. ` +
       `\`pnpm release:check ${device.platform}\` builds and installs a Release one.`
@@ -42,4 +43,5 @@ const {status, error} = spawnSync(
   }
 )
 if (error) console.error(`e2e: ${error.message}`)
+if (booted) shutdown(device)
 process.exitCode = status ?? 1

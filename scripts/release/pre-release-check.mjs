@@ -307,11 +307,7 @@ function ensureIosBooted() {
   } catch (err) {
     console.warn(`   pre-release: could not boot or slim ${SIM.name} — ${err.message}`)
   }
-  try {
-    execSync('open -a Simulator', {stdio: 'ignore'})
-  } catch {
-    // headless boot still works for the flows even if the UI doesn't open
-  }
+  if (process.env.SHOW_DEVICE) execSync('open -a Simulator', {stdio: 'ignore'})
   return wasBooted ? null : {kind: 'ios', id: sim.udid}
 }
 
@@ -392,7 +388,7 @@ const boot = {ios: ensureIosBooted, android: ensureAndroidBooted}
 // Shut down a device we booted. Best-effort — a teardown failure must never mask the
 // gate's own pass/fail result. Skipped entirely if RELEASE_KEEP_DEVICES is set.
 function teardown(handle) {
-  if (!handle || process.env.RELEASE_KEEP_DEVICES) return
+  if (!handle || process.env.RELEASE_KEEP_DEVICES || process.env.SHOW_DEVICE) return
   try {
     if (handle.kind === 'ios') {
       console.log('   Shutting down iOS simulator we booted…')
