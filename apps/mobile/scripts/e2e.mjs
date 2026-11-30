@@ -15,7 +15,16 @@ if (!device) {
   process.exit(1)
 }
 
-const {id, booted} = prepare(device)
+let booted = false
+// A cancelled run (Ctrl-C, or the capture scripts' TERM) still reaches the shutdown below.
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => (process.exitCode = 130))
+let id
+try {
+  ;({id, booted} = prepare(device))
+} catch (error) {
+  shutdown(device)
+  throw error
+}
 if (!hasApp(id)) {
   if (booted) shutdown(device)
   console.error(

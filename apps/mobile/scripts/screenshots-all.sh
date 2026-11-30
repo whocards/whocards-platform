@@ -26,7 +26,7 @@ esac
 trap 'pkill -TERM -P $$ || true; exit 130' INT TERM
 trap 'node scripts/devices.mjs shutdown plus iduo pixel' EXIT
 
-export EXPO_PUBLIC_HIDE_STATUS_BAR=true CI=1
+export EXPO_PUBLIC_HIDE_STATUS_BAR=true CI=1 DEVICES_RUN=screenshots-$$
 started=$SECONDS
 
 if [[ "$target" != android ]]; then

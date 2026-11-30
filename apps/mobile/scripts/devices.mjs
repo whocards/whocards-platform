@@ -289,40 +289,53 @@ function ensure(device) {
   return device.name
 }
 
-// Marks a device a script booted, so a later `shutdown` (maybe from another process) stops only those.
+// Marks a device a script booted, and which run (DEVICES_RUN) booted it, so `shutdown` stops only those.
 const bootMarker = (device) => path.join(os.tmpdir(), `whocards-booted-${device.name}`)
+const markerRun = () => process.env.DEVICES_RUN ?? null
+const mark = (device, id) =>
+  process.env.SHOW_DEVICE ||
+  writeFileSync(bootMarker(device), JSON.stringify({id, run: markerRun()}))
 
 /** Creates, boots and (iOS) slims the device; returns its udid or adb serial, and whether this call booted it. */
 export function prepare(device) {
-  let id
-  let booted
   if (device.platform === 'ios') {
     const sim = ensureSimulator(device)
-    booted = sim.state !== 'Booted'
+    const booted = sim.state !== 'Booted'
+    if (booted) mark(device, sim.udid)
     bootSimulator(sim)
-    id = sim.udid
-  } else {
-    ensureAvd(device)
-    booted = !emulatorSerial(device)
-    if (booted) startEmulator(device)
-    id = waitForEmulator(device)
-    if (!id) throw new Error(`${device.displayName} did not finish booting`)
+    if (booted && process.env.SHOW_DEVICE) ok('open', ['-a', 'Simulator'])
+    return {id: sim.udid, booted}
   }
+  ensureAvd(device)
+  const booted = !emulatorSerial(device)
   if (booted) {
-    writeFileSync(bootMarker(device), id)
-    if (device.platform === 'ios' && process.env.SHOW_DEVICE) ok('open', ['-a', 'Simulator'])
+    mark(device, null)
+    startEmulator(device)
   }
+  const id = waitForEmulator(device)
+  if (!id) throw new Error(`${device.displayName} did not finish booting`)
+  if (booted) mark(device, id)
   return {id, booted}
 }
 
-/** Shuts the device down if a WhoCards script booted it, unless SHOW_DEVICE is set. */
+/** Shuts the device down if this run (DEVICES_RUN, or none) booted it; keeps the mark when that fails. */
 export function shutdown(device) {
-  if (process.env.SHOW_DEVICE || !existsSync(bootMarker(device))) return
-  const id = readFileSync(bootMarker(device), 'utf8')
+  let marker
+  try {
+    marker = JSON.parse(readFileSync(bootMarker(device), 'utf8'))
+  } catch {
+    return
+  }
+  if (marker.run !== markerRun()) return
   log(`shutting down ${device.displayName ?? device.name}`)
-  if (device.platform === 'ios') ok('xcrun', ['simctl', 'shutdown', id])
-  else ok(ADB, ['-s', id, 'emu', 'kill'], {timeout: 10_000})
-  rmSync(bootMarker(device))
+  const done =
+    device.platform === 'ios'
+      ? ok('xcrun', ['simctl', 'shutdown', marker.id])
+      : marker.id
+        ? ok(ADB, ['-s', marker.id, 'emu', 'kill'], {timeout: 10_000})
+        : ok('pkill', ['-f', `-avd ${device.name} `])
+  if (done) rmSync(bootMarker(device))
+  else log(`could not shut down ${device.displayName ?? device.name}; it is still marked`)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
