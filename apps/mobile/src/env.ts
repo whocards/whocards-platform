@@ -30,6 +30,8 @@ const schema = z.object({
   EXPO_PUBLIC_WEB_URL: z.string().url().default('https://whocards.cc'),
   /** Hide the OS status bar (time/signal/battery). Build-time only for store screenshot captures. */
   EXPO_PUBLIC_HIDE_STATUS_BAR: z.stringbool().default(false),
+  /** The e2e gate's build: play links carry their state, as in a capture build, and the toolbar stays up. */
+  EXPO_PUBLIC_TEST_BUILD: z.stringbool().default(false),
 })
 
 export const env = schema.parse({
@@ -40,4 +42,5 @@ export const env = schema.parse({
   EXPO_PUBLIC_DEBUG: process.env.EXPO_PUBLIC_DEBUG,
   EXPO_PUBLIC_WEB_URL: process.env.EXPO_PUBLIC_WEB_URL,
   EXPO_PUBLIC_HIDE_STATUS_BAR: process.env.EXPO_PUBLIC_HIDE_STATUS_BAR,
+  EXPO_PUBLIC_TEST_BUILD: process.env.EXPO_PUBLIC_TEST_BUILD,
 })

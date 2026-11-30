@@ -25,7 +25,7 @@ Astro's dev toolbar intercepts clicks in the local SSR suite (Share tests), not 
   - A leased device starts empty. For JS-only changes, install a Debug dev client built from the same native code and load your own Metro on a free port (`pnpm -F mobile with-env expo start --dev-client --port <port>`). Anything else needs a Release build.
   - The iPhone Duo leases folded. `agent-device fold open` unfolds it, and it opens in landscape: `agent-device orientation portrait`. The first fold after boot can time out; retry once.
   - agent-device screenshots leave out native alerts (the daily-question prompt), which still swallow every tap. Check `snapshot -i` for a `window` before concluding a tap does nothing.
-  - A link's `lang` changes the Question's Language, not the app's words; set the UI Language in Settings.
+  - In a store or dev build a link's `lang` changes the Question's Language, not the app's words; set the UI Language in Settings. A test build (`EXPO_PUBLIC_TEST_BUILD=true`) takes the whole state off the link (README, capture links).
 
 ## Review bots
 
