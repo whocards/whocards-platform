@@ -5,7 +5,7 @@ Device flows for the Expo app, written with tester.army's [`e2e`](https://e2e.te
 ```bash
 pnpm -F mobile devices                 # create WhoCards iPhone 17 Pro, WhoCards iPhone 14 Plus, Pixel 9 Pro XL, WhoCards Duo
 pnpm -F mobile e2e                     # every flow on WhoCards iPhone 17 Pro
-pnpm -F mobile e2e --device duo        # every flow on the WhoCards Duo emulator (Android)
+pnpm -F mobile e2e --device pixel      # every flow on the Pixel 9 Pro XL emulator (Android; `duo` for the foldable)
 pnpm -F mobile e2e deep-link-back      # one flow, by file name
 pnpm -F mobile e2e --changed           # the flows that cover what changed since origin/main (scripts/e2e-flows.mjs)
 SHOTS_DIR=/tmp/shots pnpm -F mobile e2e   # also save each flow's last screen as <flow>.png

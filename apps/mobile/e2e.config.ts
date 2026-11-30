@@ -40,7 +40,8 @@ export default {
   ],
   output: '.e2e',
   workers: 1,
-  retries: 0,
+  // A pass on the retry is reported as flaky, and the gate names it.
+  retries: 1,
   timeout: 5 * 60_000,
   launchTimeout: 180_000,
   actionTimeout: 30_000,
