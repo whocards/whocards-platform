@@ -9,9 +9,9 @@ What every agent brief here repeats. A brief points at this file instead.
 - **Devices:** simlock leases only, headless; release what you lease; never `open -a Simulator` or boot one yourself ([testing.md](testing.md)).
 - **Never:** `pnpm release`, `pnpm mobile:ota`, EAS, a fastlane `upload:true`, or a tag. Reading the stores is fine: `pnpm -F mobile store:status`, or a lane without `upload:true`.
 - **Merging:** `gh pr merge <n> --squash --delete-branch`, never `--auto`. First: checks green, every Greptile and CodeRabbit thread fixed or answered; no bot review (failed or rate limited counts as none) means a code-review pass, posted as a PR comment.
-- **Tickets and labels:** none new without asking Avi.
+- **Tickets and labels:** none new without asking Avi; factory paperwork (claims, memos, odd jobs boxes) is fine.
 - **Checks:** `pnpm check` before every push; a new worktree runs `pnpm wt:setup` before any other `pnpm` command ([local-dev.md](local-dev.md)).
 
 ## Tool noise
 
-`gh pr view` (and `gh pr create`) on an open PR prints an eight-line `gh event listen` hint on stderr whenever it sees an agent (`CLAUDECODE` or `AI_AGENT` set). gh 2.106 has no config key or env var for it. Ignore it, or drop it for one call: `env -u CLAUDECODE -u AI_AGENT gh pr view <n>`.
+`gh pr view` (and `gh pr create`) on an open PR prints an eight-line `gh event listen` hint on stderr whenever it sees an agent (`CLAUDECODE`, `AI_AGENT` or `CODEX_THREAD_ID` set). gh 2.106 has no config key or env var for it. Ignore it, or drop it for one call: `env -u CLAUDECODE -u AI_AGENT -u CODEX_THREAD_ID gh pr view <n>`.

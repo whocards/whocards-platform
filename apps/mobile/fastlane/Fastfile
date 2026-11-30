@@ -113,7 +113,8 @@ lane :status do
       sets = localization.get_app_screenshot_sets.map { |set| "#{set.screenshot_display_type} x#{set.app_screenshots&.size || 0}" }
       lines << "    #{localization.locale}: #{sets.empty? ? "none" : sets.sort.join(", ")}"
     end
-    build = Spaceship::ConnectAPI::Build.all(app_id: app.id, version: shown.version_string, sort: "-uploadedDate", limit: 1).first
+    # Build.all follows every page; one page of one build is enough.
+    build = Spaceship::ConnectAPI.get_builds(filter: {app: app.id, "preReleaseVersion.version" => shown.version_string}, includes: Spaceship::ConnectAPI::Build::ESSENTIAL_INCLUDES, sort: "-uploadedDate", limit: 1).to_models.first
     lines << "  What to Test (newest #{shown.version_string} build: #{build&.version || "none"}):"
     (build&.get_beta_build_localizations || []).sort_by(&:locale).each do |localization|
       notes = localization.whats_new.to_s.strip
