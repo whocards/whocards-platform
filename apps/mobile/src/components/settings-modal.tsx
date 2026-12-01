@@ -58,6 +58,7 @@ import {SHEET_PADDING, sheetTheme} from '@/lib/sheet-theme'
 import {getStoredTabletopMode, setStoredTabletopMode} from '@/lib/tabletop-store'
 import type {ThemeSetting} from '@/lib/theme-store'
 import {useStageDimensions} from '@/components/side-safe-area'
+import {useSafeAreaInsets} from 'react-native-safe-area-context'
 
 const THEME_OPTIONS = [
   {value: 'system', key: 'settings.themeSystem'},
@@ -78,6 +79,8 @@ const CARD_ANIMATION_OPTIONS = [
 
 // Caps the rows at this fraction of the window; they only scroll under max Dynamic Type or in landscape.
 const SHEET_MAX_HEIGHT_RATIO = 0.8
+// Material's drag handle (4dp bar, 22dp above and below) and the rows' bottom padding (pb-4), outside the ScrollView.
+const ANDROID_SHEET_CHROME = 48 + 16
 
 // After a close iOS doesn't report (the screen reader's), stage changes wait out the sheet's native teardown (~100ms block ending ~690ms in).
 export const SHEET_CLOSE_MS = 720
@@ -366,6 +369,17 @@ export const SettingsModal = ({
   const t = useT()
   const mutedColor = isDark ? colors.gray.dark : colors.mutedOnLight
   const {height: windowHeight, width: windowWidth} = useStageDimensions()
+  const insets = useSafeAreaInsets()
+  // The Header's height, where the ScrollView starts.
+  const [headerHeight, setHeaderHeight] = useState(0)
+  // Android's sheet stops below the status bar and above the taskbar; content taller than that takes no touches once the sheet is fully open.
+  const rowsMaxHeight =
+    Platform.OS === 'android'
+      ? Math.min(
+          windowHeight * SHEET_MAX_HEIGHT_RATIO,
+          windowHeight - insets.top - insets.bottom - ANDROID_SHEET_CHROME - headerHeight
+        )
+      : windowHeight * SHEET_MAX_HEIGHT_RATIO
   // Pages pushed over Settings the way iOS Settings does; the one Back left stays rendered to slide out.
   const [stack, setStack] = useState<Screen[]>(['settings'])
   const [depth, setDepth] = useState(0)
@@ -775,7 +789,10 @@ export const SettingsModal = ({
             />
             <ScrollView
               ref={scrollRef}
-              style={{maxHeight: windowHeight * SHEET_MAX_HEIGHT_RATIO}}
+              style={{maxHeight: rowsMaxHeight}}
+              onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.y)}
+              // Hands a drag the rows can't take to the sheet, which opens fully before they scroll.
+              nestedScrollEnabled
               bounces={false}
             >
               <Animated.View
