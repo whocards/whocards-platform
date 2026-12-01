@@ -80,7 +80,7 @@ const {status, error} = spawnSync(
       E2E_TELEMETRY_DISABLED: '1',
       // A newer agent-device daemon in the shared ~/.agent-device makes this client refuse to run.
       AGENT_DEVICE_STATE_DIR:
-        process.env.AGENT_DEVICE_STATE_DIR ?? path.join(homedir(), '.agent-device-whocards'),
+        process.env.AGENT_DEVICE_STATE_DIR || path.join(homedir(), '.agent-device-whocards'),
     },
   }
 )
