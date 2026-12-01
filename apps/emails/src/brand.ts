@@ -12,6 +12,8 @@ export const emailBrand = {
     accentInk: colors.darker,
     secondaryAccent: colors.primary.dark,
   },
+  /** Images live in the website's public/email folder, so they deploy with whocards.cc. */
+  assetUrl: (file: string) => `https://whocards.cc/email/${file}`,
   fonts: {
     sans: "Arial, 'Helvetica Neue', Helvetica, sans-serif",
     title: "Arial, 'Helvetica Neue', Helvetica, sans-serif",

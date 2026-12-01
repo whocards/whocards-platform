@@ -8,13 +8,15 @@ import {APP_ID, screenshot} from './scripts/devices.mjs'
 
 const device = process.env.E2E_DEVICE
 const shots = process.env.SHOTS_DIR
+// Named per device by scripts/e2e.mjs, so runs on two devices at once never share an agent-device session.
+const session = process.env.E2E_SESSION
 
 export default {
   targets: [
-    {name: 'ios', engine: mobile({platform: 'ios', device}), app: {bundleId: APP_ID.ios}},
+    {name: 'ios', engine: mobile({platform: 'ios', device, session}), app: {bundleId: APP_ID.ios}},
     {
       name: 'android',
-      engine: mobile({platform: 'android', device}),
+      engine: mobile({platform: 'android', device, session}),
       app: {bundleId: APP_ID.android},
     },
   ],
@@ -38,7 +40,8 @@ export default {
   ],
   output: '.e2e',
   workers: 1,
-  retries: 0,
+  // A pass on the retry is reported as flaky, and the gate names it.
+  retries: 1,
   timeout: 5 * 60_000,
   launchTimeout: 180_000,
   actionTimeout: 30_000,

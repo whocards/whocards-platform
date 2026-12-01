@@ -182,11 +182,13 @@ export const openSettings = (screen: Screen) =>
 /** Closes the Settings sheet, from its main page, with a tap on the dimmed screen above it. */
 export async function closeSettings(screen: Screen) {
   for (let tries = 3; tries > 0; tries--) {
-    // Android names the dimmed area; a fixed point misses it on a foldable.
+    // Android names the dimmed area; iOS doesn't, so tap above the sheet's first row, off the sheet on every screen.
     const scrim = screen.getByLabel('Close sheet', {exact: true})
-    await settled(
-      (await settled(scrim.waitFor({timeout: 300}))) ? scrim.tap() : screen.tapAt({x: 40, y: 120})
-    )
+    if (await settled(scrim.waitFor({timeout: 300}))) await settled(scrim.tap())
+    else {
+      const first = await settingsSheet(screen).boundingBox()
+      if (first) await settled(screen.tapAt({x: first.x + first.width / 2, y: first.y / 4}))
+    }
     if (await settled(settingsSheet(screen).waitFor({state: 'hidden', timeout: 3_000}))) return
   }
   await expect(settingsSheet(screen)).toBeHidden()

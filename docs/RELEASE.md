@@ -11,7 +11,7 @@ OTA reaches it).
 
 Why the pipeline looks like this: [ADR-0005](adr/0005-mobile-release-pipeline.md). Install a build
 on a phone: [device-testing.md](mobile/device-testing.md). Store text drafts:
-[release-copy.md](mobile/release-copy.md), [store-listing.md](mobile/store-listing.md).
+[release-copy.md](mobile/release-copy.md); console-only store settings: [store-listing.md](mobile/store-listing.md).
 
 </details>
 
@@ -47,10 +47,10 @@ on a phone: [device-testing.md](mobile/device-testing.md). Store text drafts:
 
 <details><summary>For AI</summary>
 
-- `pnpm release` flags: `RELEASE_SKIP_E2E=1` skips the gate, `RELEASE_SKIP_BUILD=1` skips only the
-  self-provisioned Release build, `RELEASE_FORCE_E2E=1` busts the per-revision pass cache,
-  `pnpm release minor|patch|major` forces the bump. release-it refuses off `main`, dirty, or without
-  upstream. Hooks: `scripts/release/pre-release-check.mjs`, `scripts/release/sync-app-version.mjs`.
+- `pnpm release` flags and the gate's cache: the header of `scripts/release/pre-release-check.mjs`.
+  Its full output is in `apps/mobile/.e2e/gate-<platform>.log`; the terminal shows one line per step and the
+  failing lines. `pnpm release minor|patch|major` forces the bump. release-it refuses off `main`,
+  dirty, or without upstream. `release:dry` skips hooks, so it never runs the gate.
 - The tag workflow runs only while the repo variable `EAS_RELEASE_ENABLED` is `true`. `EXPO_TOKEN`
   is the only CI secret; the ASC API key and Play service-account key live on EAS.
 - Changelog lists only commits touching `apps/mobile` or `packages`.

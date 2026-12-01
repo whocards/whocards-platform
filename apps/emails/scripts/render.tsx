@@ -2,6 +2,7 @@ import {mkdir, writeFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 
 import {render, toPlainText} from '@react-email/render'
+import {buildPlayStoreUrl} from '@whocards/app-store'
 import {createElement} from 'react'
 
 import {
@@ -16,6 +17,10 @@ import {
   AndroidTesterRecruitmentEmail,
   androidTesterRecruitmentText,
 } from '../src/templates/android-tester-recruitment'
+import {
+  AndroidTesterRetestEmail,
+  androidTesterRetestText,
+} from '../src/templates/android-tester-retest'
 import {
   AppLaunchAnnouncementEmail,
   appLaunchAnnouncementText,
@@ -60,6 +65,17 @@ const onboardingHtml = await render(
 )
 const checkInHtml = await render(createElement(AndroidTesterCheckInEmail, {feedbackUrl}))
 const completionHtml = await render(createElement(AndroidTesterCompletionEmail))
+const retestProps = {
+  playUrl: buildPlayStoreUrl({
+    source: 'email',
+    medium: 'android_tester_retest',
+    campaign: 'android_closed_test',
+  }),
+  groupUrl,
+  optInUrl,
+  signupUrl,
+}
+const retestHtml = await render(createElement(AndroidTesterRetestEmail, retestProps))
 
 // --- App launch announcement ---
 const launchHtml = await render(
@@ -104,6 +120,11 @@ await Promise.all([
   writeFile(
     resolve(outputDirectory, 'android-tester-completion.txt'),
     androidTesterCompletionText()
+  ),
+  writeFile(resolve(outputDirectory, 'android-tester-retest.html'), retestHtml),
+  writeFile(
+    resolve(outputDirectory, 'android-tester-retest.txt'),
+    androidTesterRetestText(retestProps)
   ),
   writeFile(resolve(outputDirectory, 'app-launch-announcement.html'), launchHtml),
   writeFile(resolve(outputDirectory, 'app-launch-announcement.txt'), launchText),

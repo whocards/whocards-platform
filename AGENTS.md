@@ -2,6 +2,8 @@
 
 WhoCards is a conversation game: curated questions on Cards, played on the web, in the Expo app and in hosted workshop games. This file adds to the factory handbook and names this repo's exceptions. Read it before building here.
 
+What every brief repeats (trailer, links, pixels, devices, no uploads, merging): [docs/agents/house-rules.md](docs/agents/house-rules.md).
+
 ## Words
 
 [CONTEXT.md](CONTEXT.md) is the glossary: Question, Card, Deck, Library, Pool, Game, Hosted Game, Round, Pair, Turn, Response and the rest. Use its words in code, tickets and copy, and the words it says to avoid nowhere.
@@ -36,6 +38,7 @@ The ADRs in [docs/adr](docs/adr) are settled; open a ticket before working again
 - **Merging:** squash, as the factory handbook says. Factory PRs auto-merge once green and through quality control, app changes included. Schema changes open with auto-merge off (`schemaChanges: pr`), because prod is pushed by a person.
 - **Releases are never an agent's:** a `v*` tag runs a real store build and submit (`mobile-release.yml`). Don't tag, run `pnpm release`, or touch EAS credentials.
 - **Tickets:** factory paperwork (claims, memos, odd jobs boxes) is fine. Any other new ticket or label is proposed to Avi first, never filed unasked.
+- **Emails are branded:** every email to people outside the team, a Gmail draft included, is a React Email template in `apps/emails` (start from `src/templates/starter.tsx`) sent as HTML with its plain-text part. Never plain text alone.
 - **Visual changes need pixels:** a mobile or web change with a visual surface ships with a screenshot of the changed state in both themes; a new look for the Card or another brand surface is mocked for Avi before it is built.
 
 ## Checks
