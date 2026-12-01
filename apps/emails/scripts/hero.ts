@@ -9,9 +9,10 @@ const usage = `Usage:
   pnpm email:hero <name> "<line>" ["<line>"]   a headline; *word* is yellow, _word_ is violet`
 
 const [name, ...rest] = process.argv.slice(2)
-const card = rest[0] === '--card' ? rest[1] : undefined
-const lines = card === undefined ? rest : []
-if (!name || (card === undefined && lines.length === 0)) throw new Error(usage)
+const isCard = rest[0] === '--card'
+const card = isCard ? rest[1] : undefined
+const lines = isCard ? [] : rest
+if (!name || (isCard ? !card : lines.length === 0)) throw new Error(usage)
 
 const website = resolve(import.meta.dirname, '../../website')
 const out = resolve(website, `public/email/${name}-hero.png`)
@@ -61,7 +62,7 @@ h1{position:absolute;left:40px;right:40px;bottom:44px;margin:0;font:68px/66px ap
 </style></head><body>${card === undefined ? await headlineHero() : await cardHero(card)}</body></html>`
 
 // A file URL, not setContent, so Chrome may load the local fonts.
-const pagePath = resolve(import.meta.dirname, '../dist/hero.html')
+const pagePath = resolve(import.meta.dirname, `../dist/${name}-hero.html`)
 await mkdir(resolve(pagePath, '..'), {recursive: true})
 await writeFile(pagePath, html)
 const browser = await chromium.launch({channel: 'chrome'})
@@ -74,6 +75,7 @@ const fits = await page.evaluate(() => {
   if (!text || !box) return false
   const t = text.getBoundingClientRect()
   const b = box.getBoundingClientRect()
+  if (text.scrollWidth > text.clientWidth || t.right > b.right) return false
   return text.tagName === 'H1' ? t.top >= b.top + 24 : text.scrollHeight <= b.height - 70
 })
 if (!fits) throw new Error('The text is too long for the hero: use fewer words.')
