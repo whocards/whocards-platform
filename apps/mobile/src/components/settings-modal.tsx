@@ -81,11 +81,11 @@ const CARD_ANIMATION_OPTIONS = [
   {value: 'flip', key: 'settings.flip'},
 ] as const satisfies readonly {value: CardAnimation; key: MessageKey}[]
 
-// Left first, whatever the Language: the sheet isn't mirrored, so each option sits on the side its finger moves to.
+// Left first, whatever the Language: the sheet isn't mirrored, so each chevron sits on the side its finger moves to.
 const SWIPE_OPTIONS = [
-  {value: 'left', key: 'settings.swipeLeft', a11yKey: 'a11y.swipeLeft'},
-  {value: 'right', key: 'settings.swipeRight', a11yKey: 'a11y.swipeRight'},
-] as const satisfies readonly {value: SwipeDirection; key: MessageKey; a11yKey: MessageKey}[]
+  {value: 'left', icon: 'chevron-back', a11yKey: 'a11y.swipeLeft'},
+  {value: 'right', icon: 'chevron-forward', a11yKey: 'a11y.swipeRight'},
+] as const satisfies readonly {value: SwipeDirection; icon: string; a11yKey: MessageKey}[]
 
 // Caps the rows at this fraction of the window; they only scroll under max Dynamic Type or in landscape.
 const SHEET_MAX_HEIGHT_RATIO = 0.8
@@ -810,9 +810,9 @@ export const SettingsModal = ({
         <Row label={t('settings.swipe')} trailing="segmented" last>
           <SegmentedControl
             label={t('settings.swipe')}
-            options={SWIPE_OPTIONS.map(({value, key, a11yKey}) => ({
+            options={SWIPE_OPTIONS.map(({value, icon, a11yKey}) => ({
               value,
-              label: t(key),
+              icon,
               accessibilityLabel: t(a11yKey),
             }))}
             current={nextSwipe(swipeDirection, uiLanguage)}

@@ -350,12 +350,12 @@ describe('a picked swipe direction', () => {
     mockSwipe = picked
     setUiLanguage(language)
     await renderPlayer('wh')
-    await swipe('question-pan', -next)
-    expect(shown()).toBe(TEXTS[0])
     await swipe('question-pan', next)
     expect(shown()).toBe(TEXTS[1])
     await swipe('question-pan', -next)
     expect(shown()).toBe(TEXTS[0])
+    await swipe('question-pan', next)
+    expect(shown()).toBe(TEXTS[1])
   })
 })
 

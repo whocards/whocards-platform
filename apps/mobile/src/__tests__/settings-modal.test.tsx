@@ -1,7 +1,7 @@
 import React from 'react'
 import {Ionicons} from '@expo/vector-icons'
 import {Dimensions, Linking, Platform, StyleSheet} from 'react-native'
-import {act, fireEvent, render, screen, waitFor} from '@testing-library/react-native'
+import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react-native'
 import * as Reanimated from 'react-native-reanimated'
 
 jest.setTimeout(20_000)
@@ -110,6 +110,11 @@ const renderModal = (overrides: Partial<React.ComponentProps<typeof SettingsModa
   )
 
 const selected = (label: string) => screen.getByLabelText(label).props.accessibilityState.selected
+
+/** The one thing a segment draws (getByText throws on more): text, or an Ionicon's glyph. */
+const drawn = (label: string) => within(screen.getByLabelText(label)).getByText(/./)
+const glyph = (icon: keyof typeof Ionicons.glyphMap) =>
+  String.fromCodePoint(Number(Ionicons.glyphMap[icon]))
 
 /** What a screen reader's double-tap on a native switch does. */
 const toggle = (label: string) =>
@@ -442,6 +447,13 @@ describe('SettingsModal — inline controls', () => {
     expect(setStoredSwipeDirection).toHaveBeenLastCalledWith('right')
     expect(selected('Swipe right for the next card')).toBe(true)
     expect(selected('Swipe left for the next card')).toBe(false)
+  })
+
+  it('shows each swipe option as the toolbar chevron pointing its way, with no drawn words', async () => {
+    await renderModal()
+    await openGameplay()
+    expect(drawn('Swipe left for the next card')).toHaveTextContent(glyph('chevron-back'))
+    expect(drawn('Swipe right for the next card')).toHaveTextContent(glyph('chevron-forward'))
   })
 
   it('shows a stored swipe pick', async () => {

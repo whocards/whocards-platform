@@ -78,6 +78,10 @@ describe.each(Object.keys(SCRIPT_FONTS))('the %s face', (language) => {
     const catalog: Record<string, string> = JSON.parse(
       readFileSync(path.join(__dirname, `../i18n/${language}.json`), 'utf8')
     )
-    expect(missing(Object.values(catalog).join('') + NATIVE_LANGUAGE_NAMES[language])).toBe('')
+    const drawn = Object.entries(catalog)
+      // a11y.* strings are spoken by the screen reader, never drawn.
+      .filter(([key]) => !key.startsWith('a11y.'))
+      .map(([, text]) => text)
+    expect(missing(drawn.join('') + NATIVE_LANGUAGE_NAMES[language])).toBe('')
   })
 })
