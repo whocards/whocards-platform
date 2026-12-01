@@ -23,8 +23,9 @@ const heading = 'Fourteen days, a few good Questions'
 const intro = [
   'I know WhoCards is about putting the phone down, but Google only lets it out to everyone on Android after 14 days of real testers using it. The first round was too quiet, so I’m back at day one.',
   'Could you update WhoCards in Google Play, open it a few times over the next two weeks, and stay opted in? Leaving, even for a day, restarts the clock.',
-  'I added Tabletop mode: lay the phone flat between two people and both can read the Card. Daily question in Settings gives you one Question a day, so you don’t have to remember.',
 ]
+const more =
+  'I added Tabletop mode: lay the phone flat between two people and both can read the Card. Daily question in Settings gives you one Question a day, so you don’t have to remember.'
 const action = 'Update on Google Play'
 const outro = 'Stuck, or found a Question you loved? Just reply. It comes straight to me.'
 const closing = 'See you past the small talk,'
@@ -44,6 +45,7 @@ export function AndroidTesterRetestEmail({
         <EmailParagraph key={line}>{line}</EmailParagraph>
       ))}
       <EmailAction href={playUrl}>{action}</EmailAction>
+      <EmailParagraph>{more}</EmailParagraph>
       <EmailParagraph>{outro}</EmailParagraph>
       <EmailSignoff closing={closing} name="Avi" />
       <EmailAside title="Not installed yet?">
@@ -75,6 +77,8 @@ export function androidTesterRetestText({
 ${intro.join('\n\n')}
 
 ${action}: ${playUrl}
+
+${more}
 
 ${outro}
 
