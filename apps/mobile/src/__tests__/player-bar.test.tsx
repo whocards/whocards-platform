@@ -99,13 +99,13 @@ describe('PlayerBar — no Language/Display button (issue #176)', () => {
     expect(onShare).not.toHaveBeenCalled()
   })
 
-  it('keeps every label on one line, shrinking a long one rather than breaking it mid-word', async () => {
+  it('renders every label single-line and shrink-to-fit, so a long one never wraps mid-word', async () => {
     await renderBar()
     for (const label of ['Back', 'Exit', 'Settings', 'Share', 'Next']) {
       expect(screen.getByText(label).props).toMatchObject({
         numberOfLines: 1,
         adjustsFontSizeToFit: true,
-        minimumFontScale: 0.7,
+        minimumFontScale: 0.65,
       })
     }
   })
