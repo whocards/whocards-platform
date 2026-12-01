@@ -29,11 +29,11 @@ export function EmailSignoff({closing, name}: Readonly<{closing: string; name: s
 }
 
 /** Secondary detail below a rule: small, muted, never a second card. */
-export function EmailAside({children, title}: Children & Readonly<{title: string}>) {
+export function EmailAside({children, title}: Children & Readonly<{title?: string}>) {
   return (
     <>
       <Hr style={{borderColor: emailBrand.colors.cardMuted, margin: '28px 0 24px'}} />
-      <Text style={asideTitle}>{title}</Text>
+      {title && <Text style={asideTitle}>{title}</Text>}
       {children}
     </>
   )

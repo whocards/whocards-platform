@@ -29,6 +29,10 @@ const more =
 const action = 'Update on Google Play'
 const outro = 'Stuck, or found a Question you loved? Just reply. It comes straight to me.'
 const closing = 'See you past the small talk,'
+const fewerEmails = [
+  'Want fewer emails? Set your delivery to “No email” in',
+  'Please don’t leave the group: that removes you from the test.',
+] as const
 
 export function AndroidTesterRetestEmail({
   playUrl,
@@ -62,6 +66,12 @@ export function AndroidTesterRetestEmail({
           All the steps are also on <EmailLink href={signupUrl}>the tester page</EmailLink>.
         </EmailAsideText>
       </EmailAside>
+      <EmailAside>
+        <EmailAsideText>
+          {fewerEmails[0]} <EmailLink href={groupUrl}>the group’s settings</EmailLink>.{' '}
+          {fewerEmails[1]}
+        </EmailAsideText>
+      </EmailAside>
     </EmailShell>
   )
 }
@@ -91,7 +101,11 @@ Not installed yet?
 2. Open the Play test link and tap "Become a tester": ${optInUrl}
 3. Install WhoCards from Google Play.
 
-All the steps are also on the tester page: ${signupUrl}`
+All the steps are also on the tester page: ${signupUrl}
+
+---
+${fewerEmails[0]} the group's settings: ${groupUrl}
+${fewerEmails[1]}`
 }
 
 AndroidTesterRetestEmail.PreviewProps = {
