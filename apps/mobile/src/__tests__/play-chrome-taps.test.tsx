@@ -218,10 +218,8 @@ describe('in Hebrew, swipes mirror', () => {
   beforeEach(() => setUiLanguage('he'))
   afterEach(() => setUiLanguage('en'))
 
-  it('Full screen: right is Next, left is Back, and left on the first Question stays put', async () => {
+  it('Full screen: right is Next, left is Back', async () => {
     await renderPlayer('wh')
-    await swipe('question-pan', -200)
-    expect(shown()).toBe(TEXTS[0])
     await swipe('question-pan', 200)
     expect(shown()).toBe(TEXTS[1])
     await swipe('question-pan', -200)

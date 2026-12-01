@@ -13,17 +13,12 @@ export const swipeAxis = (language: string): 1 | -1 =>
 export const SWIPE_THRESHOLD = 60
 const FLING_VELOCITY = 500
 
-/** The step a released swipe asks for: 1 Next, -1 Back, 0 none (Back can't pass the first Card). */
-export const swipeStep = (
-  translationX: number,
-  velocityX: number,
-  axis: 1 | -1,
-  atFirst: boolean
-): 1 | -1 | 0 => {
+/** Which way a released swipe went: 1 the Next way, -1 the Back way, 0 not far or fast enough. */
+export const swipeWay = (translationX: number, velocityX: number, axis: 1 | -1): 1 | -1 | 0 => {
   'worklet'
   const tx = translationX * axis
   const vx = velocityX * axis
   if (tx <= -SWIPE_THRESHOLD || vx < -FLING_VELOCITY) return 1
-  if ((tx >= SWIPE_THRESHOLD || vx > FLING_VELOCITY) && !atFirst) return -1
+  if (tx >= SWIPE_THRESHOLD || vx > FLING_VELOCITY) return -1
   return 0
 }
