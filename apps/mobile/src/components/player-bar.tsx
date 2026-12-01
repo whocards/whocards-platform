@@ -45,7 +45,15 @@ const BarButton = ({
       className={`flex-1 items-center gap-1 py-1 ${disabled ? 'opacity-40' : ''}`}
     >
       <Ionicons name={icon} size={24} color={iconColor} />
-      <Text className="text-mutedOnLight dark:text-gray-dark font-sans text-xs">{label}</Text>
+      {/* A one-word label wider than its fifth of the bar shrinks instead of breaking mid-word. */}
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        className="text-mutedOnLight dark:text-gray-dark font-sans text-xs"
+      >
+        {label}
+      </Text>
     </PressableScale>
   )
 }

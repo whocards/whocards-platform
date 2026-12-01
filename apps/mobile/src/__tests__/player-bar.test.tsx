@@ -98,6 +98,17 @@ describe('PlayerBar — no Language/Display button (issue #176)', () => {
     await fireEvent.press(share)
     expect(onShare).not.toHaveBeenCalled()
   })
+
+  it('keeps every label on one line, shrinking a long one rather than breaking it mid-word', async () => {
+    await renderBar()
+    for (const label of ['Back', 'Exit', 'Settings', 'Share', 'Next']) {
+      expect(screen.getByText(label).props).toMatchObject({
+        numberOfLines: 1,
+        adjustsFontSizeToFit: true,
+        minimumFontScale: 0.7,
+      })
+    }
+  })
 })
 
 describe('PlayerBar — Exit button (issue #186)', () => {
