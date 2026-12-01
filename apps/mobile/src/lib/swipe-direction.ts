@@ -14,7 +14,7 @@ export const SWIPE_THRESHOLD = 60
 const FLING_VELOCITY = 500
 
 /** Which way a released swipe went: 1 the Next way, -1 the Back way, 0 not far or fast enough. */
-export const swipeStep = (translationX: number, velocityX: number, axis: 1 | -1): 1 | -1 | 0 => {
+export const swipeWay = (translationX: number, velocityX: number, axis: 1 | -1): 1 | -1 | 0 => {
   'worklet'
   const tx = translationX * axis
   const vx = velocityX * axis

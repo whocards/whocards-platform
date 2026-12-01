@@ -8,7 +8,20 @@ jest.setTimeout(20_000)
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
 }))
-jest.mock('react-native-reanimated', () => require('@/test-utils/reanimated-mock').reanimatedMock())
+// Holding parks every animation at its end value without finishing it, so a test can read which way it went.
+const mockHeld: ((finished: boolean) => void)[] = []
+let mockHolding = false
+jest.mock('react-native-reanimated', () => {
+  const mock = require('@/test-utils/reanimated-mock').reanimatedMock()
+  return {
+    ...mock,
+    withTiming: <T,>(to: T, config?: unknown, callback?: (finished: boolean) => void): T => {
+      if (!mockHolding) return mock.withTiming(to, config, callback)
+      if (callback) mockHeld.push(callback)
+      return to
+    },
+  }
+})
 jest.mock('expo-router', () => ({useRouter: () => ({back: jest.fn(), push: jest.fn()})}))
 jest.mock('@/hooks/use-review-prompt', () => ({useReviewPrompt: () => jest.fn()}))
 jest.mock('@/lib/app-review', () => ({
@@ -40,8 +53,10 @@ jest.mock('@whocards/observability/events', () => {
 })
 
 import type {GameId} from '@whocards/decks'
+import {EVENTS, track} from '@whocards/observability/events'
 import {UnifiedPlayer} from '../components/unified-player'
 import {setUiLanguage, translate} from '../lib/i18n'
+import {resolvedStyle} from '@/test-utils/resolved-style'
 
 const TEXTS = ['What made you smile today?', 'Who taught you to ride a bike?', 'Where next?']
 
@@ -79,8 +94,58 @@ const swipe = async (testId: string, translationX: number) => {
   await act(() => jest.advanceTimersByTime(50))
 }
 
+/** Finish the held animations; any step they start is held in turn. */
+const finishHeld = async () => {
+  await act(() => mockHeld.splice(0).forEach((finish) => finish(true)))
+  await act(() => jest.advanceTimersByTime(50))
+}
+
+type Node = ReturnType<typeof screen.getByText>
+
+const transformOf = (node: Node): Record<string, unknown> => {
+  const transform = resolvedStyle(node).transform
+  return Array.isArray(transform) ? Object.assign({}, ...transform) : {}
+}
+
+/** The nearest view around `text` that `match` picks out. */
+const around = (text: string, match: (node: Node) => boolean) => {
+  for (const leaf of screen.getAllByText(text)) {
+    for (let node: Node | null = leaf; node; node = node.parent) {
+      if (match(node)) return node
+    }
+  }
+  throw new Error(`nothing around "${text}" matches`)
+}
+
+const degrees = (transform: Record<string, unknown>) => Number.parseFloat(String(transform.rotateY))
+
+/** The screen side a held Full view step moves `text` toward: 1 right, -1 left. */
+const fullViewSide = (text: string) => {
+  const t = transformOf(
+    around(text, (node) => {
+      const keys = transformOf(node)
+      return 'translateX' in keys && 'rotateY' in keys
+    })
+  )
+  // A slide moves it sideways; a turn swings its face (negative rotateY swings it left).
+  return Math.sign(Number(t.translateX)) || Math.sign(degrees(t))
+}
+
+/** The screen side a held Card view move takes the Card face showing `text` toward. */
+const cardSide = (text: string, move: 'slide' | 'turn-down' | 'turn-up') => {
+  if (move === 'slide') {
+    const wrapper = around(text, (node) => resolvedStyle(node).zIndex === 300)
+    return Math.sign(Number(transformOf(wrapper).translateX))
+  }
+  // The face's rotateY ends at ±180 face-down (falling from ±360) or ±360 face-up (rising from ±180).
+  const face = degrees(transformOf(around(text, (node) => 'rotateY' in transformOf(node))))
+  return move === 'turn-up' ? Math.sign(face) : -Math.sign(face)
+}
+
 beforeEach(() => jest.useFakeTimers())
 afterEach(() => {
+  mockHolding = false
+  mockHeld.length = 0
   jest.useRealTimers()
   setUiLanguage('en')
 })
@@ -89,16 +154,22 @@ describe.each([
   ['English', 'en', 200],
   ['Hebrew', 'he', -200],
 ] as const)('%s', (_label, language, backX) => {
+  const fingerSide = Math.sign(backX)
   beforeEach(() => setUiLanguage(language))
 
-  describe.each(['slide', 'flip'])('%s', (animation) => {
+  describe.each(['slide', 'flip'] as const)('%s', (animation) => {
     beforeEach(() => mockCardAnimation.mockResolvedValue(animation))
 
-    it('Full screen: Back on the first Question goes forward; on the second it goes back', async () => {
+    it('Full screen: Back on the first Question goes forward the finger’s way; on the second it goes back', async () => {
       await renderPlayer('wh', 'q1')
+      mockHolding = true
       await swipe('question-pan', backX)
+      expect(fullViewSide(TEXTS[0])).toBe(fingerSide)
+      await finishHeld()
       expect(shown()).toBe(TEXTS[1])
       await swipe('question-pan', backX)
+      expect(fullViewSide(TEXTS[1])).toBe(fingerSide)
+      await finishHeld()
       expect(shown()).toBe(TEXTS[0])
     })
 
@@ -108,9 +179,48 @@ describe.each([
       expect(screen.queryByText(TEXTS[1])).toBeTruthy()
     })
 
-    it('Card: Back on the first Card puts it down; on the second it brings the first back', async () => {
+    it('Full screen: a fast second Back swipe that lands on the first Question goes forward', async () => {
+      await renderPlayer('wh', 'q2')
+      mockHolding = true
+      await swipe('question-pan', backX)
+      await swipe('question-pan', backX)
+      await finishHeld()
+      expect(fullViewSide(TEXTS[0])).toBe(fingerSide)
+      await finishHeld()
+      expect(shown()).toBe(TEXTS[1])
+    })
+
+    it('Full screen: fast Back swipes from the first Question go forward, then back', async () => {
+      await renderPlayer('wh', 'q1')
+      mockHolding = true
+      await swipe('question-pan', backX)
+      await swipe('question-pan', backX)
+      await finishHeld()
+      // Now on the second Question, going back.
+      expect(fullViewSide(TEXTS[1])).toBe(fingerSide)
+      await finishHeld()
+      expect(shown()).toBe(TEXTS[0])
+    })
+
+    it('Full screen: a fast second tap on the bar’s Back stops at the first Question', async () => {
+      await renderPlayer('wh', 'q2')
+      mockHolding = true
+      const back = screen.getByLabelText(translate('a11y.previousQuestion'))
+      await fireEvent.press(back)
+      await fireEvent.press(back)
+      await finishHeld()
+      await finishHeld()
+      expect(shown()).toBe(TEXTS[0])
+      expect(mockHeld).toHaveLength(0)
+    })
+
+    it('Card: Back on the first Card puts it down the finger’s way; on the second it brings the first back', async () => {
       await renderPlayer('pick', 'q1')
+      mockHolding = true
       await swipe('card-pan', backX)
+      expect(cardSide(TEXTS[0], animation === 'slide' ? 'slide' : 'turn-down')).toBe(fingerSide)
+      await finishHeld()
+      mockHolding = false
       expect(onDeck()).toBe(true)
       await fireEvent.press(screen.getByLabelText(translate('a11y.pickACard')))
       await act(() => jest.advanceTimersByTime(50))
@@ -119,12 +229,15 @@ describe.each([
       expect(shown()).toBe(TEXTS[0])
     })
 
-    it('Card: Back on the Deck before the first deal deals a Card', async () => {
+    it('Card: Back on the Deck before the first deal deals a Card, turning the finger’s way', async () => {
       await renderPlayer('pick')
       expect(onDeck()).toBe(true)
+      expect(shown()).toBeUndefined()
+      mockHolding = true
       await swipe('card-pan', backX)
+      expect(track).toHaveBeenCalledWith(expect.objectContaining({name: EVENTS.CARD_PICKED}))
       expect(onDeck()).toBe(false)
-      expect(shown()).toBeDefined()
+      expect(cardSide(shown()!, 'turn-up')).toBe(fingerSide)
     })
   })
 })
