@@ -15,7 +15,8 @@ const one = (value: string | string[] | undefined) =>
 /**
  * A store-screenshot frame's state off a play link (`lang`, `second`, `theme`, `tabletop`,
  * `sheet`, `bar`), written to the stores Settings writes; unknown values are ignored.
- * Only the play route calls it, and only in a capture build (`EXPO_PUBLIC_HIDE_STATUS_BAR`).
+ * Only the play route calls it, and only in a capture build (`EXPO_PUBLIC_HIDE_STATUS_BAR`) or the
+ * e2e gate's test build (`EXPO_PUBLIC_TEST_BUILD`).
  */
 export async function applyCaptureLink(
   deckSlug: string,

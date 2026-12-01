@@ -1,21 +1,16 @@
 ---
 export const prerender = false
 
-import {sendContactMessage} from '@whocards/emails/contact'
 import {logError} from '@whocards/observability'
 import {Icon} from 'astro-icon/components'
 import type {ZodIssue} from 'zod'
 import ContactForm from '~components/thanks/ContactForm.astro'
 import {FormSuccess} from '~components/thanks'
-import {
-  CONTACT_ABOUT,
-  contactAboutFrom,
-  contactPlatformFrom,
-  contactVersionFrom,
-} from '~constants/contact'
+import {contactAboutFrom, contactPlatformFrom, contactVersionFrom} from '~constants/contact'
 import {contactLinks} from '~constants/navigation'
 import {env} from '~env'
 import {Layout} from '~layouts'
+import {submitContact} from '~server/contact'
 import {TURNSTILE_ACTION, turnstileErrorFor, verifyTurnstile} from '~server/turnstile'
 import {contactMessageSchema} from '~utils/schemas'
 
@@ -56,18 +51,8 @@ if (Astro.request.method === 'POST') {
         errors = Object.fromEntries(
           parsed.error.issues.map((issue) => [String(issue.path[0]), issue])
         )
-      } else if (!env.RESEND_API_KEY) {
-        logError('contact: RESEND_API_KEY not configured')
-        serverError =
-          'Our contact system is temporarily unavailable. Please email us directly at hello@whocards.cc.'
       } else {
-        const {error} = await sendContactMessage({
-          apiKey: env.RESEND_API_KEY,
-          from: env.RESEND_FROM_EMAIL,
-          to: 'hello@whocards.cc',
-          ...parsed.data,
-          about: CONTACT_ABOUT[parsed.data.about],
-        })
+        const {error} = await submitContact(parsed.data, Astro.locals)
 
         if (error) {
           logError('contact: resend error', error)
