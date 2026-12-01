@@ -31,6 +31,18 @@ with `buildAppStoreUrl` / `buildPlayStoreUrl` from `@whocards/app-store`, which 
 source of truth for the App Store id and Android package (also consumed by the website). To iterate
 on the template's copy without setting these, use `email:dev`, which renders `PreviewProps` instead.
 
+## Start a new email
+
+1. Copy `src/templates/starter.tsx`. It uses the shell every email shares: the WHO?CARDS logo, a
+   hero image, the body blocks from `src/components/blocks.tsx`, one `EmailAction` and the footer.
+2. Make the hero: `pnpm email:hero <name> "I need your help" "*for 14* _days_"` writes
+   `apps/website/public/email/<name>-hero.png` in Aptly on the maze texture. `*word*` is yellow,
+   `_word_` is violet. It needs Google Chrome installed.
+3. Write the plain-text twin next to the component and render both from `scripts/render.tsx`.
+
+Images load from `https://whocards.cc/email/`, so they show once the website deploys. Gmail can't
+load Aptly, which is why the headline is an image; keep everything essential in live text.
+
 ## Resend configuration
 
 Add these values to the repository's uncommitted `.env` file:

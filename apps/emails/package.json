@@ -13,6 +13,7 @@
     "dev": "email dev --dir src/templates",
     "export": "email export --dir src/templates --outDir dist",
     "render": "pnpm with-env tsx scripts/render.tsx",
+    "hero": "tsx scripts/hero.ts",
     "test-send": "pnpm with-env tsx scripts/send-test.tsx",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -29,6 +30,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
