@@ -10,8 +10,7 @@ import EmailForm from '~components/thanks/EmailForm.astro'
 import {contactLinks} from '~constants/navigation'
 import {env} from '~env'
 import {Layout} from '~layouts'
-import {insertUser} from '~server/db'
-import {createContactSheetRow} from '~server/gsheet'
+import {submitCardRequest} from '~server/card-request'
 import {TURNSTILE_ACTION, turnstileErrorFor, verifyTurnstile} from '~server/turnstile'
 import {cardRequestSchema} from '~utils/schemas'
 
@@ -46,31 +45,7 @@ if (Astro.request.method === 'POST') {
         parsed.error.issues.map((issue) => [String(issue.path[0]), issue])
       )
     } else if (parsed?.success) {
-      const request = parsed.data
-
-      await insertUser({
-        name: request.name,
-        email: request.email,
-        newsletter: request.newsletter ?? false,
-      })
-
-      await createContactSheetRow({
-        name: request.name,
-        email: request.email,
-        newsletter: request.newsletter ?? false,
-        requestType: 'cards',
-        quantity: request.quantity,
-        organization: request.organization,
-        phone: request.phone,
-        address: request.address,
-        address2: request.address2,
-        zip: request.zip,
-        city: request.city,
-        region: request.region,
-        country: request.country,
-        message: request.message,
-      })
-
+      await submitCardRequest(parsed.data, Astro.locals)
       confirmed = true
     }
   } catch (error) {

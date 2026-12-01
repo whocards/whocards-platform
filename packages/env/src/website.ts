@@ -15,6 +15,8 @@ export function createWebsiteEnv(runtimeEnv: RuntimeEnv) {
       ...resendConsentSchema,
       CONTEXT: z.string().optional(),
       CONTACTS_SHEET_URL: z.string().min(1),
+      // Avi's intake inbox: each form submission emails it one line per field. Unset sends nothing.
+      INTAKE_EMAIL: z.email().optional(),
       // Android Closed Test links used by /android-testers and tester lifecycle emails.
       ANDROID_TESTER_SIGNUP_URL: z.url().optional(),
       ANDROID_TESTER_GROUP_URL: z.url().optional(),
