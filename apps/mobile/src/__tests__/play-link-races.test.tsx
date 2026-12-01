@@ -102,6 +102,41 @@ it('a view=card link during the Card → Full morph lands in Card view', async (
   expect(screen.getByTestId('pick-stage')).toBeTruthy()
 })
 
+it('a view=card link as the Card → Full morph lands stays in Card view', async () => {
+  await renderCardView()
+  await act(async () => openLink('mobile://play/test?view=full'))
+  const toFull = held!.splice(0)
+  expect(toFull.length).toBeGreaterThan(0)
+
+  // The Full morph's worklet already finished; its JS commit arrives after the Card link.
+  await act(async () => openLink('mobile://play/test?view=card'))
+  await deliver([], [...toFull, ...held!.splice(0)])
+
+  expect(screen.getByTestId('pick-stage')).toBeTruthy()
+})
+
+it('a view=full link as the Full → Card morph lands keeps morphing to Full', async () => {
+  await renderCardView()
+  await act(async () => openLink('mobile://play/test?view=full'))
+  await deliver([], held!.splice(0))
+  expect(screen.queryByTestId('pick-stage')).toBeNull()
+
+  await act(async () => openLink('mobile://play/test?view=card'))
+  const toCard = held!.splice(0)
+  expect(toCard.length).toBeGreaterThan(0)
+
+  // The Card morph's worklet already finished; its JS commit arrives after the Full link.
+  await act(async () => openLink('mobile://play/test?view=full'))
+  const toFull = held!.splice(0)
+  await deliver([], toCard)
+  expect(screen.getByTestId('pick-stage', {includeHiddenElements: true}).props.pointerEvents).toBe(
+    'none'
+  )
+
+  await deliver([], toFull)
+  expect(screen.queryByTestId('pick-stage')).toBeNull()
+})
+
 it("a Card move cancelled by a warm link can't release the next move", async () => {
   await renderCardView()
 
