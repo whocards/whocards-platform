@@ -27,6 +27,8 @@ module.exports = {
     '/node_modules/react-native-reanimated/plugin/',
     '/node_modules/@react-native/babel-preset/',
   ],
+  // scripts/*.test.mjs are node:test files, run by `node --test` in CI.
+  testPathIgnorePatterns: ['/node_modules/', '\\.test\\.mjs$'],
   globalSetup: '<rootDir>/jest.global-setup.js',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   moduleNameMapper: {

@@ -26,7 +26,5 @@ WhoCards 支援 14 種語言，包含希伯來文的由右至左排版，整個 
 
 不需註冊帳號。沒有廣告。不跨 App 追蹤。不販售資料。我們只收集營運與改善 WhoCards 所需的必要資訊：匿名的裝置識別碼、問題使用紀錄，以及注重隱私的產品分析。
 
-WhoCards 由總部位於瑞士的文化協會 Alles ist Dialog 製作。
-
 有問題嗎？hello@whocards.cc
 隱私權政策：https://whocards.cc/legal/pp

@@ -5,6 +5,7 @@ Metadata only: EAS still builds, uploads and submits every binary. Every run is 
 
 ```sh
 pnpm -F mobile store:check                              # build + limit-check the tree, no keys needed
+pnpm -F mobile store:status                             # read only: versions, screenshot sets, What to Test, copyright, alpha version codes; not during an Android upload (Play allows one open edit)
 pnpm -F mobile store:ios                                # dry run: checks the key, lists the locales an upload adds
 pnpm -F mobile store:ios upload:true version:1.1.0 only:text   # full listing per language; version: when none is editable
 pnpm -F mobile store:android upload:true only:text      # release notes on the alpha release, full listing per language
@@ -56,6 +57,7 @@ Listing files: `subtitle.txt`, `keywords.txt`, `promotional_text.txt`, `descript
 - `upload:true`: `deliver` with `skip_binary_upload`, `submit_for_review: false`, `automatic_release: false`. It opens an HTML preview and asks before uploading.
 - Edits the version in "Prepare for Submission"; `version:1.1.0` creates or renames it first.
 - Text per listed locale: `name.txt` (WhoCards), `subtitle.txt`, `keywords.txt`, `description.txt`, `promotional_text.txt`, `release_notes.txt`, `support_url.txt` (https://whocards.cc/contact), `marketing_url.txt` (https://whocards.cc), `privacy_url.txt` (https://whocards.cc/legal/pp, the live en-US value; App Information needs one per localization). Name, subtitle and privacy URL sit on App Information, the rest on the version. The constants are in `CONSTANTS` in `store-metadata.js`, not in `copy/`.
+- TestFlight **What to Test**: after the text, each locale's `release_notes.txt` goes on the newest build of that version (4000 characters, the same limit as the notes). Skipped with a warning when the version has no build yet, and with `only:screenshots`.
 - Screenshots: `overwrite_screenshots: true`, so each locale with screenshots loses its old ones first. Sources: `<store-assets>/framed/iphone-6.5` (6.5" slot, 1284×2778) and `<store-assets>/framed/iphone-duo` (1398×2034 folded, 2853×2007 open; deliver 2.242 maps both to `APP_IPHONE_DUO`).
 
 ### `fastlane android metadata` (`supply`)
@@ -97,7 +99,7 @@ English is read from the device folder's root or its `en/` subfolder.
 | sr    | (none)    | sr    |
 | zh    | zh-Hant   | zh-TW |
 
-The app's `zh` is Traditional Chinese, so it maps to the Traditional locales. `docs/mobile/store-listing.md` plans `zh-Hans`; no Simplified text exists.
+The app's `zh` is Traditional Chinese, so it maps to the Traditional locales. No Simplified text exists.
 
 ## Copy files
 

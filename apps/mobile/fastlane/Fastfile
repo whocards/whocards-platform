@@ -1,9 +1,14 @@
 # Store metadata only: listing text, release notes and screenshots. EAS uploads and submits every binary.
 # Dry run by default; upload:true writes to the store. How-to: fastlane/README.md.
+require "open3"
 skip_docs # keeps fastlane from overwriting fastlane/README.md
 
 MOBILE = File.expand_path("..", __dir__)
-OUT = File.join(`#{MOBILE}/scripts/store-assets-dir.sh`.strip, "fastlane")
+# No shell: a checkout path with a space must not split.
+helper = File.join(MOBILE, "scripts/store-assets-dir.sh")
+assets, status = Open3.capture2([helper, helper])
+UI.user_error!("scripts/store-assets-dir.sh failed") unless status.success?
+OUT = File.join(assets.strip, "fastlane")
 
 def env!(name)
   value = ENV[name].to_s
@@ -27,7 +32,7 @@ def prepare(options)
 end
 
 platform :ios do
-  desc "App Store Connect: full listing per listed language, screenshots. Options: upload:true only:text|screenshots version:X.Y.Z"
+  desc "App Store Connect: full listing per listed language, screenshots, TestFlight What to Test. Options: upload:true only:text|screenshots version:X.Y.Z"
   lane :metadata do |options|
     only, upload = prepare(options)
     app_store_connect_api_key(
@@ -62,7 +67,64 @@ platform :ios do
       automatic_release: false,
       run_precheck_before_submit: false,
     )
+    next if only == "screenshots"
+    # TestFlight's What to Test: the same notes, on the newest build of the version being edited.
+    app = Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier))
+    version = options[:version] || app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)&.version_string
+    build = version && Spaceship::ConnectAPI::Build.all(app_id: app.id, version: version.to_s, sort: "-uploadedDate", limit: 1).first
+    unless build
+      UI.important("No TestFlight build of #{version || "an editable version"} yet: What to Test not set.")
+      next
+    end
+    have = build.get_beta_build_localizations.to_h { |localization| [localization.locale, localization.id] }
+    Dir.glob(File.join(OUT, "ios/metadata/*/release_notes.txt")).sort.each do |file|
+      locale = File.basename(File.dirname(file))
+      notes = {whatsNew: File.read(file).strip}
+      if have[locale]
+        Spaceship::ConnectAPI.patch_beta_build_localizations(localization_id: have[locale], attributes: notes)
+      else
+        Spaceship::ConnectAPI.post_beta_build_localizations(build_id: build.id, attributes: notes.merge(locale: locale))
+      end
+    end
+    UI.success("What to Test set on build #{build.version} of #{version}.")
   end
+end
+
+# Read only: reads both stores and writes nothing (Play's edit is opened and deleted, never committed).
+lane :status do
+  app_store_connect_api_key(
+    key_id: env!("ASC_API_KEY_ID"),
+    issuer_id: env!("ASC_API_ISSUER_ID"),
+    key_filepath: file!("ASC_API_KEY_PATH"),
+  )
+  app = Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier))
+  UI.user_error!("This key cannot see the app on App Store Connect") unless app
+  ios = Spaceship::ConnectAPI::Platform::IOS
+  live = app.get_live_app_store_version(platform: ios)
+  edit = app.get_edit_app_store_version(platform: ios)
+  lines = ["App Store"]
+  lines << "  live:     #{live ? "#{live.version_string} (#{live.app_version_state})" : "none"}"
+  lines << "  editable: #{edit ? "#{edit.version_string} (#{edit.app_version_state})" : "none"}"
+  shown = edit || live
+  if shown
+    lines << "  copyright (#{shown.version_string}): #{shown.copyright || "not set"}"
+    lines << "  screenshot sets (#{shown.version_string}):"
+    shown.get_app_store_version_localizations.sort_by(&:locale).each do |localization|
+      sets = localization.get_app_screenshot_sets.map { |set| "#{set.screenshot_display_type} x#{set.app_screenshots&.size || 0}" }
+      lines << "    #{localization.locale}: #{sets.empty? ? "none" : sets.sort.join(", ")}"
+    end
+    # Build.all follows every page; one page of one build is enough.
+    build = Spaceship::ConnectAPI.get_builds(filter: {app: app.id, "preReleaseVersion.version" => shown.version_string}, includes: Spaceship::ConnectAPI::Build::ESSENTIAL_INCLUDES, sort: "-uploadedDate", limit: 1).to_models.first
+    lines << "  What to Test (newest #{shown.version_string} build: #{build&.version || "none"}):"
+    (build&.get_beta_build_localizations || []).sort_by(&:locale).each do |localization|
+      notes = localization.whats_new.to_s.strip
+      lines << "    #{localization.locale}: #{notes.empty? ? "(empty)" : notes.lines.first.strip[0, 70]}"
+    end
+  end
+  codes = google_play_track_version_codes(track: "alpha", json_key: file!("PLAY_SERVICE_ACCOUNT_JSON_PATH"))
+  lines << "Google Play"
+  lines << "  alpha version codes: #{codes.empty? ? "none" : codes.sort.join(", ")}"
+  puts lines.join("\n")
 end
 
 # supply saves a listing for every locale folder, so a release-notes-only one would become an empty Play listing.
