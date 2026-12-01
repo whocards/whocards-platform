@@ -12,7 +12,7 @@ export function EmailParagraph({children}: Children) {
 /** The one primary action of an email. */
 export function EmailAction({children, href}: Children & Readonly<{href: string}>) {
   return (
-    <Section style={{margin: '30px 0', textAlign: 'center'}}>
+    <Section style={{margin: '26px 0 30px'}}>
       <BrandButton href={href}>{children}</BrandButton>
     </Section>
   )
@@ -58,7 +58,7 @@ const paragraph = {
   margin: '0 0 18px',
 }
 const asideTitle = {
-  color: emailBrand.colors.accent,
+  color: emailBrand.colors.ink,
   fontSize: '15px',
   fontWeight: 700,
   lineHeight: '22px',

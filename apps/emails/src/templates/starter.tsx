@@ -1,4 +1,4 @@
-// Copy this file to start a new email. Hero: `pnpm email:hero <name> "<line>" "*yellow* _violet_"`.
+// Copy this file to start a new email. Hero: `pnpm email:hero <name> --card "<Question>"`.
 import {
   EmailAction,
   EmailAside,
@@ -13,7 +13,7 @@ export type StarterProps = Readonly<{actionUrl: string; detailUrl: string}>
 
 export const starterSubject = 'A question, not a headline'
 export const starterPreview = 'One line that finishes the subject. Under 90 characters.'
-const heading = 'The headline lives in the hero image'
+const heading = 'What would you ask the reader?'
 
 const body = [
   'Say why you are writing in one or two sentences. One email, one ask.',
@@ -24,7 +24,10 @@ const closing = 'Thanks,'
 
 export function StarterEmail({actionUrl, detailUrl}: StarterProps) {
   return (
-    <EmailShell hero={{file: 'starter-hero.png', alt: heading}} preview={starterPreview}>
+    <EmailShell
+      hero={{file: 'starter-hero.png', alt: heading, height: 360}}
+      preview={starterPreview}
+    >
       {body.map((line) => (
         <EmailParagraph key={line}>{line}</EmailParagraph>
       ))}

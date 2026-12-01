@@ -35,9 +35,11 @@ on the template's copy without setting these, use `email:dev`, which renders `Pr
 
 1. Copy `src/templates/starter.tsx`. It uses the shell every email shares: the WHO?CARDS logo, a
    hero image, the body blocks from `src/components/blocks.tsx`, one `EmailAction` and the footer.
-2. Make the hero: `pnpm email:hero <name> "I need your help" "*for 14* _days_"` writes
-   `apps/website/public/email/<name>-hero.png` in Aptly on the maze texture. `*word*` is yellow,
-   `_word_` is violet. It needs Google Chrome installed.
+2. Make the hero. `pnpm email:hero <name> --card "Could you draw a few Cards for me?"` puts the
+   email's one question on a WhoCard lying on a deck (height 360). For a poster-style headline,
+   `pnpm email:hero <name> "Fourteen days," "*a few good* _Questions_"` sets it in Aptly on the maze
+   (height 300; `*word*` is yellow, `_word_` is violet). Both write
+   `apps/website/public/email/<name>-hero.png` and need Google Chrome installed.
 3. Write the plain-text twin next to the component and render both from `scripts/render.tsx`.
 
 Images load from `https://whocards.cc/email/`, so they show once the website deploys. Gmail can't

@@ -12,7 +12,8 @@ import {
 
 import {emailBrand} from '../brand'
 
-type Hero = Readonly<{file: string; alt: string}>
+/** Height in CSS px at 600 wide: 360 for a Card, 300 for a headline. */
+type Hero = Readonly<{file: string; alt: string; height: number}>
 
 export function EmailShell({
   children,
@@ -46,30 +47,32 @@ export function EmailShell({
               width="160"
             />
           </Section>
+          {hero && (
+            <Img
+              alt={hero.alt}
+              height={hero.height}
+              src={emailBrand.assetUrl(hero.file)}
+              style={{
+                borderRadius: '24px',
+                color: emailBrand.colors.ink,
+                display: 'block',
+                marginBottom: '16px',
+                fontSize: '28px',
+                fontWeight: 800,
+                height: 'auto',
+                maxWidth: '100%',
+              }}
+              width="600"
+            />
+          )}
           <Section
             style={{
               backgroundColor: emailBrand.colors.card,
               borderRadius: '24px',
+              padding: '32px 28px',
             }}
           >
-            {hero && (
-              <Img
-                alt={hero.alt}
-                height="300"
-                src={emailBrand.assetUrl(hero.file)}
-                style={{
-                  borderRadius: '24px 24px 0 0',
-                  color: emailBrand.colors.ink,
-                  display: 'block',
-                  fontSize: '28px',
-                  fontWeight: 800,
-                  height: 'auto',
-                  maxWidth: '100%',
-                }}
-                width="600"
-              />
-            )}
-            <Section style={{padding: '32px 28px'}}>{children}</Section>
+            {children}
           </Section>
           <Text
             style={{

@@ -15,10 +15,10 @@ export type AndroidTesterRetestProps = Readonly<{
   signupUrl: string
 }>
 
-export const androidTesterRetestSubject = 'Could you draw a few Cards for me?'
+export const androidTesterRetestSubject = 'A tiny favor for WhoCards on Android'
 export const androidTesterRetestPreview =
   'Google wants 14 days of real testers opening WhoCards. The clock starts again now.'
-const heading = 'Fourteen days, a few good Questions'
+const heading = 'Could you draw a few Cards for me?'
 
 const intro = [
   'I know WhoCards is about putting the phone down, but Google only lets it out to everyone on Android after 14 days of real testers using it. The first round was too quiet, so I’m back at day one.',
@@ -38,7 +38,7 @@ export function AndroidTesterRetestEmail({
 }: AndroidTesterRetestProps) {
   return (
     <EmailShell
-      hero={{file: 'android-tester-retest-hero.png', alt: heading}}
+      hero={{file: 'android-tester-retest-hero.png', alt: heading, height: 360}}
       preview={androidTesterRetestPreview}
     >
       {intro.map((line) => (
