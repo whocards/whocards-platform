@@ -13,7 +13,7 @@ A new worktree runs `pnpm wt:setup`: it copies the main checkout's `.env`, symli
 
 ## Env files
 
-- `.env`: local dev. `DB_URL` is the Docker Postgres `whocards-pg` on `localhost:5435`.
+- `.env`: local dev. `DB_URL` is the Docker Postgres `whocards-pg` on `localhost:5436`, db `whocards`; `.env.prod` holds the prod values.
 - `.env.prod`: production, used only with `ENV=prod pnpm …`, by a person.
 - `.env.preview`: the Neon preview branch, for pushing schema to it: `ENV=preview pnpm --filter app db:push`.
 - `.env.example` lists every variable and which app needs it.
