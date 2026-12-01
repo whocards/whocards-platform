@@ -4,7 +4,6 @@ import {createContactSheetRow} from '~server/gsheet'
 import {notifyIntake} from '~server/intake'
 import type {cardRequestSchema} from '~utils/schemas'
 
-/** /request-cards' writes: the user row, the sheet row, then the intake email. */
 export const submitCardRequest = async (
   {privacy: _privacy, ...request}: z.infer<typeof cardRequestSchema>,
   locals?: App.Locals

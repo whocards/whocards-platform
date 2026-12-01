@@ -12,7 +12,6 @@ export type IntakeFields = Readonly<
 
 const oneLine = (value: string) => value.replaceAll(/\s+/g, ' ').trim()
 
-/** `name:`, `email:`, the other fields, `link:`, then `message:` last; empty fields are left out. */
 export const intakeEmail = (
   kind: IntakeKind,
   {name, email, link, message, ...rest}: IntakeFields
@@ -28,7 +27,7 @@ export const intakeEmail = (
   }
 }
 
-const send = async (kind: IntakeKind, fields: IntakeFields) => {
+const sendIntake = async (kind: IntakeKind, fields: IntakeFields) => {
   if (!env.INTAKE_EMAIL) return
   try {
     const {error} = await new Resend(env.RESEND_API_KEY).emails.send({
@@ -42,16 +41,13 @@ const send = async (kind: IntakeKind, fields: IntakeFields) => {
   }
 }
 
-/**
- * Tell Avi's intake inbox about a form submission. Never rejects and the form never waits on it;
- * on Netlify, waitUntil keeps the function alive until the send settles.
- */
+// Never rejects; waitUntil keeps the Netlify function alive until the send settles.
 export const notifyIntake = (
   kind: IntakeKind,
   fields: IntakeFields,
   locals?: App.Locals
 ): Promise<void> => {
-  const sent = send(kind, fields)
+  const sent = sendIntake(kind, fields)
   locals?.netlify?.context.waitUntil(sent)
   return sent
 }
