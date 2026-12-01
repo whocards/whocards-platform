@@ -1,11 +1,25 @@
-import {Body, Container, Head, Html, Link, Preview, Section, Text} from '@react-email/components'
+import {
+  Body,
+  Container,
+  Head,
+  Html,
+  Img,
+  Link,
+  Preview,
+  Section,
+  Text,
+} from '@react-email/components'
 
 import {emailBrand} from '../brand'
 
+/** Height in CSS px at 600 wide: 360 for a Card, 300 for a headline. */
+type Hero = Readonly<{file: string; alt: string; height: number}>
+
 export function EmailShell({
   children,
+  hero,
   preview,
-}: Readonly<{children: React.ReactNode; preview: string}>) {
+}: Readonly<{children: React.ReactNode; hero?: Hero; preview: string}>) {
   return (
     <Html lang="en">
       <Head />
@@ -20,19 +34,37 @@ export function EmailShell({
       >
         <Container style={{margin: '0 auto', maxWidth: '600px'}}>
           <Section style={{padding: '8px 8px 24px'}}>
-            <Text
+            <Img
+              alt="WhoCards"
+              height="31"
+              src={emailBrand.assetUrl('logo.png')}
               style={{
                 color: emailBrand.colors.accent,
-                fontFamily: emailBrand.fonts.title,
-                fontSize: '24px',
+                display: 'block',
+                fontSize: '22px',
                 fontWeight: 800,
-                letterSpacing: '-0.5px',
-                margin: 0,
               }}
-            >
-              WhoCards<span style={{color: emailBrand.colors.secondaryAccent}}>?</span>
-            </Text>
+              width="160"
+            />
           </Section>
+          {hero && (
+            <Img
+              alt={hero.alt}
+              height={hero.height}
+              src={emailBrand.assetUrl(hero.file)}
+              style={{
+                borderRadius: '24px',
+                color: emailBrand.colors.ink,
+                display: 'block',
+                marginBottom: '16px',
+                fontSize: '28px',
+                fontWeight: 800,
+                height: 'auto',
+                maxWidth: '100%',
+              }}
+              width="600"
+            />
+          )}
           <Section
             style={{
               backgroundColor: emailBrand.colors.card,
