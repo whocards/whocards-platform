@@ -668,12 +668,20 @@ export const UnifiedPlayer = ({
   // --- Game switch (GPU-only, zero unmount, zero fade!) ---
   // The Game being switched to: Pick → Full commits `game` only when its morph lands.
   const gameTargetRef = useRef(game)
+  const switchCountRef = useRef(0)
   const switchGameTo = useCallback(
     (nextGame: GameId) => {
       if (nextGame === gameTargetRef.current) return
       gameTargetRef.current = nextGame
+      const switchId = ++switchCountRef.current
       setIsMorphing(true)
       onChangeGame?.(nextGame)
+      const finish = () => {
+        // A switch asked for after this morph's worklet finished owns the stage, and its own morph clears isMorphing.
+        if (switchCountRef.current !== switchId) return
+        setGame(nextGame)
+        setIsMorphing(false)
+      }
       if (nextGame === 'pick') {
         dispatch({type: 'switch_game', to: 'pick'})
         setGame('pick')
@@ -688,7 +696,7 @@ export const UnifiedPlayer = ({
             },
             (finished) => {
               'worklet'
-              if (finished) runOnJS(setIsMorphing)(false)
+              if (finished) runOnJS(finish)()
             }
           )
         )
@@ -702,10 +710,6 @@ export const UnifiedPlayer = ({
           cardFlip.set(1)
         }
         dragX.set(0)
-        const finish = () => {
-          setGame('wh')
-          setIsMorphing(false)
-        }
         morph.set(
           withTiming(
             0,
@@ -715,7 +719,6 @@ export const UnifiedPlayer = ({
             },
             (finished) => {
               'worklet'
-              // A link back to Card view mid-morph replaces this one, which must not commit Full.
               if (finished) runOnJS(finish)()
             }
           )

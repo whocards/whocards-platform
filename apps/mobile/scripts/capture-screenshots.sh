@@ -38,6 +38,8 @@ ASSETS="$(scripts/store-assets-dir.sh)"
 STORE_LANG="${STORE_LANG:-}"
 PASSES="${PASSES:-1}"
 FRAMES=(01-card 02-bilingual 03-tabletop 04-share)
+# The state dir scripts/e2e.mjs uses, so the session close below reaches the same daemon.
+export AGENT_DEVICE_STATE_DIR="${AGENT_DEVICE_STATE_DIR:-$HOME/.agent-device-whocards}"
 AGENT_DEVICE="$(cd -P node_modules/@e2e-dev/mobile && cd ../.. && pwd)/agent-device/bin/agent-device.mjs"
 
 # Apple-accepted portrait pixel sizes per known App Store slot folder name. A folder
