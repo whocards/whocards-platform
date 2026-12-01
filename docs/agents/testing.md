@@ -26,7 +26,7 @@ Astro's dev toolbar intercepts clicks in the local SSR suite (Share tests), not 
   - The WhoCards Duo foldable, for manual checks: `simlock lease --platform android --baseline whocards-duo` (matches the `WhoCards_Duo` AVD; `simlock baseline list` shows its spec). A bare `--device "Pixel 9 Pro Fold"` gets the newest Android instead. Never point e2e or capture at a lease: they boot `WhoCards_Duo` themselves and find it by its AVD name (`emulatorSerial` in `devices.mjs`), and keep that match. A lease is named `simlock` on simlock's own adb server, so it can't match. Baselines are per machine; if `whocards-duo` is missing, lease `--device "Pixel 9 Pro Fold" --os 35`, then `simlock baseline save whocards-duo --lease <id>`.
   - The iPhone Duo leases folded. `agent-device fold open` unfolds it, and it opens in landscape: `agent-device orientation portrait`. The first fold after boot can time out; retry once.
   - agent-device screenshots leave out native alerts (the daily-question prompt), which still swallow every tap. Check `snapshot -i` for a `window` before concluding a tap does nothing.
-  - A link's `lang` changes the Question's Language, not the app's words; set the UI Language in Settings.
+  - In a store or dev build a link's `lang` changes the Question's Language, not the app's words; set the UI Language in Settings. A test build (`EXPO_PUBLIC_TEST_BUILD=true`) takes the whole state off the link (README, capture links).
 
 ## Review bots
 
