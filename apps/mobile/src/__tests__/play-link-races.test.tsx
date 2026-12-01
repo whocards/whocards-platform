@@ -137,6 +137,30 @@ it('a view=full link as the Full → Card morph lands keeps morphing to Full', a
   expect(screen.queryByTestId('pick-stage')).toBeNull()
 })
 
+it('an old Card commit held across Full → Card links keeps the newest Card morph going', async () => {
+  await renderCardView()
+  await act(async () => openLink('mobile://play/test?view=full'))
+  await deliver([], held!.splice(0))
+  expect(screen.queryByTestId('pick-stage')).toBeNull()
+
+  await act(async () => openLink('mobile://play/test?view=card'))
+  const oldCard = held!.splice(0)
+  expect(oldCard.length).toBeGreaterThan(0)
+
+  // The first Card morph's worklet already finished; its JS commit arrives after both links.
+  await act(async () => openLink('mobile://play/test?view=full'))
+  const toFull = held!.splice(0)
+  await act(async () => openLink('mobile://play/test?view=card'))
+  const newCard = held!.splice(0)
+  await deliver(toFull, oldCard)
+  expect(screen.getByTestId('pick-stage', {includeHiddenElements: true}).props.pointerEvents).toBe(
+    'none'
+  )
+
+  await deliver([], newCard)
+  expect(screen.getByTestId('pick-stage')).toBeTruthy()
+})
+
 it("a Card move cancelled by a warm link can't release the next move", async () => {
   await renderCardView()
 

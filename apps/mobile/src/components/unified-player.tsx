@@ -668,15 +668,17 @@ export const UnifiedPlayer = ({
   // --- Game switch (GPU-only, zero unmount, zero fade!) ---
   // The Game being switched to: Pick → Full commits `game` only when its morph lands.
   const gameTargetRef = useRef(game)
+  const switchCountRef = useRef(0)
   const switchGameTo = useCallback(
     (nextGame: GameId) => {
       if (nextGame === gameTargetRef.current) return
       gameTargetRef.current = nextGame
+      const switchId = ++switchCountRef.current
       setIsMorphing(true)
       onChangeGame?.(nextGame)
       const finish = () => {
         // A switch asked for after this morph's worklet finished owns the stage, and its own morph clears isMorphing.
-        if (gameTargetRef.current !== nextGame) return
+        if (switchCountRef.current !== switchId) return
         setGame(nextGame)
         setIsMorphing(false)
       }
