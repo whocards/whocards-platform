@@ -1,11 +1,15 @@
-/** Capture links: a play link's frame state, applied only in a store-screenshot build. */
+/** Capture links: a play link's frame state, applied only in a store-screenshot or e2e test build. */
 import React from 'react'
 import {act, render} from '@testing-library/react-native'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 )
-const mockEnv = {EXPO_PUBLIC_HIDE_STATUS_BAR: true, EXPO_PUBLIC_WEB_URL: 'https://whocards.cc'}
+const mockEnv = {
+  EXPO_PUBLIC_HIDE_STATUS_BAR: true,
+  EXPO_PUBLIC_TEST_BUILD: false,
+  EXPO_PUBLIC_WEB_URL: 'https://whocards.cc',
+}
 jest.mock('@/env', () => ({
   get env() {
     return mockEnv
@@ -44,6 +48,7 @@ const player = () => mockPlayerProps.mock.lastCall?.[0]
 
 beforeEach(async () => {
   mockEnv.EXPO_PUBLIC_HIDE_STATUS_BAR = true
+  mockEnv.EXPO_PUBLIC_TEST_BUILD = false
   mockPlayerProps.mockClear()
   await AsyncStorage.clear()
   setUiLanguage('en')
@@ -88,6 +93,16 @@ it('a normal build ignores every capture parameter', async () => {
   // The link's lang still picks the Question's Language, as it always has.
   expect(player()).toMatchObject({startId: '1', startLanguage: 'he', capture: {bar: false}})
   expect(player().capture.sheet).toBeUndefined()
+})
+
+it('a test build takes the link state and pins the toolbar, without a bar parameter', async () => {
+  mockEnv.EXPO_PUBLIC_HIDE_STATUS_BAR = false
+  mockEnv.EXPO_PUBLIC_TEST_BUILD = true
+  await open(FRAME)
+
+  expect(getUiLanguage()).toBe('he')
+  expect(await getStoredTheme()).toBe('dark')
+  expect(player().capture).toEqual({sheet: undefined, bar: true})
 })
 
 it('unknown values are ignored', async () => {

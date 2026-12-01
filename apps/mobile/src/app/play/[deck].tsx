@@ -37,13 +37,15 @@ export default function PlayScreen() {
     void getStoredGame().then(setInitialGame)
   }, [initialGame])
 
-  // A capture build holds the player until the link's frame state is stored, so the Card never shows the old one.
+  // A capture or test build holds the player until the link's state is stored, so the Card never shows the old one.
   const [capture, setCapture] = useState<Capture | null>(() =>
-    env.EXPO_PUBLIC_HIDE_STATUS_BAR ? null : {bar: false}
+    env.EXPO_PUBLIC_HIDE_STATUS_BAR || env.EXPO_PUBLIC_TEST_BUILD ? null : {bar: false}
   )
   useEffect(() => {
     if (capture || !deck) return
-    void applyCaptureLink(deck.slug, deck.languages, params).then(setCapture)
+    void applyCaptureLink(deck.slug, deck.languages, params).then((link) =>
+      setCapture(env.EXPO_PUBLIC_TEST_BUILD ? {...link, bar: true} : link)
+    )
   }, [capture, deck, params])
 
   if (!deck) {
