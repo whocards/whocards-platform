@@ -11,7 +11,7 @@ pnpm -F mobile e2e --changed           # the flows that cover what changed since
 SHOTS_DIR=/tmp/shots pnpm -F mobile e2e   # also save each flow's last screen as <flow>.png
 ```
 
-`scripts/e2e.mjs` creates, boots and (iOS) slims the device with simslim first (`apps/mobile/simslim.json`), then runs `e2e run --target ios|android` on it. Devices boot without a window and a script shuts down what it booted; `SHOW_DEVICE=1` opens a window and leaves the device running. The app must already be installed: `pnpm release:check` builds and installs a Release one (see below). Reports land in `apps/mobile/.e2e/`. agent-device runs from its own state dir, `~/.agent-device-whocards` (or `AGENT_DEVICE_STATE_DIR`): a newer daemon another tool starts in the shared `~/.agent-device` makes this client refuse to run. The daemon stops itself after 5 idle minutes.
+`scripts/e2e.mjs` creates, boots and (iOS) slims the device with simslim first (`apps/mobile/simslim.json`), then runs `e2e run --target ios|android` on it. Devices boot without a window and a script shuts down what it booted; `SHOW_DEVICE=1` opens a window and leaves the device running. The app must already be installed: `pnpm release:check` builds and installs a Release one (see below). Reports land in `apps/mobile/.e2e/`. agent-device runs from its own state dir, `~/.agent-device-whocards` (or `AGENT_DEVICE_STATE_DIR`): a newer daemon another tool starts in the shared `~/.agent-device` makes this client refuse to run.
 
 ## Flows
 
