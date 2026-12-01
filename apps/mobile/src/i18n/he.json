@@ -41,6 +41,9 @@
   "settings.cardAnimation": "אנימציית קלפים",
   "settings.slide": "החלקה",
   "settings.flip": "היפוך",
+  "settings.swipe": "הקלף הבא",
+  "settings.swipeLeft": "שמאלה ←",
+  "settings.swipeRight": "→ ימינה",
   "share.title": "שיתוף",
   "share.link": "שיתוף קישור",
   "share.ask": "לשאול מישהו",
@@ -63,5 +66,7 @@
   "error.body": "אירעה באפליקציה שגיאה לא צפויה.",
   "error.tryAgain": "לנסות שוב",
   "a11y.tryAgain": "לנסות שוב",
+  "a11y.swipeLeft": "החלקה שמאלה לקלף הבא",
+  "a11y.swipeRight": "החלקה ימינה לקלף הבא",
   "deck.notFound": "החפיסה לא נמצאה."
 }

@@ -41,6 +41,9 @@
   "settings.cardAnimation": "Kortanimation",
   "settings.slide": "Glid",
   "settings.flip": "Vend",
+  "settings.swipe": "Næste kort",
+  "settings.swipeLeft": "← Venstre",
+  "settings.swipeRight": "Højre →",
   "share.title": "Del",
   "share.link": "Del link",
   "share.ask": "Spørg en du kender",
@@ -63,5 +66,7 @@
   "error.body": "Appen stødte på en uventet fejl.",
   "error.tryAgain": "Prøv igen",
   "a11y.tryAgain": "Prøv igen",
+  "a11y.swipeLeft": "Stryg til venstre for næste kort",
+  "a11y.swipeRight": "Stryg til højre for næste kort",
   "deck.notFound": "Bunken blev ikke fundet."
 }

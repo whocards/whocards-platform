@@ -3,7 +3,8 @@ import {Pressable, Text, View} from 'react-native'
 type SegmentedControlProps<T extends string> = {
   /** Prefixes each option's accessibility label: `${label}: ${option label}`. */
   label: string
-  options: readonly {value: T; label: string}[]
+  /** An option's own accessibilityLabel replaces the prefixed one, for a label that reads badly aloud. */
+  options: readonly {value: T; label: string; accessibilityLabel?: string}[]
   current: T
   onSelect: (value: T) => void
 }
@@ -23,7 +24,7 @@ export const SegmentedControl = <T extends string>({
           key={option.value}
           onPress={() => onSelect(option.value)}
           accessibilityRole="button"
-          accessibilityLabel={`${label}: ${option.label}`}
+          accessibilityLabel={option.accessibilityLabel ?? `${label}: ${option.label}`}
           accessibilityState={{selected}}
           className={`items-center rounded-lg px-3.5 py-2 ${selected ? 'bg-white dark:bg-dark' : ''}`}
           style={selected ? styles.selectedShadow : undefined}

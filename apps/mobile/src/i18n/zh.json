@@ -41,6 +41,9 @@
   "settings.cardAnimation": "卡片動畫",
   "settings.slide": "滑動",
   "settings.flip": "翻轉",
+  "settings.swipe": "下一張卡片",
+  "settings.swipeLeft": "← 左滑",
+  "settings.swipeRight": "右滑 →",
   "share.title": "分享",
   "share.link": "分享連結",
   "share.ask": "問問別人",
@@ -63,5 +66,7 @@
   "error.body": "App 發生未預期的錯誤。",
   "error.tryAgain": "再試一次",
   "a11y.tryAgain": "再試一次",
+  "a11y.swipeLeft": "向左滑動看下一張卡片",
+  "a11y.swipeRight": "向右滑動看下一張卡片",
   "deck.notFound": "找不到牌組。"
 }

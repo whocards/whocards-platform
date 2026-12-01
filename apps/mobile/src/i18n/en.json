@@ -41,6 +41,9 @@
   "settings.cardAnimation": "Card animation",
   "settings.slide": "Slide",
   "settings.flip": "Flip",
+  "settings.swipe": "Next card",
+  "settings.swipeLeft": "← Left",
+  "settings.swipeRight": "Right →",
   "share.title": "Share",
   "share.link": "Share link",
   "share.ask": "Ask someone",
@@ -63,5 +66,7 @@
   "error.body": "The app hit an unexpected error.",
   "error.tryAgain": "Try again",
   "a11y.tryAgain": "try again",
+  "a11y.swipeLeft": "Swipe left for the next card",
+  "a11y.swipeRight": "Swipe right for the next card",
   "deck.notFound": "Deck not found."
 }

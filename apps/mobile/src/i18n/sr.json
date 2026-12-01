@@ -47,6 +47,9 @@
   "settings.cardAnimation": "Анимација карте",
   "settings.slide": "Клизање",
   "settings.flip": "Окретање",
+  "settings.swipe": "Следећа карта",
+  "settings.swipeLeft": "← Лево",
+  "settings.swipeRight": "Десно →",
   "share.title": "Подели",
   "share.link": "Подели линк",
   "share.ask": "Питај некога",
@@ -69,5 +72,7 @@
   "error.body": "Апликација је наишла на неочекивану грешку.",
   "error.tryAgain": "Покушај поново",
   "a11y.tryAgain": "Покушај поново",
+  "a11y.swipeLeft": "Превуци улево за следећу карту",
+  "a11y.swipeRight": "Превуци удесно за следећу карту",
   "deck.notFound": "Шпил није пронађен."
 }

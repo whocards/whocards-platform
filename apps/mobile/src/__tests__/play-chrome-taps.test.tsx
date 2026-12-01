@@ -61,6 +61,10 @@ let mockCardAnimation = 'slide'
 jest.mock('@/lib/card-animation-store', () => ({
   getStoredCardAnimation: () => Promise.resolve(mockCardAnimation),
 }))
+let mockSwipe: 'left' | 'right' | undefined
+jest.mock('@/lib/swipe-direction-store', () => ({
+  getStoredSwipeDirection: () => Promise.resolve(mockSwipe),
+}))
 jest.mock('@/lib/language-store', () => ({
   getStoredLanguage: jest.fn().mockResolvedValue(undefined),
   getStoredSecondaryLanguages: jest.fn().mockResolvedValue([]),
@@ -130,6 +134,7 @@ beforeEach(() => {
   mockTabletop = false
   mockCardAnimation = 'slide'
   mockHeld = undefined
+  mockSwipe = undefined
 })
 afterEach(() => jest.useRealTimers())
 
@@ -332,6 +337,25 @@ describe.each([
     const finger = Math.sign(dx)
     expect(turns.map(([from, to]) => way(from, to))).toEqual(turns.map(() => finger))
     expect(turns).toHaveLength(move.includes('seen') ? 2 : 1)
+  })
+})
+
+describe('a picked swipe direction', () => {
+  afterEach(() => setUiLanguage('en'))
+
+  it.each([
+    ['right', 'en', 200],
+    ['left', 'he', -200],
+  ] as const)('%s, in %s, is Next whatever the Language', async (picked, language, next) => {
+    mockSwipe = picked
+    setUiLanguage(language)
+    await renderPlayer('wh')
+    await swipe('question-pan', -next)
+    expect(shown()).toBe(TEXTS[0])
+    await swipe('question-pan', next)
+    expect(shown()).toBe(TEXTS[1])
+    await swipe('question-pan', -next)
+    expect(shown()).toBe(TEXTS[0])
   })
 })
 

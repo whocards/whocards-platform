@@ -49,6 +49,9 @@
   "settings.cardAnimation": "Animacja kart",
   "settings.slide": "Przesuwanie",
   "settings.flip": "Odwracanie",
+  "settings.swipe": "Następna karta",
+  "settings.swipeLeft": "← W lewo",
+  "settings.swipeRight": "W prawo →",
   "share.title": "Udostępnij",
   "share.link": "Udostępnij link",
   "share.ask": "Zapytaj kogoś",
@@ -71,5 +74,7 @@
   "error.body": "W aplikacji wystąpił nieoczekiwany błąd.",
   "error.tryAgain": "Spróbuj ponownie",
   "a11y.tryAgain": "Spróbuj ponownie",
+  "a11y.swipeLeft": "Przesuń w lewo po następną kartę",
+  "a11y.swipeRight": "Przesuń w prawo po następną kartę",
   "deck.notFound": "Nie znaleziono talii."
 }

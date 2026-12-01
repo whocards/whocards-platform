@@ -41,6 +41,9 @@
   "settings.cardAnimation": "Animación de cartas",
   "settings.slide": "Deslizar",
   "settings.flip": "Voltear",
+  "settings.swipe": "Siguiente carta",
+  "settings.swipeLeft": "← Izquierda",
+  "settings.swipeRight": "Derecha →",
   "share.title": "Compartir",
   "share.link": "Compartir enlace",
   "share.ask": "Pregúntale a alguien",
@@ -63,5 +66,7 @@
   "error.body": "La app tuvo un error inesperado.",
   "error.tryAgain": "Reintentar",
   "a11y.tryAgain": "Reintentar",
+  "a11y.swipeLeft": "Deslizar a la izquierda para la siguiente carta",
+  "a11y.swipeRight": "Deslizar a la derecha para la siguiente carta",
   "deck.notFound": "Baraja no encontrada."
 }

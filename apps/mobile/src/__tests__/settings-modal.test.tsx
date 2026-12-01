@@ -30,6 +30,10 @@ jest.mock('@/lib/card-animation-store', () => ({
   getStoredCardAnimation: jest.fn().mockResolvedValue('slide'),
   setStoredCardAnimation: jest.fn().mockResolvedValue(undefined),
 }))
+jest.mock('@/lib/swipe-direction-store', () => ({
+  getStoredSwipeDirection: jest.fn().mockResolvedValue(undefined),
+  setStoredSwipeDirection: jest.fn().mockResolvedValue(undefined),
+}))
 jest.mock('@/lib/tabletop-store', () => ({
   getStoredTabletopMode: jest.fn().mockResolvedValue(false),
   setStoredTabletopMode: jest.fn().mockResolvedValue(undefined),
@@ -69,6 +73,7 @@ import {
 } from '../lib/notification-store'
 import {setStoredCardAnimation} from '../lib/card-animation-store'
 import {getStoredTabletopMode, setStoredTabletopMode} from '../lib/tabletop-store'
+import {getStoredSwipeDirection, setStoredSwipeDirection} from '../lib/swipe-direction-store'
 
 const mockedGetStoredGame = jest.mocked(getStoredGame)
 const mockedSetStoredGame = jest.mocked(setStoredGame)
@@ -84,6 +89,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockedGetStoredGame.mockResolvedValue('wh')
   mockedGetStoredTabletopMode.mockResolvedValue(false)
+  jest.mocked(getStoredSwipeDirection).mockResolvedValue(undefined)
   mockedGetStoredLanguage.mockResolvedValue(undefined)
   mockedGetStoredSecondaryLanguages.mockResolvedValue([])
   jest.mocked(getDailySetting).mockResolvedValue({enabled: true, hour: 18, minute: 0})
@@ -426,6 +432,23 @@ describe('SettingsModal — inline controls', () => {
     expect(selected('Card animation: Flip')).toBe(true)
     await fireEvent.press(screen.getByLabelText('Card animation: Slide'))
     expect(setStoredCardAnimation).toHaveBeenLastCalledWith('slide')
+  })
+
+  it('shows the Language’s swipe until one is picked, then stores the pick', async () => {
+    await renderModal()
+    await openGameplay()
+    expect(selected('Swipe left for the next card')).toBe(true)
+    await fireEvent.press(screen.getByLabelText('Swipe right for the next card'))
+    expect(setStoredSwipeDirection).toHaveBeenLastCalledWith('right')
+    expect(selected('Swipe right for the next card')).toBe(true)
+    expect(selected('Swipe left for the next card')).toBe(false)
+  })
+
+  it('shows a stored swipe pick', async () => {
+    jest.mocked(getStoredSwipeDirection).mockResolvedValue('right')
+    await renderModal()
+    await openGameplay()
+    await waitFor(() => expect(selected('Swipe right for the next card')).toBe(true))
   })
 
   it('sizes the sheet to the page on screen, not the tallest page, in both directions', async () => {
