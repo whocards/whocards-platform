@@ -16,7 +16,7 @@ describe('swipe direction', () => {
     ['he', RIGHT, 1],
     ['he', LEFT, -1],
   ] as const)('%s: a drag of %ipx steps %i', (language, tx, step) => {
-    expect(swipeStep(tx, 0, swipeAxis(language), false)).toBe(step)
+    expect(swipeStep(tx, 0, swipeAxis(language))).toBe(step)
   })
 
   it.each([
@@ -25,18 +25,11 @@ describe('swipe direction', () => {
     ['he', 600, 1],
     ['he', -600, -1],
   ] as const)('%s: a short fling at %ipx/s steps %i', (language, vx, step) => {
-    expect(swipeStep(10 * Math.sign(vx), vx, swipeAxis(language), false)).toBe(step)
+    expect(swipeStep(10 * Math.sign(vx), vx, swipeAxis(language))).toBe(step)
   })
 
   it('ignores a short slow drag', () => {
-    expect(swipeStep(RIGHT - 1, 100, 1, false)).toBe(0)
-    expect(swipeStep(LEFT + 1, -100, -1, false)).toBe(0)
-  })
-
-  it('stops Back at the first Card, in either direction', () => {
-    expect(swipeStep(RIGHT, 0, swipeAxis('en'), true)).toBe(0)
-    expect(swipeStep(LEFT, 0, swipeAxis('he'), true)).toBe(0)
-    expect(swipeStep(LEFT, 0, swipeAxis('en'), true)).toBe(1)
-    expect(swipeStep(RIGHT, 0, swipeAxis('he'), true)).toBe(1)
+    expect(swipeStep(RIGHT - 1, 100, 1)).toBe(0)
+    expect(swipeStep(LEFT + 1, -100, -1)).toBe(0)
   })
 })

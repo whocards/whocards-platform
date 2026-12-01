@@ -106,12 +106,12 @@ describe('PickPlayer — moving on (issue #456)', () => {
     expect(screen.getByLabelText('Pick a card')).toBeTruthy()
   })
 
-  it('treats a swipe right as Back, so the first Card stays put', async () => {
+  it('puts the first Card down on a swipe right too, with nothing to go back to', async () => {
     mockCardAnimation.mockResolvedValue('slide')
     await revealCard()
     await swipe(120)
-    expect(screen.getByText(QUESTION)).toBeTruthy()
-    expect(screen.queryByLabelText('Pick a card')).toBeNull()
+    expect(screen.queryByText(QUESTION)).toBeNull()
+    expect(screen.getByLabelText('Pick a card')).toBeTruthy()
   })
 
   it('keeps the Card after a swipe that stops short', async () => {
