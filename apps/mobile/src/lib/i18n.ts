@@ -23,7 +23,8 @@ import {deviceLanguage} from './device-language'
  * English is the source; a missing key in another catalog falls back to it.
  */
 export type MessageKey = keyof typeof en
-type Catalog = Partial<Record<MessageKey, string>>
+// Also holds plural forms, `<key>.<var>.<category>`, which English doesn't have.
+type Catalog = Partial<Record<string, string>>
 
 const CATALOGS: Record<string, Catalog> = {
   da,
@@ -43,6 +44,19 @@ const CATALOGS: Record<string, Catalog> = {
 }
 
 export {NATIVE_LANGUAGE_NAMES} from './language-names'
+
+// Hermes has no Intl.PluralRules; CLDR rules for the catalogs that carry plural forms.
+const PLURAL_RULES: Record<string, (n: number) => string> = {
+  pl: (n) =>
+    n === 1 ? 'one' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'few' : 'many',
+  ro: (n) => (n === 1 ? 'one' : n === 0 || (n % 100 >= 1 && n % 100 <= 19) ? 'few' : 'other'),
+  sr: (n) =>
+    n % 10 === 1 && n % 100 !== 11
+      ? 'one'
+      : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)
+        ? 'few'
+        : 'other',
+}
 
 let current = deviceLanguage(getDeck(DEFAULT_DECK_SLUG)?.languages ?? Object.keys(CATALOGS))
 const listeners = new Set<() => void>()
@@ -66,9 +80,16 @@ export const translate = (
   vars?: Record<string, string | number>,
   language = current
 ): string => {
-  const template = CATALOGS[language]?.[key] ?? en[key]
+  const catalog = CATALOGS[language]
+  const template = catalog?.[key] ?? en[key]
   return vars
-    ? template.replace(/\{(\w+)\}/g, (match, name) => String(vars[name] ?? match))
+    ? template.replace(/\{(\w+)\}/g, (match, name) => {
+        const value = vars[name]
+        if (value === undefined) return match
+        const category = typeof value === 'number' ? PLURAL_RULES[language]?.(value) : undefined
+        const form = category && catalog?.[`${key}.${name}.${category}`]
+        return form ? form.replace(match, String(value)) : String(value)
+      })
     : template
 }
 
