@@ -17,6 +17,7 @@
     "email:dev": "pnpm --filter @whocards/emails dev",
     "email:export": "pnpm --filter @whocards/emails export",
     "email:render": "pnpm --filter @whocards/emails render",
+    "email:hero": "pnpm --filter @whocards/emails hero",
     "email:test-send": "pnpm --filter @whocards/emails test-send",
     "mobile:eas": "pnpm --filter mobile eas",
     "mobile:build:ios": "pnpm --filter mobile eas:build:ios",
