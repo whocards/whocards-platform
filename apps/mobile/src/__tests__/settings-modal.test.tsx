@@ -562,11 +562,11 @@ describe('SettingsModal — right to left in a right-to-left UI Language (issue 
   })
 
   it.each([
-    ['English', 'en', 'ltr', 'chevron-forward', 'chevron-back', -1],
-    ['Hebrew', 'he', 'rtl', 'chevron-back', 'chevron-forward', 1],
+    ['English', 'en', 'ltr', 'chevron-forward', 'chevron-back', -1, -5.7],
+    ['Hebrew', 'he', 'rtl', 'chevron-back', 'chevron-forward', 1, -8],
   ] as const)(
     'in %s: rows, chevrons, Back and the slide to a deeper page follow the Language',
-    async (_name, language, dir, rowChevron, backChevron, slide) => {
+    async (_name, language, dir, rowChevron, backChevron, slide, switchEnd) => {
       await act(() => actualI18n.setUiLanguage(language))
       await renderModal()
       const gameplay = translate('settings.gameplay')
@@ -580,6 +580,10 @@ describe('SettingsModal — right to left in a right-to-left UI Language (issue 
       expect(resolvedStyle(screen.getByLabelText(gameplay).parent!)).toMatchObject(
         dir === 'rtl' ? {paddingLeft: 26, paddingRight: 18} : {paddingLeft: 18, paddingRight: 26}
       )
+      // The iOS switch's offset, measured on device in each direction.
+      expect(
+        resolvedStyle(screen.getByLabelText(translate('settings.dailyQuestion')).parent!)
+      ).toMatchObject({marginEnd: switchEnd})
       expect(icons()).toContain(glyph(rowChevron))
       expect(icons()).not.toContain(glyph(backChevron))
       await fireEvent.press(screen.getByLabelText(gameplay))

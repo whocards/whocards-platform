@@ -136,32 +136,29 @@ const RowInset = createContext<Inset>(DEFAULT_INSET)
 
 type Trailing = 'switch' | 'segmented' | 'chevron' | 'none'
 // Where each piece is drawn relative to its layout edge inside the iOS 26 sheet (measured on device).
-const DRAWN_AT: Record<Trailing | 'label', number> =
+// A mirrored SwiftUI switch is drawn 2.3pt further in than an LTR one, hence its own switchRtl.
+const DRAWN_AT: Record<Trailing | 'label' | 'switchRtl', number> =
   Platform.OS === 'ios'
-    ? {label: 8, switch: -5.7, segmented: -7.7, chevron: -14, none: 0}
-    : {label: 0, switch: 0, segmented: 0, chevron: 0, none: 0}
+    ? {label: 8, switch: -5.7, switchRtl: -8, segmented: -7.7, chevron: -14, none: 0}
+    : {label: 0, switch: 0, switchRtl: 0, segmented: 0, chevron: 0, none: 0}
 
 // The app isn't forced RTL (I18nManager), so a right-to-left UI Language mirrors the sheet itself.
 const useRtl = () => getDirection(useUiLanguage()) === 'rtl'
 
-/** A row's padding to the shared edges: the label's edge is the right one in a right-to-left Language. */
-const rowPadding = (inset: Inset, rtl: boolean) =>
-  rtl
-    ? {paddingLeft: inset.left, paddingRight: inset.right - DRAWN_AT.label}
-    : {paddingLeft: inset.left - DRAWN_AT.label, paddingRight: inset.right}
+// Under an RTL direction React Native reads 'left' as the start edge, so Latin names in a Hebrew sheet sit right too.
+const START_ALIGN = {textAlign: 'left'} as const
 
-// A label fills its row; under an RTL direction React Native reads 'left' as the start edge, here the right.
-const RTL_TEXT = {textAlign: 'left'} as const
-
-/** Puts a row's label and trailing control on the shared edges (the Card's, in Card view). */
+/** Puts a row's label and trailing control on the shared edges (the Card's, in Card view); the label's edge is the right one in a right-to-left Language. */
 const useEdges = (trailing: Trailing) => {
   const inset = useContext(RowInset)
   const rtl = useRtl()
   return {
     rtl,
-    row: rowPadding(inset, rtl),
-    trailing: rtl ? {marginLeft: DRAWN_AT[trailing]} : {marginRight: DRAWN_AT[trailing]},
-    text: rtl ? RTL_TEXT : undefined,
+    row: rtl
+      ? {paddingLeft: inset.left, paddingRight: inset.right - DRAWN_AT.label}
+      : {paddingLeft: inset.left - DRAWN_AT.label, paddingRight: inset.right},
+    trailing: {marginEnd: DRAWN_AT[rtl && trailing === 'switch' ? 'switchRtl' : trailing]},
+    text: rtl ? START_ALIGN : undefined,
   }
 }
 
@@ -313,7 +310,7 @@ const Header = ({title, back, onClose, isDark}: HeaderProps) => {
           {...close}
           hitSlop={12}
           className="flex-row items-center gap-1"
-          style={edges.rtl ? {marginRight: -6} : {marginLeft: -6}}
+          style={{marginStart: -6}}
         >
           <Ionicons
             name={edges.rtl ? 'chevron-forward' : 'chevron-back'}
@@ -340,25 +337,62 @@ type NativeProps = {isDark: boolean}
 type ToggleProps = NativeProps & {label: string; value: boolean; onChange: (value: boolean) => void}
 
 // The native switch carries no label of its own, so the wrapper is the screen reader's switch.
-const Toggle = ({label, value, onChange, isDark}: ToggleProps) => (
-  <View
-    accessible
-    accessibilityRole="switch"
-    accessibilityLabel={label}
-    accessibilityState={{checked: value}}
-    accessibilityActions={[{name: 'activate'}]}
-    onAccessibilityAction={() => onChange(!value)}
-  >
-    <Host
-      matchContents
-      colorScheme={isDark ? 'dark' : 'light'}
-      seedColor={accent(isDark)}
-      layoutDirection={useRtl() ? 'rightToLeft' : undefined}
+const Toggle = ({label, value, onChange, isDark}: ToggleProps) => {
+  const rtl = useRtl()
+  return (
+    <View
+      accessible
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{checked: value}}
+      accessibilityActions={[{name: 'activate'}]}
+      onAccessibilityAction={() => onChange(!value)}
     >
-      <Switch value={value} onValueChange={onChange} />
-    </Host>
-  </View>
-)
+      <Host
+        matchContents
+        colorScheme={isDark ? 'dark' : 'light'}
+        seedColor={accent(isDark)}
+        layoutDirection={rtl ? 'rightToLeft' : undefined}
+      >
+        <Switch value={value} onValueChange={onChange} />
+      </Host>
+    </View>
+  )
+}
+
+/** Shown under the Daily question while the system hasn't granted notifications. */
+const AllowNotificationsRow = ({
+  onPress,
+  mutedColor,
+}: {
+  onPress: () => void
+  mutedColor: string
+}) => {
+  const edges = useEdges('none')
+  const t = useT()
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={t('settings.allowNotifications')}
+      className="min-h-14 flex-row items-center justify-between gap-3 py-2"
+      style={edges.row}
+    >
+      <View className="flex-1">
+        <Text className="text-darker dark:text-white font-sans text-lg" style={edges.text}>
+          {t('settings.allowNotifications')}
+        </Text>
+        <Text
+          className="text-mutedOnLight dark:text-gray-dark font-sans text-sm"
+          style={edges.text}
+        >
+          {t('settings.notificationsOff')}
+        </Text>
+      </View>
+      <Ionicons name="open-outline" size={16} color={mutedColor} />
+    </Pressable>
+  )
+}
 
 // Android's BottomSheet unmounts its content once its hide animation ends.
 const OnUnmount = ({run}: {run?: () => void}) => {
@@ -647,29 +681,10 @@ export const SettingsModal = ({
           />
         ) : null}
         {daily.enabled && !allowed ? (
-          <Pressable
+          <AllowNotificationsRow
             onPress={() => void allowNotifications().catch(() => {})}
-            accessibilityRole="button"
-            accessibilityLabel={t('settings.allowNotifications')}
-            className="min-h-14 flex-row items-center justify-between gap-3 py-2"
-            style={rowPadding(inset, rtl)}
-          >
-            <View className="flex-1">
-              <Text
-                className="text-darker dark:text-white font-sans text-lg"
-                style={rtl ? RTL_TEXT : undefined}
-              >
-                {t('settings.allowNotifications')}
-              </Text>
-              <Text
-                className="text-mutedOnLight dark:text-gray-dark font-sans text-sm"
-                style={rtl ? RTL_TEXT : undefined}
-              >
-                {t('settings.notificationsOff')}
-              </Text>
-            </View>
-            <Ionicons name="open-outline" size={16} color={mutedColor} />
-          </Pressable>
+            mutedColor={mutedColor}
+          />
         ) : null}
         <View className="border-gray-lighter dark:border-white/10 min-h-14 items-center justify-center border-t">
           <Pressable
