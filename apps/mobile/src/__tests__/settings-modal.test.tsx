@@ -1,5 +1,6 @@
 import React from 'react'
-import {Linking, Platform} from 'react-native'
+import {Ionicons} from '@expo/vector-icons'
+import {Dimensions, Linking, Platform, StyleSheet} from 'react-native'
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react-native'
 import * as Reanimated from 'react-native-reanimated'
 
@@ -44,6 +45,7 @@ jest.mock('@whocards/observability/events', () => {
 
 import {track} from '@whocards/observability/events'
 import {SettingsModal} from '../components/settings-modal'
+import {setUiLanguage, translate} from '../lib/i18n'
 import {resolvedStyle} from '../test-utils/resolved-style'
 import {getStoredGame, setStoredGame} from '../lib/game-store'
 import {
@@ -132,7 +134,7 @@ const face = (text: string) =>
 const value = (label: string) => screen.getByLabelText(label).props.accessibilityValue?.text
 
 /** Opens a row's page of languages and picks one, which goes back. */
-const pick = async (row: 'Language' | 'Second language', option: string) => {
+const pick = async (row: string, option: string) => {
   await fireEvent.press(await screen.findByLabelText(row))
   await fireEvent.press(screen.getByLabelText(option))
 }
@@ -504,5 +506,71 @@ describe('SettingsModal — Send feedback (issue #455)', () => {
     expect(url.searchParams.get('about')).toBe('app-feedback')
     expect(url.searchParams.get('platform')).toBe(Platform.OS)
     openURL.mockRestore()
+  })
+})
+
+const actualI18n = jest.requireActual<{setUiLanguage: (language: string) => void}>('@/lib/i18n')
+
+/** The direction the sheet's root sets for every row. */
+const direction = () =>
+  screen.root
+    ?.queryAll((node) => 'direction' in StyleSheet.flatten(node.props.style ?? {}))
+    .map((node) => StyleSheet.flatten(node.props.style).direction)[0]
+
+const glyph = (name: keyof typeof Ionicons.glyphMap) =>
+  String.fromCodePoint(Number(Ionicons.glyphMap[name]))
+
+/** Every icon's glyph, hidden pages' included. */
+const icons = () =>
+  (
+    screen.root?.queryAll(
+      (node) => StyleSheet.flatten(node.props.style)?.fontFamily === 'ionicons'
+    ) ?? []
+  ).map((node) => [node.props.children].flat()[0])
+
+describe('SettingsModal — right to left in a right-to-left UI Language (issue #487)', () => {
+  afterEach(async () => {
+    await act(() => actualI18n.setUiLanguage('en'))
+    jest.mocked(setUiLanguage).mockReset()
+  })
+
+  it.each([
+    ['English', 'en', 'ltr', 'chevron-forward', 'chevron-back', -1],
+    ['Hebrew', 'he', 'rtl', 'chevron-back', 'chevron-forward', 1],
+  ] as const)(
+    'in %s: rows, chevrons, Back and the slide to a deeper page follow the Language',
+    async (_name, language, dir, rowChevron, backChevron, slide) => {
+      await act(() => actualI18n.setUiLanguage(language))
+      await renderModal()
+      const gameplay = translate('settings.gameplay')
+      await screen.findByLabelText(gameplay)
+      expect(direction()).toBe(dir)
+      const [label] = screen.getAllByText(translate('settings.language'), {
+        includeHiddenElements: true,
+      })
+      expect(resolvedStyle(label).textAlign).toBe(dir === 'rtl' ? 'left' : undefined)
+      // The label's edge is the right one in Hebrew; the trailing control's the left.
+      expect(resolvedStyle(screen.getByLabelText(gameplay).parent!)).toMatchObject(
+        dir === 'rtl' ? {paddingLeft: 26, paddingRight: 18} : {paddingLeft: 18, paddingRight: 26}
+      )
+      expect(icons()).toContain(glyph(rowChevron))
+      expect(icons()).not.toContain(glyph(backChevron))
+      await fireEvent.press(screen.getByLabelText(gameplay))
+      await layout(gameplay, 300)
+      // A deeper page comes in from the right in English and from the left in Hebrew.
+      expect(resolvedStyle(pageOf(gameplay)!.parent!)).toMatchObject({
+        transform: [{translateX: slide * Dimensions.get('window').width}],
+      })
+      expect(icons()).toContain(glyph(backChevron))
+    }
+  )
+
+  it('mirrors the moment Hebrew is picked, without a restart, and back for English', async () => {
+    jest.mocked(setUiLanguage).mockImplementation(actualI18n.setUiLanguage)
+    await renderModal()
+    await pick('Language', 'עברית')
+    expect(direction()).toBe('rtl')
+    await pick(translate('settings.language'), 'English')
+    expect(direction()).toBe('ltr')
   })
 })

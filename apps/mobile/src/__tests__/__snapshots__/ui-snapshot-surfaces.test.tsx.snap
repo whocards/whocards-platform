@@ -245,6 +245,7 @@ exports[`Settings sheet renders the menu 1`] = `
   <View>
     <View accessibilityLabel="dismiss" accessibilityState={}>
     <View>
+      | direction: "ltr"
       | overflow: "hidden"
       <View>
         | alignItems: "center"
@@ -502,6 +503,7 @@ exports[`Settings sheet renders the menu in the Dark Theme Display setting 1`] =
   <View>
     <View accessibilityLabel="dismiss" accessibilityState={}>
     <View>
+      | direction: "ltr"
       | overflow: "hidden"
       <View>
         | alignItems: "center"
