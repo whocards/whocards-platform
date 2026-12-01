@@ -100,11 +100,14 @@ describe('contact', () => {
     version: '1.1.0',
   }
 
-  it('sends the intake email even when the hello@ copy fails', async () => {
+  it('sends the copy to avi@ and the intake email, even when the copy fails', async () => {
     const {submitContact, contactMessageSchema} = await load()
     mocks.sendContactMessage.mockResolvedValueOnce({error: {message: 'bounced'}})
     const result = await submitContact(contactMessageSchema.parse(form), locals)
     expect(result.error).toEqual({message: 'bounced'})
+    expect(mocks.sendContactMessage).toHaveBeenCalledWith(
+      expect.objectContaining({to: 'avi@whocards.cc'})
+    )
     expect(await intakeSends()).toEqual([
       expect.objectContaining({
         subject: '[whocards] contact: Ann Lee',
