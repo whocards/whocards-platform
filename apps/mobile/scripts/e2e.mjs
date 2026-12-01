@@ -3,6 +3,7 @@
 // installed. `--changed` runs the flows that cover what changed since <base> (default origin/main).
 import {execFileSync, spawnSync} from 'node:child_process'
 import {existsSync, mkdirSync} from 'node:fs'
+import {homedir} from 'node:os'
 import path from 'node:path'
 
 import {DEVICES, hasApp, MOBILE_DIR, prepare, shutdown} from './devices.mjs'
@@ -77,6 +78,9 @@ const {status, error} = spawnSync(
       E2E_DEVICE: id,
       E2E_SESSION: `whocards-${key}`,
       E2E_TELEMETRY_DISABLED: '1',
+      // WhoCards' own daemon, per machine (the iOS runner build lives here): one another tool starts in ~/.agent-device may be a newer version, which this client refuses.
+      AGENT_DEVICE_STATE_DIR:
+        process.env.AGENT_DEVICE_STATE_DIR ?? path.join(homedir(), '.agent-device-whocards'),
     },
   }
 )
