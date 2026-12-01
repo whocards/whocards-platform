@@ -1,11 +1,24 @@
-import {Body, Container, Head, Html, Link, Preview, Section, Text} from '@react-email/components'
+import {
+  Body,
+  Container,
+  Head,
+  Html,
+  Img,
+  Link,
+  Preview,
+  Section,
+  Text,
+} from '@react-email/components'
 
 import {emailBrand} from '../brand'
 
+type Hero = Readonly<{file: string; alt: string}>
+
 export function EmailShell({
   children,
+  hero,
   preview,
-}: Readonly<{children: React.ReactNode; preview: string}>) {
+}: Readonly<{children: React.ReactNode; hero?: Hero; preview: string}>) {
   return (
     <Html lang="en">
       <Head />
@@ -20,27 +33,43 @@ export function EmailShell({
       >
         <Container style={{margin: '0 auto', maxWidth: '600px'}}>
           <Section style={{padding: '8px 8px 24px'}}>
-            <Text
+            <Img
+              alt="WhoCards"
+              height="31"
+              src={emailBrand.assetUrl('logo.png')}
               style={{
                 color: emailBrand.colors.accent,
-                fontFamily: emailBrand.fonts.title,
-                fontSize: '24px',
+                display: 'block',
+                fontSize: '22px',
                 fontWeight: 800,
-                letterSpacing: '-0.5px',
-                margin: 0,
               }}
-            >
-              WhoCards<span style={{color: emailBrand.colors.secondaryAccent}}>?</span>
-            </Text>
+              width="160"
+            />
           </Section>
           <Section
             style={{
               backgroundColor: emailBrand.colors.card,
               borderRadius: '24px',
-              padding: '32px 28px',
             }}
           >
-            {children}
+            {hero && (
+              <Img
+                alt={hero.alt}
+                height="300"
+                src={emailBrand.assetUrl(hero.file)}
+                style={{
+                  borderRadius: '24px 24px 0 0',
+                  color: emailBrand.colors.ink,
+                  display: 'block',
+                  fontSize: '28px',
+                  fontWeight: 800,
+                  height: 'auto',
+                  maxWidth: '100%',
+                }}
+                width="600"
+              />
+            )}
+            <Section style={{padding: '32px 28px'}}>{children}</Section>
           </Section>
           <Text
             style={{

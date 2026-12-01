@@ -14,12 +14,12 @@ describe('Android tester retest', () => {
   it('links every step in the HTML', async () => {
     const html = await render(<AndroidTesterRetestEmail {...props} />)
     for (const url of Object.values(props)) expect(html).toContain(url)
-    expect(html).toContain('Stay opted in')
+    expect(html).toContain('stay opted in')
   })
 
   it('carries the same links and ask in plain text', () => {
     const text = androidTesterRetestText(props)
     for (const url of Object.values(props)) expect(text).toContain(url)
-    expect(text).toContain('Stay opted in')
+    expect(text).toContain('stay opted in')
   })
 })
