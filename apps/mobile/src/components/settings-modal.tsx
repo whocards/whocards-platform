@@ -17,6 +17,7 @@ import {
 import type {GameId} from '@whocards/decks'
 import {DEFAULT_GAME, getLanguageName} from '@whocards/decks'
 import {EVENTS, track} from '@whocards/observability/events'
+import type {SharedValue} from 'react-native-reanimated'
 import Animated, {
   runOnJS,
   useAnimatedStyle,
@@ -261,6 +262,30 @@ const Page = ({active, width, onHeight, children}: PageProps) => (
     {children}
   </View>
 )
+
+type HeaderLayerProps = {
+  index: number
+  active: boolean
+  pageX: SharedValue<number>
+  children: ReactNode
+}
+
+/** One page's header, stacked over Settings' own: it fades out as its page slides away and in as it arrives. */
+const HeaderLayer = ({index, active, pageX, children}: HeaderLayerProps) => {
+  const fade = useAnimatedStyle(() => ({
+    opacity: Math.max(0, 1 - Math.abs(pageX.get() - index) * 2),
+  }))
+  return (
+    <Animated.View
+      style={[index > 0 && StyleSheet.absoluteFill, fade]}
+      pointerEvents={active ? 'auto' : 'none'}
+      accessibilityElementsHidden={!active}
+      importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
+    >
+      {children}
+    </Animated.View>
+  )
+}
 
 type HeaderProps = {
   title: string
@@ -753,26 +778,32 @@ export const SettingsModal = ({
         >
           {Platform.OS === 'android' ? <OnUnmount run={onGone} /> : null}
           <RowInset.Provider value={inset}>
-            <Header
-              title={t(TITLE[stack[depth] ?? 'settings'])}
-              back={
-                depth > 0
-                  ? {
-                      label: t(
-                        stack[depth - 1] === 'gameplay'
-                          ? 'settings.backToGameplay'
-                          : 'settings.backToSettings'
-                      ),
-                      run: () => {
-                        selection()
-                        slideTo(depth - 1)
-                      },
+            <View>
+              {stack.map((screen, index) => (
+                <HeaderLayer key={screen} index={index} active={index === depth} pageX={pageX}>
+                  <Header
+                    title={t(TITLE[screen])}
+                    back={
+                      index > 0
+                        ? {
+                            label: t(
+                              stack[index - 1] === 'gameplay'
+                                ? 'settings.backToGameplay'
+                                : 'settings.backToSettings'
+                            ),
+                            run: () => {
+                              selection()
+                              slideTo(index - 1)
+                            },
+                          }
+                        : undefined
                     }
-                  : undefined
-              }
-              onClose={() => onClose()}
-              isDark={isDark}
-            />
+                    onClose={() => onClose()}
+                    isDark={isDark}
+                  />
+                </HeaderLayer>
+              ))}
+            </View>
             <ScrollView
               ref={scrollRef}
               style={{maxHeight: windowHeight * SHEET_MAX_HEIGHT_RATIO}}
