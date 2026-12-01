@@ -49,7 +49,7 @@
   "share.namePlaceholder": "あなたの名前（任意）",
   "share.send": "送信",
   "share.sendAsk": "質問を送る",
-  "share.askIntro": "この質問へのあなたの答えを聞かせてください：",
+  "share.askIntro": "これ、どう答えるか聞いてみたいな：",
   "share.imageError": "画像を読み込めませんでした。接続を確認して、もう一度お試しください。",
   "prompt.title": "毎日、質問を受け取りますか？",
   "prompt.body": "1日1問、設定で選んだ時刻にお届けします。",
