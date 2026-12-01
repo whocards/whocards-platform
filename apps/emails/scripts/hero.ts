@@ -1,4 +1,5 @@
-import {mkdir, readFile, writeFile} from 'node:fs/promises'
+import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
 import {resolve} from 'node:path'
 
 import {chromium} from '@playwright/test'
@@ -62,8 +63,8 @@ h1{position:absolute;left:40px;right:40px;bottom:44px;margin:0;font:68px/66px ap
 </style></head><body>${card === undefined ? await headlineHero() : await cardHero(card)}</body></html>`
 
 // A file URL, not setContent, so Chrome may load the local fonts.
-const pagePath = resolve(import.meta.dirname, `../dist/${name}-hero.html`)
-await mkdir(resolve(pagePath, '..'), {recursive: true})
+const temp = await mkdtemp(resolve(tmpdir(), 'email-hero-'))
+const pagePath = resolve(temp, 'hero.html')
 await writeFile(pagePath, html)
 const browser = await chromium.launch({channel: 'chrome'})
 const page = await browser.newPage({deviceScaleFactor: 2})
@@ -81,4 +82,5 @@ const fits = await page.evaluate(() => {
 if (!fits) throw new Error('The text is too long for the hero: use fewer words.')
 await page.locator('.hero').screenshot({path: out})
 await browser.close()
+await rm(temp, {recursive: true})
 console.log(`Wrote ${out}`)
