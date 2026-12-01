@@ -5,6 +5,7 @@ export const env = createWebsiteEnv({
   CONTEXT: import.meta.env.CONTEXT,
   DB_URL: import.meta.env.DB_URL,
   CONTACTS_SHEET_URL: import.meta.env.CONTACTS_SHEET_URL,
+  INTAKE_EMAIL: import.meta.env.INTAKE_EMAIL,
   RESEND_API_KEY: import.meta.env.RESEND_API_KEY,
   RESEND_FROM_EMAIL: import.meta.env.RESEND_FROM_EMAIL,
   RESEND_SEGMENT_NEWSLETTER_ID: import.meta.env.RESEND_SEGMENT_NEWSLETTER_ID,

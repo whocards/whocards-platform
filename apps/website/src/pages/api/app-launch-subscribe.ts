@@ -6,6 +6,7 @@ import {appWaitlistSchema, confirmationEmail, confirmationMessage} from '~server
 import {CONSENT_SOURCE, normalizeEmail} from '~server/consent'
 import {syncConsentsBestEffort} from '~server/consent-sync'
 import {insertConsent, insertUser} from '~server/db'
+import {notifyIntake} from '~server/intake'
 import {newsletterConfirmUrl} from '~server/newsletter-token'
 import {TURNSTILE_ACTION, turnstileMessageFor, verifyTurnstile} from '~server/turnstile'
 
@@ -19,7 +20,7 @@ const json = (body: unknown, status: number) =>
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
-export const POST: APIRoute = async ({request, clientAddress, url}) => {
+export const POST: APIRoute = async ({request, clientAddress, url, locals}) => {
   const body = await request.json().catch(() => null)
   const parsed = appWaitlistSchema.safeParse(body)
 
@@ -89,11 +90,6 @@ export const POST: APIRoute = async ({request, clientAddress, url}) => {
     return json({message: "We couldn't save your signup. Please try again."}, 503)
   }
 
-  if (!env.RESEND_API_KEY) {
-    logError('app-launch-subscribe: RESEND_API_KEY not configured')
-    return json({message: 'Email is not configured yet. Please try again later.'}, 503)
-  }
-
   const resend = new Resend(env.RESEND_API_KEY)
 
   const confirmation = confirmationEmail({
@@ -121,6 +117,7 @@ export const POST: APIRoute = async ({request, clientAddress, url}) => {
 
   // Runs AFTER the confirmation email so a sync failure never blocks a signup.
   await syncConsentsBestEffort(resend, email, 'app-launch-subscribe')
+  void notifyIntake('waitlist', {name, email, newsletter, source}, locals)
 
   return json({message: confirmationMessage({newsletter})}, 200)
 }
