@@ -1,6 +1,6 @@
 import React from 'react'
 import {act, fireEvent, render, screen} from '@testing-library/react-native'
-import {Dimensions} from 'react-native'
+import {Dimensions, StyleSheet} from 'react-native'
 import {GestureHandlerRootView, State} from 'react-native-gesture-handler'
 import {fireGestureHandler, getByGestureTestId} from 'react-native-gesture-handler/jest-utils'
 
@@ -10,10 +10,36 @@ let mockReduceMotion = false
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 0, bottom: 0, left: 0, right: 0}),
 }))
-jest.mock('react-native-reanimated', () => ({
-  ...require('@/test-utils/reanimated-mock').reanimatedMock(),
-  useReducedMotion: () => mockReduceMotion,
-}))
+// While set, an animation holds its shared value where it is until step(), so a test can read both ends of it.
+let mockHeld: {write: () => void; done?: (finished: boolean) => void}[] | undefined
+jest.mock('react-native-reanimated', () => {
+  const mock = require('@/test-utils/reanimated-mock').reanimatedMock()
+  const HELD = Symbol('held')
+  return {
+    ...mock,
+    useReducedMotion: () => mockReduceMotion,
+    withTiming: (to: unknown, config: unknown, done?: (finished: boolean) => void) =>
+      mockHeld ? {[HELD]: to, done} : mock.withTiming(to, config, done),
+    useSharedValue: (initial: unknown) => {
+      const value = mock.useSharedValue(initial)
+      if (!value.holds) {
+        const write = value.set
+        const set = (next: unknown) => {
+          if (next && typeof next === 'object' && HELD in next) {
+            const held = next as {[HELD]: unknown; done?: (finished: boolean) => void}
+            mockHeld?.push({write: () => write(held[HELD]), done: held.done})
+          } else write(next)
+        }
+        Object.defineProperties(value, {
+          holds: {value: true},
+          set: {value: set},
+          value: {get: value.get, set},
+        })
+      }
+      return value
+    },
+  }
+})
 jest.mock('expo-router', () => ({useRouter: () => ({back: jest.fn(), push: jest.fn()})}))
 jest.mock('@/hooks/use-review-prompt', () => ({useReviewPrompt: () => jest.fn()}))
 jest.mock('@/lib/app-review', () => ({
@@ -31,8 +57,9 @@ let mockTabletop = false
 jest.mock('@/lib/tabletop-store', () => ({
   getStoredTabletopMode: () => Promise.resolve(mockTabletop),
 }))
+let mockCardAnimation = 'slide'
 jest.mock('@/lib/card-animation-store', () => ({
-  getStoredCardAnimation: jest.fn().mockResolvedValue('slide'),
+  getStoredCardAnimation: () => Promise.resolve(mockCardAnimation),
 }))
 jest.mock('@/lib/language-store', () => ({
   getStoredLanguage: jest.fn().mockResolvedValue(undefined),
@@ -47,6 +74,7 @@ jest.mock('@whocards/observability/events', () => {
 import type {GameId} from '@whocards/decks'
 import type {Capture} from '../lib/capture-link'
 import {UnifiedPlayer} from '../components/unified-player'
+import {setUiLanguage, translate} from '../lib/i18n'
 
 const TEXTS = ['What made you smile today?', 'Who taught you to ride a bike?', 'Where next?']
 
@@ -88,6 +116,7 @@ const swipe = async (testId: string, translationX: number) => {
   await act(() =>
     fireGestureHandler(getByGestureTestId(testId), [
       {state: State.BEGAN},
+      {state: State.ACTIVE, translationX: translationX / 2},
       {state: State.ACTIVE, translationX},
       {state: State.END, translationX},
     ])
@@ -99,6 +128,8 @@ beforeEach(() => {
   jest.useFakeTimers()
   mockReduceMotion = false
   mockTabletop = false
+  mockCardAnimation = 'slide'
+  mockHeld = undefined
 })
 afterEach(() => jest.useRealTimers())
 
@@ -180,6 +211,127 @@ describe.each([
     expect(barShown()).toBe(true)
     await act(() => jest.advanceTimersByTime(1000))
     expect(barShown()).toBe(false)
+  })
+})
+
+describe('in Hebrew, swipes mirror', () => {
+  beforeEach(() => setUiLanguage('he'))
+  afterEach(() => setUiLanguage('en'))
+
+  it('Full screen: right is Next, left is Back', async () => {
+    await renderPlayer('wh')
+    await swipe('question-pan', 200)
+    expect(shown()).toBe(TEXTS[1])
+    await swipe('question-pan', -200)
+    expect(shown()).toBe(TEXTS[0])
+  })
+
+  it('Card: right puts the Card down, left brings it back', async () => {
+    await renderPlayer('pick')
+    await swipe('card-pan', 200)
+    expect(screen.getByLabelText(translate('a11y.pickACard'))).toBeTruthy()
+    await swipe('card-pan', -200)
+    expect(shown()).toBe(TEXTS[0])
+  })
+})
+
+// The rotateY of every turning face that shows `text`, in tree order, in degrees.
+const faceTurns = (text: string): number[] =>
+  screen.getAllByText(text, {includeHiddenElements: true}).flatMap((node) => {
+    for (let n: typeof node | null = node; n; n = n.parent) {
+      const style: {transform?: Record<string, string>[]} | undefined = StyleSheet.flatten(
+        n.props.style
+      )
+      const rotateY = style?.transform?.find((t) => 'rotateY' in t)?.rotateY
+      if (rotateY) return [parseFloat(rotateY)]
+    }
+    return []
+  })
+const faceTurn = (text: string) => {
+  const [turn, ...more] = faceTurns(text)
+  expect(more).toEqual([])
+  return turn
+}
+// Both sides of the Card carry a ?; its face comes after its back.
+const cardFace = () => faceTurns('?').at(-1) ?? Number.NaN
+
+// Lands the held animations, reads `look` at their end, then lets their completions run.
+const step = async <T,>(look: () => T): Promise<T> => {
+  const held = mockHeld?.splice(0) ?? []
+  await act(() => held.forEach((h) => h.write()))
+  const seen = look()
+  await act(() => held.forEach((h) => h.done?.(true)))
+  await act(() => jest.advanceTimersByTime(50))
+  return seen
+}
+
+// Which way a face turned: -1 its rotateY fell (turned left on screen), 1 it rose (turned right).
+const way = (from: number, to: number) => Math.sign(to - from)
+
+describe.each([
+  ['English', 'en', -1],
+  ['Hebrew', 'he', 1],
+] as const)('Flip in %s turns the way the finger goes', (_label, language, nextX) => {
+  const NEXT = 80 * nextX
+  const BACK = -NEXT
+  beforeEach(() => {
+    setUiLanguage(language)
+    mockCardAnimation = 'flip'
+  })
+  afterEach(() => setUiLanguage('en'))
+
+  it.each([
+    ['Next', [], NEXT, 0, 1],
+    ['Back', [NEXT * 3], BACK, 1, 0],
+  ])(
+    'Full view %s: the open Question turns away, the incoming one turns in, both with the finger',
+    async (_move, before, dx, from, to) => {
+      await renderPlayer('wh')
+      for (const x of before) await swipe('question-pan', x)
+      expect(shown()).toBe(TEXTS[from])
+      mockHeld = []
+      // Far enough past edge-on that the incoming Question is the face showing.
+      await swipe('question-pan', dx * 2.5)
+      const open = [0, faceTurn(TEXTS[from])]
+      const incoming = [faceTurn(TEXTS[to])]
+      await step(() => {
+        open.push(faceTurn(TEXTS[from]))
+        incoming.push(faceTurn(TEXTS[to]))
+      })
+      expect(shown()).toBe(TEXTS[to])
+      const finger = Math.sign(dx)
+      expect([way(open[0], open[1]), way(open[1], open[2]), way(incoming[0], incoming[1])]).toEqual(
+        [finger, finger, finger]
+      )
+    }
+  )
+
+  it.each([
+    ['Next puts the Card down', [], NEXT, 'deck'],
+    ['Next from the Deck deals', [NEXT], NEXT, 1],
+    ['Back from the Deck', [NEXT], BACK, 0],
+    ['Back to a seen Card', [NEXT, NEXT], BACK, 0],
+    ['Next to a seen Card', [NEXT, NEXT, BACK], NEXT, 1],
+  ] as const)('Card view, %s', async (move, before, dx, landsOn) => {
+    await renderPlayer('pick')
+    for (const x of before) await swipe('card-pan', x)
+    mockHeld = []
+    await swipe('card-pan', dx)
+    const turns = [[cardFace()]]
+    turns[0].push(await step(cardFace))
+    // A seen Card turns edge-on, the Question changes, then it turns face-up: both halves go with the finger.
+    if (mockHeld.length) {
+      turns.push([cardFace()])
+      turns[1].push(await step(cardFace))
+    }
+    expect(
+      landsOn === 'deck'
+        ? screen.queryByLabelText(translate('a11y.pickACard'))
+        : screen.queryByText(TEXTS[landsOn])
+    ).toBeTruthy()
+    const finger = Math.sign(dx)
+    expect(turns.map(([from, to]) => way(from, to))).toEqual(turns.map(() => finger))
+    expect(turns).toHaveLength(move.includes('seen') ? 2 : 1)
   })
 })
 

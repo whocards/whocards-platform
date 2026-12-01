@@ -248,18 +248,21 @@ exports[`Settings sheet renders the menu 1`] = `
       | direction: "ltr"
       | overflow: "hidden"
       <View>
-        | alignItems: "center"
-        | flexDirection: "row"
-        | paddingBottom: 7
-        | paddingLeft: 18
-        | paddingRight: 26
-        | paddingTop: 21
-        <Text accessibilityRole="header">
-          | color: "#111516"
-          | fontFamily: "aptly"
-          | fontSize: 21
-          | lineHeight: 28
-          "Settings"
+        <View>
+          | opacity: 1
+          <View>
+            | alignItems: "center"
+            | flexDirection: "row"
+            | paddingBottom: 7
+            | paddingLeft: 18
+            | paddingRight: 26
+            | paddingTop: 21
+            <Text accessibilityRole="header">
+              | color: "#111516"
+              | fontFamily: "aptly"
+              | fontSize: 21
+              | lineHeight: 28
+              "Settings"
       <RCTScrollView>
         | maxHeight: 1067.2
         <View>
@@ -506,18 +509,21 @@ exports[`Settings sheet renders the menu in the Dark Theme Display setting 1`] =
       | direction: "ltr"
       | overflow: "hidden"
       <View>
-        | alignItems: "center"
-        | flexDirection: "row"
-        | paddingBottom: 7
-        | paddingLeft: 18
-        | paddingRight: 26
-        | paddingTop: 21
-        <Text accessibilityRole="header">
-          | color: "#f5f5f5"
-          | fontFamily: "aptly"
-          | fontSize: 21
-          | lineHeight: 28
-          "Settings"
+        <View>
+          | opacity: 1
+          <View>
+            | alignItems: "center"
+            | flexDirection: "row"
+            | paddingBottom: 7
+            | paddingLeft: 18
+            | paddingRight: 26
+            | paddingTop: 21
+            <Text accessibilityRole="header">
+              | color: "#f5f5f5"
+              | fontFamily: "aptly"
+              | fontSize: 21
+              | lineHeight: 28
+              "Settings"
       <RCTScrollView>
         | maxHeight: 1067.2
         <View>

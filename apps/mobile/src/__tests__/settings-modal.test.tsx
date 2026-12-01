@@ -123,6 +123,17 @@ const pageOf = (label: string) => {
   return node
 }
 
+/** The opacity of the header holding a title: the nearest view that sets whether it takes touches. */
+const headerOpacity = (node: ReturnType<typeof screen.getByText>) => {
+  let layer: typeof node | null = node
+  while (layer && !['none', 'auto'].includes(layer.props.pointerEvents)) layer = layer.parent
+  return resolvedStyle(layer!).opacity
+}
+const settingsTitle = async () =>
+  headerOpacity(await screen.findByText('Settings', {includeHiddenElements: true}))
+const gameplayTitle = () =>
+  headerOpacity(screen.getByLabelText('Back to Settings', {includeHiddenElements: true}))
+
 /** The pointerEvents of the page holding a row: 'none' while that page can't take touches. */
 const pageTouches = (label: string) => pageOf(label)?.props.pointerEvents
 
@@ -463,6 +474,22 @@ describe('SettingsModal — inline controls', () => {
     await act(() => slides.at(-1)?.(true))
     expect(pageTouches('Tabletop mode')).toBe('auto')
     expect(mockedSetStoredTabletopMode).not.toHaveBeenCalled()
+    withTiming.mockRestore()
+  })
+
+  it('fades each title with its page, so a new title shows only once the slide is past halfway, both ways', async () => {
+    let progress = 0
+    const withTiming = jest.spyOn(Reanimated, 'withTiming').mockImplementation(() => progress)
+    await renderModal()
+    expect(await settingsTitle()).toBe(1)
+    progress = 0.25
+    await openGameplay()
+    expect(await settingsTitle()).toBe(0.5)
+    expect(gameplayTitle()).toBe(0)
+    progress = 0.75
+    await fireEvent.press(screen.getByLabelText('Back to Settings'))
+    expect(gameplayTitle()).toBe(0.5)
+    expect(await settingsTitle()).toBe(0)
     withTiming.mockRestore()
   })
 

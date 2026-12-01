@@ -25,8 +25,8 @@ test('Play in Hebrew, swipe both ways, open Settings mid-play, and share', async
   await pickLanguage(screen, 'he')
   await startPlay(screen)
 
-  await swipeCard(screen, 'left')
-  await swipeCard(screen, 'right')
+  await swipeCard(screen, 'next')
+  await swipeCard(screen, 'back')
 
   // The player's gear shows the same sheet, Gameplay included.
   await revealControls(screen)
