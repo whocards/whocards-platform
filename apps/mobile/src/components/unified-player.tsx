@@ -2394,6 +2394,7 @@ export const UnifiedPlayer = ({
 
         <SettingsModal
           visible={settingsModalOpen}
+          startPage="gameplay"
           onClose={handleSettingsClose}
           onGone={applySheetChanges}
           deckSlug={deckSlug}

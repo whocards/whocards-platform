@@ -109,6 +109,19 @@ const renderModal = (overrides: Partial<React.ComponentProps<typeof SettingsModa
     />
   )
 
+/** The sheet as a play screen passes it, opening or closing, with or without a start page. */
+const sheet = (visible: boolean, startPage?: 'gameplay') => (
+  <SettingsModal
+    visible={visible}
+    startPage={startPage}
+    onClose={() => {}}
+    deckSlug="library"
+    languages={['en', 'he']}
+    theme="system"
+    onSelectTheme={() => {}}
+  />
+)
+
 const selected = (label: string) => screen.getByLabelText(label).props.accessibilityState.selected
 
 /** The one thing a segment draws (getByText throws on more): text, or an Ionicon's glyph. */
@@ -202,6 +215,24 @@ describe('SettingsModal — Settings and its Gameplay page', () => {
     expect(screen.queryByLabelText('Theme: System')).toBeNull()
     await fireEvent.press(screen.getByLabelText('Back to Settings'))
     expect(screen.getByLabelText('Theme: System')).toBeTruthy()
+  })
+
+  it('opens on its start page with Settings one Back away, every time, and on Settings without one', async () => {
+    const {rerender} = await render(sheet(true, 'gameplay'))
+    expect(await screen.findByLabelText('Tabletop mode')).toBeTruthy()
+    expect(screen.queryByLabelText('Theme: System')).toBeNull()
+    await layout('Gameplay', 700)
+    await layout('Tabletop mode', 300)
+    expect(sheetHeight()).toBe(300)
+    await fireEvent.press(screen.getByLabelText('Back to Settings'))
+    expect(screen.getByLabelText('Theme: System')).toBeTruthy()
+    await rerender(sheet(false, 'gameplay'))
+    await rerender(sheet(true, 'gameplay'))
+    expect(screen.getByLabelText('Tabletop mode')).toBeTruthy()
+    await rerender(sheet(false))
+    await rerender(sheet(true))
+    expect(screen.getByLabelText('Theme: System')).toBeTruthy()
+    expect(screen.queryByLabelText('Tabletop mode')).toBeNull()
   })
 
   it('describes what the Gameplay row holds under its label, beside the View it shows', async () => {
