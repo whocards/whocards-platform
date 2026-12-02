@@ -324,6 +324,16 @@ describe.each([
       expect(mockSetSwipe).toHaveBeenCalledTimes(1)
     })
 
+    it(`Full screen: a fast second swipe ${side} while the first is still moving goes forward too`, async () => {
+      await renderPlayer('wh', 'q1')
+      mockHolding = true
+      await swipe('question-pan', x)
+      await swipe('question-pan', x)
+      await finishHeld()
+      await finishHeld()
+      expect(shown()).toBe(TEXTS[2])
+    })
+
     it(`Card: a first swipe ${side} on the Deck deals and stores ${side}; ${side} then puts the Card down`, async () => {
       await renderPlayer('pick')
       await swipe('card-pan', x)

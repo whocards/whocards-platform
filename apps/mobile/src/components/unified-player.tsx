@@ -382,25 +382,6 @@ export const UnifiedPlayer = ({
     void readSettings(linkLanguage !== undefined).then(() => setLanguageReady(true))
   }, [readSettings, linkLanguage])
 
-  // With no Next card direction stored yet, the first swipe that moves a Card forward sets it.
-  const learnedSwipeRef = useRef(false)
-  const pendingSwipeRef = useRef<SwipeDirection | undefined>(undefined)
-  const learnSwipe = useCallback(
-    (screenX: number) => {
-      if (swipeDirection || !languageReady || learnedSwipeRef.current) return
-      learnedSwipeRef.current = true
-      pendingSwipeRef.current = screenX < 0 ? 'left' : 'right'
-      void setStoredSwipeDirection(pendingSwipeRef.current)
-    },
-    [swipeDirection, languageReady]
-  )
-  // Applied once the move lands: flipping the axis mid-move would mirror the Card in flight.
-  const applyLearnedSwipe = useCallback(() => {
-    const learned = pendingSwipeRef.current
-    pendingSwipeRef.current = undefined
-    if (learned) setSwipeDirection(learned)
-  }, [])
-
   // Bumped on warm deep-link resets so any already-queued runOnJS nav callback from before the link is dropped.
   const navEpochRef = useRef(0)
   const cancelInFlightRef = useRef<() => void>(() => {})
@@ -704,6 +685,28 @@ export const UnifiedPlayer = ({
   const flipSign = useSharedValue(1)
   // The picked swipe direction, else the Language's, mirrors every swipe and Card move; logic below works in player x (Next negative).
   const axis = axisOf(nextSwipe(swipeDirection, useUiLanguage()))
+
+  // With no Next card direction stored yet, the first swipe that moves a Card forward sets it.
+  const learnedSwipeRef = useRef(false)
+  const pendingSwipeRef = useRef<SwipeDirection | undefined>(undefined)
+  const learnSwipe = useCallback(
+    (screenX: number) => {
+      if (swipeDirection || !languageReady || learnedSwipeRef.current) return
+      learnedSwipeRef.current = true
+      pendingSwipeRef.current = screenX < 0 ? 'left' : 'right'
+      void setStoredSwipeDirection(pendingSwipeRef.current)
+    },
+    [swipeDirection, languageReady]
+  )
+  // Applied once the move lands: flipping the axis mid-move would mirror the Card in flight.
+  const applyLearnedSwipe = useCallback(() => {
+    const learned = pendingSwipeRef.current
+    pendingSwipeRef.current = undefined
+    if (!learned) return
+    // A swipe queued meanwhile was read on the old axis.
+    if (axisOf(learned) !== axis) classicQueueRef.current = -classicQueueRef.current
+    setSwipeDirection(learned)
+  }, [axis])
   // The previous Card sliding in over the open one: 0 = off on the Back side, 1 = covering it.
   const backIn = useSharedValue(0)
   // Flip between seen Cards: the face on the Card's back (0 = CardBack, 1 = the seen Next, -1 = the previous).
