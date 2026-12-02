@@ -42,6 +42,16 @@ const mockCardAnimation = jest.fn()
 jest.mock('@/lib/card-animation-store', () => ({
   getStoredCardAnimation: () => mockCardAnimation(),
 }))
+let mockStoredSwipe: 'left' | 'right' | undefined
+const mockSetSwipe = jest.fn()
+jest.mock('@/lib/swipe-direction-store', () => ({
+  getStoredSwipeDirection: () => Promise.resolve(mockStoredSwipe),
+  setStoredSwipeDirection: (direction: 'left' | 'right') => {
+    mockSetSwipe(direction)
+    mockStoredSwipe = direction
+    return Promise.resolve()
+  },
+}))
 jest.mock('@/lib/language-store', () => ({
   getStoredLanguage: jest.fn().mockResolvedValue(undefined),
   getStoredSecondaryLanguages: jest.fn().mockResolvedValue([]),
@@ -157,7 +167,11 @@ describe.each([
   ['Hebrew', 'he', -200],
 ] as const)('%s', (_label, language, backX) => {
   const fingerSide = Math.sign(backX)
-  beforeEach(() => setUiLanguage(language))
+  beforeEach(() => {
+    setUiLanguage(language)
+    // The Language's own default, stored, so no swipe here teaches a new one.
+    mockStoredSwipe = backX > 0 ? 'left' : 'right'
+  })
 
   describe.each(['slide', 'flip'] as const)('%s', (animation) => {
     beforeEach(() => mockCardAnimation.mockResolvedValue(animation))
@@ -284,3 +298,57 @@ describe.each([
     })
   })
 })
+
+describe.each([
+  ['English', 'en', 'right', 200],
+  ['Hebrew', 'he', 'left', -200],
+] as const)(
+  '%s, nothing stored: the first swipe that moves a Card sets Next',
+  (_l, language, side, x) => {
+    beforeEach(() => {
+      setUiLanguage(language)
+      mockStoredSwipe = undefined
+      mockSetSwipe.mockClear()
+      mockCardAnimation.mockResolvedValue('slide')
+    })
+
+    it(`Full screen: a first swipe ${side} stores ${side}, and ${side} goes forward after`, async () => {
+      await renderPlayer('wh', 'q1')
+      await swipe('question-pan', x)
+      expect(shown()).toBe(TEXTS[1])
+      expect(mockSetSwipe).toHaveBeenCalledWith(side)
+      await swipe('question-pan', x)
+      expect(shown()).toBe(TEXTS[2])
+      await swipe('question-pan', -x)
+      expect(shown()).toBe(TEXTS[1])
+      expect(mockSetSwipe).toHaveBeenCalledTimes(1)
+    })
+
+    it(`Card: a first swipe ${side} on the Deck deals and stores ${side}; ${side} then puts the Card down`, async () => {
+      await renderPlayer('pick')
+      await swipe('card-pan', x)
+      expect(onDeck()).toBe(false)
+      expect(mockSetSwipe).toHaveBeenCalledWith(side)
+      await swipe('card-pan', x)
+      expect(onDeck()).toBe(true)
+    })
+
+    it('a stored pick is never overwritten by an opposite first swipe', async () => {
+      mockStoredSwipe = side === 'right' ? 'left' : 'right'
+      await renderPlayer('wh', 'q1')
+      await swipe('question-pan', x)
+      expect(shown()).toBe(TEXTS[1])
+      await swipe('question-pan', x)
+      expect(shown()).toBe(TEXTS[0])
+      expect(mockSetSwipe).not.toHaveBeenCalled()
+    })
+
+    it('the bar’s Next stores nothing', async () => {
+      await renderPlayer('wh', 'q1')
+      await fireEvent.press(screen.getByLabelText(translate('a11y.nextQuestion')))
+      await act(() => jest.advanceTimersByTime(50))
+      expect(shown()).toBe(TEXTS[1])
+      expect(mockSetSwipe).not.toHaveBeenCalled()
+    })
+  }
+)

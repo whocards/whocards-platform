@@ -47,7 +47,7 @@ import {getStoredLanguage, getStoredSecondaryLanguages} from '@/lib/language-sto
 import {MOTION_DURATION, MOTION_EASING, motionDuration} from '@/lib/motion'
 import {axisOf, nextSwipe, swipeWay} from '@/lib/swipe-direction'
 import type {SwipeDirection} from '@/lib/swipe-direction'
-import {getStoredSwipeDirection} from '@/lib/swipe-direction-store'
+import {getStoredSwipeDirection, setStoredSwipeDirection} from '@/lib/swipe-direction-store'
 import {notePromptShown} from '@/lib/notification-store'
 import type {Capture} from '@/lib/capture-link'
 import {parsePlayLink} from '@/lib/play-link'
@@ -381,6 +381,25 @@ export const UnifiedPlayer = ({
     if (linkLanguage) setLanguage(linkLanguage)
     void readSettings(linkLanguage !== undefined).then(() => setLanguageReady(true))
   }, [readSettings, linkLanguage])
+
+  // With no Next card direction stored yet, the first swipe that moves a Card forward sets it.
+  const learnedSwipeRef = useRef(false)
+  const pendingSwipeRef = useRef<SwipeDirection | undefined>(undefined)
+  const learnSwipe = useCallback(
+    (screenX: number) => {
+      if (swipeDirection || !languageReady || learnedSwipeRef.current) return
+      learnedSwipeRef.current = true
+      pendingSwipeRef.current = screenX < 0 ? 'left' : 'right'
+      void setStoredSwipeDirection(pendingSwipeRef.current)
+    },
+    [swipeDirection, languageReady]
+  )
+  // Applied once the move lands: flipping the axis mid-move would mirror the Card in flight.
+  const applyLearnedSwipe = useCallback(() => {
+    const learned = pendingSwipeRef.current
+    pendingSwipeRef.current = undefined
+    if (learned) setSwipeDirection(learned)
+  }, [])
 
   // Bumped on warm deep-link resets so any already-queued runOnJS nav callback from before the link is dropped.
   const navEpochRef = useRef(0)
@@ -816,9 +835,10 @@ export const UnifiedPlayer = ({
       viewTracker.endView(step === 1 ? 'advanced' : 'previous')
       setClassicPeerDir(0)
       classicBusy.set(false)
+      applyLearnedSwipe()
       dispatch({type: 'classic_nav', action})
     },
-    [viewTracker, upcomingCycle, classicBusy]
+    [viewTracker, upcomingCycle, classicBusy, applyLearnedSwipe]
   )
 
   const releaseClassicStep = useCallback(
@@ -935,11 +955,12 @@ export const UnifiedPlayer = ({
           () => {
             'worklet'
             pickBusy.set(false)
+            runOnJS(applyLearnedSwipe)()
           }
         )
       )
     },
-    [deckSlug, dragX, cardFlip, pickDuration, pickBusy, flipSign, deckPeekSV]
+    [deckSlug, dragX, cardFlip, pickDuration, pickBusy, flipSign, deckPeekSV, applyLearnedSwipe]
   )
 
   // A release from before a warm link's reset must not clear a newer move's busy state or held faces.
@@ -1047,6 +1068,7 @@ export const UnifiedPlayer = ({
     (advanceSeen: boolean, epoch: number) => {
       if (epoch !== navEpochRef.current) return
       viewTracker.endView('advanced')
+      applyLearnedSwipe()
       if (!advanceSeen) {
         // The Card stays off-screen until the Deck replaces it; the next deal re-centres it.
         pickBusy.set(false)
@@ -1080,6 +1102,7 @@ export const UnifiedPlayer = ({
       releasePick,
       pickTurnUpAfterCommit,
       pickDuration,
+      applyLearnedSwipe,
     ]
   )
 
@@ -1509,7 +1532,9 @@ export const UnifiedPlayer = ({
           )
           return
         }
-        if (stepForWay(way, firstSV.get())) runOnJS(impactMediumOnJS)()
+        const step = stepForWay(way, firstSV.get())
+        if (step) runOnJS(impactMediumOnJS)()
+        if (step === 1) runOnJS(learnSwipe)(-way * axis)
         runOnJS(swipeClassic)(way)
       })
 
@@ -1532,6 +1557,7 @@ export const UnifiedPlayer = ({
     classicSlideX,
     impactMediumOnJS,
     swipeClassic,
+    learnSwipe,
     menuZoneTop,
     goNext,
     axis,
@@ -1625,8 +1651,10 @@ export const UnifiedPlayer = ({
           const way = swipeWay(event.translationX, event.velocityX, axis)
           // Before the first deal there is nothing to bring back, so Back deals too.
           if (way) {
-            if (stepForWay(way, !dealt && 'fresh') === 1) runOnJS(handlePickCard)(way)
-            else runOnJS(goPrevious)()
+            if (stepForWay(way, !dealt && 'fresh') === 1) {
+              runOnJS(learnSwipe)(-way * axis)
+              runOnJS(handlePickCard)(way)
+            } else runOnJS(goPrevious)()
           } else if (deckPeekSV.get()) {
             pickBusy.set(true)
             const endPeek = () => {
@@ -1643,8 +1671,10 @@ export const UnifiedPlayer = ({
         const way = swipeWay(event.translationX, event.velocityX, axis)
         if (way) {
           const step = stepForWay(way, firstSV.get())
-          if (step === 1) runOnJS(swipeAwayPick)(way)
-          else if (step === -1) runOnJS(goPrevious)()
+          if (step === 1) {
+            runOnJS(learnSwipe)(-way * axis)
+            runOnJS(swipeAwayPick)(way)
+          } else if (step === -1) runOnJS(goPrevious)()
           else runOnJS(nudgePick)()
           return
         }
@@ -1667,6 +1697,7 @@ export const UnifiedPlayer = ({
     swipeAwayPick,
     handlePickCard,
     goPrevious,
+    learnSwipe,
     nudgePick,
     firstSV,
     pickBusy,
