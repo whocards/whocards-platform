@@ -27,6 +27,10 @@ export function MagicLinkEmail({url}: MagicLinkEmailProps) {
   )
 }
 
+MagicLinkEmail.PreviewProps = {
+  url: 'https://app.whocards.cc/api/auth/magic-link/verify?token=example',
+} satisfies MagicLinkEmailProps
+
 export function magicLinkText({url}: MagicLinkEmailProps) {
   return `Sign in to WhoCards @ Work
 

@@ -42,8 +42,13 @@ on the template's copy without setting these, use `email:dev`, which renders `Pr
    `apps/website/public/email/<name>-hero.png` and need Google Chrome installed.
 3. Write the plain-text twin next to the component and render both from `scripts/render.tsx`.
 
+Buttons are images too, because Gmail iOS dark mode recolours CSS buttons. A new or changed label
+needs `pnpm email:button "<label>"`, which writes `apps/website/public/email/button-<label>.png`;
+`brand-button.test.tsx` fails until it exists.
+
 Images load from `https://whocards.cc/email/`, so they show once the website deploys. Gmail can't
-load Aptly, which is why the headline is an image; keep everything essential in live text.
+load Aptly, which is why the headline is an image; keep everything else essential in live text, and
+give every template `PreviewProps` so the button test renders it.
 
 ## Resend configuration
 

@@ -59,6 +59,13 @@ export function ContactMessageEmail(props: ContactMessageProps) {
   )
 }
 
+ContactMessageEmail.PreviewProps = {
+  name: 'Sam Example',
+  email: 'sam@example.com',
+  message: 'Loved the Daily question. Could it come at a time I pick?',
+  about: 'Android test',
+} satisfies ContactMessageProps
+
 export function contactMessageText(props: ContactMessageProps) {
   const {name, email, message, about} = props
   const app = sentFrom(props)

@@ -10,7 +10,7 @@ export function EmailParagraph({children}: Children) {
 }
 
 /** The one primary action of an email. */
-export function EmailAction({children, href}: Children & Readonly<{href: string}>) {
+export function EmailAction({children, href}: Readonly<{children: string; href: string}>) {
   return (
     <Section style={{margin: '26px 0 30px'}}>
       <BrandButton href={href}>{children}</BrandButton>

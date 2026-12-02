@@ -28,7 +28,7 @@ const color = (line: string) =>
 
 // Mirrors the website's WhoCard: gradient edge, card pattern, violet ? in the corner.
 const cardHero = async (question: string) => `
-<div class="hero" style="height:360px;background:${colors.background}">
+<div class="hero" style="height:360px">
   <div class="deck" style="transform:translate(-50%,-50%) rotate(4deg)"></div>
   <div class="deck" style="transform:translate(-50%,-50%) rotate(-1deg)"></div>
   <div class="card"><div class="face">
@@ -80,7 +80,8 @@ const fits = await page.evaluate(() => {
   return text.tagName === 'H1' ? t.top >= b.top + 24 : text.scrollHeight <= b.height - 70
 })
 if (!fits) throw new Error('The text is too long for the hero: use fewer words.')
-await page.locator('.hero').screenshot({path: out})
+// Transparent around the Card so the email canvas glow shows through.
+await page.locator('.hero').screenshot({omitBackground: true, path: out})
 await browser.close()
 await rm(temp, {recursive: true})
 console.log(`Wrote ${out}`)
