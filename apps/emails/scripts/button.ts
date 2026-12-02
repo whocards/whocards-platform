@@ -1,8 +1,6 @@
 import {resolve} from 'node:path'
 
 import {chromium} from '@playwright/test'
-import {colors} from '@whocards/tokens'
-
 import {emailBrand} from '../src/brand'
 
 const labels = process.argv.slice(2)
@@ -19,7 +17,7 @@ for (const label of labels) {
     emailBrand.buttonFile(label)
   )
   await page.setContent(`<body style="margin:0"><a id="button" style="display:inline-block;
-    background:${colors.yellow[400]};border-radius:999px;color:${colors.darker};
+    background:${emailBrand.colors.accent};border-radius:999px;color:${emailBrand.colors.accentInk};
     font:700 18px/24px ${emailBrand.fonts.sans};padding:15px 28px;white-space:nowrap">${escape(label)}</a></body>`)
   await page.locator('#button').screenshot({omitBackground: true, path: out})
   console.log(`Wrote ${out}`)

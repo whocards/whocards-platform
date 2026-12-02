@@ -17,7 +17,7 @@ export const emailBrand = {
     ink: colors.white,
     inkMuted: colors.gray.lighter,
     accent: colors.yellow[400],
-    secondaryAccent: colors.primary.dark,
+    accentInk: colors.darker,
   },
   fills: {
     /** The app's Backdrop: purple glow top right, yellow bottom left, over the canvas. */

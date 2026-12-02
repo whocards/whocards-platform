@@ -13,12 +13,14 @@ const templates = resolve(import.meta.dirname, '../templates')
 const images = resolve(import.meta.dirname, '../../../website/public/email')
 
 describe('BrandButton', () => {
-  it('has a `pnpm email:button` image for every template button', async () => {
+  it('has a `pnpm email:button` image for every template button, previewing every template', async () => {
     const files = (await readdir(templates)).filter((file) => !file.includes('.test.'))
     const missing: string[] = []
     for (const file of files) {
       const exports: Record<string, unknown> = await import(resolve(templates, file))
-      for (const Email of Object.values(exports).filter(isTemplate)) {
+      const emails = Object.values(exports).filter(isTemplate)
+      if (emails.length === 0) missing.push(`${file}: no template with PreviewProps`)
+      for (const Email of emails) {
         const html = await render(<Email {...Email.PreviewProps} />)
         for (const [name] of html.matchAll(/button-[a-z0-9-]+\.png/g)) {
           if (!existsSync(resolve(images, name))) missing.push(`${file}: ${name}`)
