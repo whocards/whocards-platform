@@ -390,6 +390,24 @@ describe('Flip between seen Cards', () => {
       expect(Math.abs(faceTurn(incoming))).toBe(90)
     }
   )
+
+  it.each([
+    ['Back to a seen Card', [-80, -80], 150, 0],
+    ['Next to a seen Card', [-80, -80, 80], -150, 1],
+  ] as const)(
+    '%s: a drag past edge-on turns the incoming face in with the finger, as Full view does',
+    async (_move, before, dx, landsOn) => {
+      await renderPlayer('pick')
+      for (const x of before) await swipe('card-pan', x)
+      mockHeld = []
+      await swipe('card-pan', dx)
+      const incoming = TEXTS[landsOn]
+      expect(Math.abs(faceTurn(incoming))).toBeLessThan(90)
+      expect(Math.abs(await step(() => faceTurn(incoming)))).toBe(0)
+      await step(() => undefined)
+      expect(shown()).toBe(incoming)
+    }
+  )
 })
 
 describe('a capture link', () => {
