@@ -170,6 +170,13 @@ const pick = async (row: string, option: string) => {
 
 const HIDDEN = {includeHiddenElements: true}
 
+/** A segment's height; it has no vertical padding, so this is all of it. */
+const segmentHeight = (label: string) => {
+  const style = resolvedStyle(screen.getByLabelText(label))
+  expect(style.paddingTop ?? style.paddingBlock ?? 0).toBe(0)
+  return style.height
+}
+
 const checked = (label: string) => screen.getByLabelText(label).props.accessibilityState.checked
 
 describe('SettingsModal — Settings and its Gameplay page', () => {
@@ -466,28 +473,35 @@ describe('SettingsModal — inline controls', () => {
     expect(drawn('Swipe right for the next card')).toHaveTextContent(glyph('chevron-forward'))
   })
 
-  it('draws View, Card animation and Next card one size: full width under their labels, in equal segments', async () => {
+  it('draws every segmented control one height, and the Gameplay ones in equal segments', async () => {
     await renderModal()
+    await screen.findByLabelText('Theme: System')
+    const themeHeight = segmentHeight('Theme: System')
+    expect(themeHeight).toBeGreaterThan(0)
     await openGameplay()
-    const segments = [
+    for (const label of [
       'View: Card',
       'View: Full',
       'Card animation: Slide',
       'Card animation: Flip',
       'Swipe left for the next card',
       'Swipe right for the next card',
-    ].map((label) => resolvedStyle(screen.getByLabelText(label)))
-    for (const segment of segments) {
-      expect(segment).toMatchObject({
-        flexGrow: 1,
-        flexBasis: '0%',
-        minHeight: segments[0].minHeight,
-      })
-      expect(segment.paddingTop ?? segment.paddingBlock ?? 0).toBe(0)
-    }
-    expect(segments[0].minHeight).toBeGreaterThan(0)
-    for (const label of ['View: Card', 'Card animation: Slide', 'Swipe left for the next card'])
-      expect(resolvedStyle(screen.getByLabelText(label).parent!)).toMatchObject({flexGrow: 1})
+    ])
+      expect(segmentHeight(label)).toBe(themeHeight)
+    // Each text segment holds a zero-height bold copy of every label in its control, so all are as wide as the widest.
+    for (const [segment, labels] of [
+      ['View: Card', ['Card', 'Full']],
+      ['View: Full', ['Card', 'Full']],
+      ['Card animation: Slide', ['Slide', 'Flip']],
+      ['Card animation: Flip', ['Slide', 'Flip']],
+    ] as const)
+      for (const text of labels) {
+        const copies = within(screen.getByLabelText(segment))
+          .getAllByText(text, HIDDEN)
+          .map((node) => resolvedStyle(node))
+          .filter((style) => style.height === 0)
+        expect(copies).toEqual([expect.objectContaining({fontWeight: expect.anything()})])
+      }
   })
 
   it('shows a stored swipe pick', async () => {

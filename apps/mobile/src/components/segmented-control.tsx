@@ -14,8 +14,8 @@ type SegmentedControlProps<T extends string> = {
   options: readonly SegmentedOption<T>[]
   current: T
   onSelect: (value: T) => void
-  /** Spans its parent's width in equal segments, so several controls stacked under their labels match. */
-  fill?: boolean
+  /** Every segment as wide as the widest label, instead of each fitting its own. */
+  equal?: boolean
 }
 
 /** An inline choice between a few options, as on the Settings sheet (issue #460). */
@@ -24,13 +24,12 @@ export const SegmentedControl = <T extends string>({
   options,
   current,
   onSelect,
-  fill = false,
+  equal = false,
 }: SegmentedControlProps<T>) => {
   const isDark = useIsDark()
+  const labels = equal ? options.flatMap((option) => ('label' in option ? [option.label] : [])) : []
   return (
-    <View
-      className={`bg-gray-lighter dark:bg-white/10 flex-row rounded-xl p-1 ${fill ? 'flex-1' : ''}`}
-    >
+    <View className="bg-gray-lighter dark:bg-white/10 shrink flex-row rounded-xl p-1">
       {options.map((option) => {
         const selected = option.value === current
         return (
@@ -42,8 +41,7 @@ export const SegmentedControl = <T extends string>({
               'icon' in option ? option.accessibilityLabel : `${label}: ${option.label}`
             }
             accessibilityState={{selected}}
-            // A min height, not padding, sets the segment's height, so an icon segment matches a text one.
-            className={`min-h-9 items-center justify-center rounded-lg ${fill ? 'flex-1 px-2' : 'px-3.5'} ${selected ? 'bg-white dark:bg-dark' : ''}`}
+            className={`h-9 shrink items-center justify-center rounded-lg px-3.5 ${selected ? 'bg-white dark:bg-dark' : ''}`}
             style={selected ? styles.selectedShadow : undefined}
           >
             {'icon' in option ? (
@@ -61,6 +59,18 @@ export const SegmentedControl = <T extends string>({
                 {option.label}
               </Text>
             )}
+            {/* Zero-height bold copies of every label widen each segment to the widest, selected or not. */}
+            {labels.map((text) => (
+              <Text
+                key={text}
+                numberOfLines={1}
+                className="font-sans text-sm font-bold"
+                style={styles.sizer}
+                {...HIDDEN}
+              >
+                {text}
+              </Text>
+            ))}
           </Pressable>
         )
       })}
@@ -69,7 +79,13 @@ export const SegmentedControl = <T extends string>({
 }
 
 // NativeWind's shadow utilities target web CSS; a small native shadow lifts the selected segment.
+const HIDDEN = {
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+} as const
+
 const styles = {
+  sizer: {height: 0, opacity: 0},
   selectedShadow: {
     shadowColor: '#000',
     shadowOffset: {width: 0, height: 1},
