@@ -410,6 +410,22 @@ describe('Flip between seen Cards', () => {
   )
 })
 
+describe('Flip on the face-down Deck', () => {
+  it('a Next drag turns the top Card up with the finger, the dealt Question on its face', async () => {
+    mockCardAnimation = 'flip'
+    await renderPlayer('pick')
+    await swipe('card-pan', -80)
+    expect(screen.getByLabelText(translate('a11y.pickACard'))).toBeTruthy()
+    mockHeld = []
+    await swipe('card-pan', -150)
+    // Face-on is -360: the release goes on from where the finger left the Card, past edge-on.
+    expect(cardFace()).toBeLessThan(-270)
+    expect(cardFace()).toBeGreaterThan(-360)
+    expect(await step(cardFace)).toBe(-360)
+    expect(shown()).toBe(TEXTS[1])
+  })
+})
+
 describe('a capture link', () => {
   it('bar=1 keeps the bar up past its hide timer', async () => {
     await renderPlayer('pick', {bar: true})
