@@ -702,11 +702,8 @@ export const UnifiedPlayer = ({
   const applyLearnedSwipe = useCallback(() => {
     const learned = pendingSwipeRef.current
     pendingSwipeRef.current = undefined
-    if (!learned) return
-    // A swipe queued meanwhile was read on the old axis.
-    if (axisOf(learned) !== axis) classicQueueRef.current = -classicQueueRef.current
-    setSwipeDirection(learned)
-  }, [axis])
+    if (learned) setSwipeDirection(learned)
+  }, [])
   // The previous Card sliding in over the open one: 0 = off on the Back side, 1 = covering it.
   const backIn = useSharedValue(0)
   // Flip between seen Cards: the face on the Card's back (0 = CardBack, 1 = the seen Next, -1 = the previous).
@@ -857,6 +854,9 @@ export const UnifiedPlayer = ({
   const animateClassicStep = useCallback(
     (way: 1 | -1, withHaptic = false, swiped = withHaptic) => {
       if (classicBusy.get()) {
+        // A swipe read on the axis a learned direction is about to replace counts the new way.
+        const pending = pendingSwipeRef.current
+        if (swiped && pending && axisOf(pending) !== axis) way = way === 1 ? -1 : 1
         const queued = classicQueueRef.current
         classicQueueRef.current = Math.sign(queued) === -way ? 0 : queued + way
         classicQueueSwipedRef.current = swiped
@@ -910,6 +910,7 @@ export const UnifiedPlayer = ({
       }
     },
     [
+      axis,
       first,
       isAtFirst,
       turnsClassic,
@@ -992,6 +993,7 @@ export const UnifiedPlayer = ({
   // A Question and a Card move never land in the same frame: the Question (or phase) commits, the Card moves a frame later, then held faces let go.
   const pickAfterCommit = useRef<(() => void) | null>(null)
   cancelInFlightRef.current = () => {
+    applyLearnedSwipe()
     classicQueueRef.current = 0
     setClassicPeerDir(0)
     classicBusy.set(false)

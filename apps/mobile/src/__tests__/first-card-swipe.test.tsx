@@ -1,5 +1,6 @@
 import React from 'react'
 import {act, fireEvent, render, screen} from '@testing-library/react-native'
+import {Linking} from 'react-native'
 import {GestureHandlerRootView, State} from 'react-native-gesture-handler'
 import {fireGestureHandler, getByGestureTestId} from 'react-native-gesture-handler/jest-utils'
 
@@ -153,6 +154,12 @@ const cardSide = (text: string, move: 'slide' | 'turn-down' | 'turn-up') => {
   const face = degrees(transformOf(around(text, (node) => 'rotateY' in transformOf(node))))
   return move === 'turn-up' ? Math.sign(face) : -Math.sign(face)
 }
+
+let openLink: (url: string) => void = () => {}
+jest.spyOn(Linking, 'addEventListener').mockImplementation((_type, handler) => {
+  openLink = (url) => handler({url})
+  return {remove: () => {}}
+})
 
 beforeEach(() => jest.useFakeTimers())
 afterEach(() => {
@@ -331,6 +338,29 @@ describe.each([
       await swipe('question-pan', x)
       await finishHeld()
       await finishHeld()
+      expect(shown()).toBe(TEXTS[2])
+    })
+
+    it(`Full screen: the bar’s Next pressed while the first swipe ${side} is still moving goes forward`, async () => {
+      await renderPlayer('wh', 'q1')
+      mockHolding = true
+      await swipe('question-pan', x)
+      await fireEvent.press(screen.getByLabelText(translate('a11y.nextQuestion')))
+      await finishHeld()
+      await finishHeld()
+      expect(shown()).toBe(TEXTS[2])
+    })
+
+    it(`Full screen: a link that cuts the first swipe ${side} short still leaves ${side} as Next`, async () => {
+      await renderPlayer('wh', 'q1')
+      mockHolding = true
+      await swipe('question-pan', x)
+      await act(() => openLink('mobile://play/test?q=q2'))
+      mockHolding = false
+      mockHeld.length = 0
+      await act(() => jest.advanceTimersByTime(50))
+      expect(shown()).toBe(TEXTS[1])
+      await swipe('question-pan', x)
       expect(shown()).toBe(TEXTS[2])
     })
 
