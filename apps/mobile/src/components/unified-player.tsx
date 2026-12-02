@@ -662,6 +662,8 @@ export const UnifiedPlayer = ({
   const axis = axisOf(nextSwipe(swipeDirection, useUiLanguage()))
   // The previous Card sliding in over the open one: 0 = off on the Back side, 1 = covering it.
   const backIn = useSharedValue(0)
+  // Flip between seen Cards: the face on the Card's back (0 = CardBack, 1 = the seen Next, -1 = the previous).
+  const turnInWay = useSharedValue<-1 | 0 | 1>(0)
   // The face-down Deck hands over to the Card stage while its put-down Card comes back.
   const deckPeekSV = useSharedValue(false)
   const [deckPeek, setDeckPeek] = useState(false)
@@ -671,6 +673,7 @@ export const UnifiedPlayer = ({
 
   const turnsClassic = reduceMotion || cardAnimation === 'flip'
   const slidesPick = !reduceMotion && cardAnimation === 'slide'
+  const flipsPick = !reduceMotion && cardAnimation === 'flip'
 
   // Derived 0→1 mid-flip peak (1 right at ±90°, 0 everywhere else) for spine & divider shrink.
   const flipMid = useDerivedValue(() => {
@@ -911,9 +914,11 @@ export const UnifiedPlayer = ({
       if (epoch !== navEpochRef.current) return
       setHeldUnder(undefined)
       setHeldPrev(undefined)
+      // A cancelled seen-Card turn releases here too, and must not leave a face on the Card's back.
+      turnInWay.set(0)
       pickBusy.set(false)
     },
-    [pickBusy]
+    [pickBusy, turnInWay]
   )
 
   const releasePickDeck = useCallback(
@@ -948,6 +953,7 @@ export const UnifiedPlayer = ({
     dragX.set(0)
     cardFlip.set(1)
     backIn.set(0)
+    turnInWay.set(0)
   }
   useLayoutEffect(() => {
     const move = pickAfterCommit.current
@@ -961,21 +967,46 @@ export const UnifiedPlayer = ({
     // idx too: a shuffle can repeat a Question across a cycle boundary, and the move must still release.
   }, [questionId, phase, idx])
 
+  // Flip between seen Cards: edge-on, then straight on round with the incoming face on the Card's back, nothing waiting between.
+  const pickTurnSeen = useCallback(
+    (way: 1 | -1, half: number, done: (finished?: boolean) => void) => {
+      if (flipsPick) turnInWay.set(way)
+      // No floor: a drag already holds the Card edge-on, and a wait there shows the Deck.
+      const remaining = Math.max(flipsPick ? 0 : 0.25, (cardFlip.get() - 0.5) / 0.5)
+      cardFlip.set(
+        withTiming(
+          0.5,
+          {duration: Math.round(half * remaining), easing: MOTION_EASING.exit},
+          (finished) => {
+            'worklet'
+            if (finished && flipsPick) {
+              cardFlip.set(withTiming(0, {duration: half, easing: MOTION_EASING.enter}, done))
+            } else done(finished)
+          }
+        )
+      )
+    },
+    [cardFlip, flipsPick, turnInWay]
+  )
+
   const pickTurnUpAfterCommit = useCallback(
     (duration: number) => {
       const epoch = navEpochRef.current
+      const release = () => {
+        'worklet'
+        runOnJS(releasePick)(epoch)
+      }
       pickAfterCommit.current = () => {
-        // Past edge-on the turn carries on the same way instead of swinging back.
-        flipSign.set(-flipSign.get())
-        cardFlip.set(
-          withTiming(1, {duration, easing: MOTION_EASING.enter}, () => {
-            'worklet'
-            runOnJS(releasePick)(epoch)
-          })
-        )
+        if (!flipsPick) {
+          cardFlip.set(withTiming(1, {duration, easing: MOTION_EASING.enter}, release))
+          return
+        }
+        // Face-up before the back goes back to the CardBack, so the Deck never shows.
+        cardFlip.set(1)
+        turnInWay.set(withTiming(0, {duration: 0}, release))
       }
     },
-    [cardFlip, releasePick, flipSign]
+    [cardFlip, releasePick, flipsPick, turnInWay]
   )
 
   const commitPickNext = useCallback(
@@ -1042,16 +1073,7 @@ export const UnifiedPlayer = ({
           )
         )
       } else if (advanceSeen) {
-        // Flip mode moving forward through already-seen Cards: turn edge-on, swap, turn face-up.
-        const half = Math.round(pickDuration(MOTION_DURATION.flip) / 2)
-        const remaining = Math.max(0.25, (cardFlip.get() - 0.5) / 0.5)
-        cardFlip.set(
-          withTiming(
-            0.5,
-            {duration: Math.round(half * remaining), easing: MOTION_EASING.exit},
-            done
-          )
-        )
+        pickTurnSeen(1, Math.round(pickDuration(MOTION_DURATION.flip) / 2), done)
       } else {
         const remaining = Math.max(0.25, cardFlip.get())
         cardFlip.set(
@@ -1078,6 +1100,7 @@ export const UnifiedPlayer = ({
       pickDuration,
       pickBusy,
       flipSign,
+      pickTurnSeen,
     ]
   )
 
@@ -1189,20 +1212,11 @@ export const UnifiedPlayer = ({
         })
       )
     } else {
-      // Flip mode going back between already-seen Cards: turn edge-on, swap, turn face-up.
-      const half = Math.round(backDur / 2)
-      const remaining = Math.max(0.25, (cardFlip.get() - 0.5) / 0.5)
-      cardFlip.set(
-        withTiming(
-          0.5,
-          {duration: Math.round(half * remaining), easing: MOTION_EASING.exit},
-          (finished) => {
-            'worklet'
-            if (finished) runOnJS(commitPickPrevious)(false, epoch)
-            else runOnJS(releasePick)(epoch)
-          }
-        )
-      )
+      pickTurnSeen(-1, Math.round(backDur / 2), (finished) => {
+        'worklet'
+        if (finished) runOnJS(commitPickPrevious)(false, epoch)
+        else runOnJS(releasePick)(epoch)
+      })
     }
   }, [
     phase,
@@ -1222,6 +1236,7 @@ export const UnifiedPlayer = ({
     pickBusy,
     flipSign,
     deckPeekSV,
+    pickTurnSeen,
   ])
 
   const goNext = useCallback(() => {
@@ -1751,6 +1766,9 @@ export const UnifiedPlayer = ({
     }
   })
 
+  const backShowsNextStyle = useAnimatedStyle(() => ({opacity: turnInWay.get() === 1 ? 1 : 0}))
+  const backShowsPrevStyle = useAnimatedStyle(() => ({opacity: turnInWay.get() === -1 ? 1 : 0}))
+
   const pickPrevCardStyle = useAnimatedStyle(() => {
     const tx = -pickOffscreen * (1 - backIn.get())
     return {
@@ -2090,7 +2108,7 @@ export const UnifiedPlayer = ({
                             importantForAccessibility="no-hide-descendants"
                             style={[StyleSheet.absoluteFill, pickUnderCardStyle]}
                           >
-                            {underFaceId ? seenFace(underFaceId) : <CardBack />}
+                            {underFaceId && !flipsPick ? seenFace(underFaceId) : <CardBack />}
                           </Animated.View>
 
                           {/* Active revealed Card — elevated zIndex prevents 3D flip from intersecting the Deck beneath. */}
@@ -2100,6 +2118,24 @@ export const UnifiedPlayer = ({
                           >
                             <Animated.View style={pickBackFaceStyle} className="absolute inset-0">
                               <CardBack />
+                              {flipsPick && underFaceId ? (
+                                <Animated.View
+                                  accessibilityElementsHidden
+                                  importantForAccessibility="no-hide-descendants"
+                                  style={[StyleSheet.absoluteFill, backShowsNextStyle]}
+                                >
+                                  {seenFace(underFaceId)}
+                                </Animated.View>
+                              ) : null}
+                              {flipsPick && prevFaceId ? (
+                                <Animated.View
+                                  accessibilityElementsHidden
+                                  importantForAccessibility="no-hide-descendants"
+                                  style={[StyleSheet.absoluteFill, backShowsPrevStyle]}
+                                >
+                                  {seenFace(prevFaceId)}
+                                </Animated.View>
+                              ) : null}
                             </Animated.View>
                             <Animated.View
                               style={pickFrontFaceStyle}
@@ -2141,7 +2177,7 @@ export const UnifiedPlayer = ({
                             </Animated.View>
                           </Animated.View>
 
-                          {prevFaceId ? (
+                          {prevFaceId && slidesPick ? (
                             <Animated.View
                               pointerEvents="none"
                               accessibilityElementsHidden
