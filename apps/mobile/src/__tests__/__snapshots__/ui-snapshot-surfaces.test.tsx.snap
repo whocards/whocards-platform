@@ -352,6 +352,12 @@ exports[`Settings sheet renders the menu 1`] = `
                     | fontSize: 15.75
                     | lineHeight: 24.5
                     "Gameplay"
+                  <Text>
+                    | color: "#6b6d82"
+                    | fontFamily: "golos-text"
+                    | fontSize: 12.25
+                    | lineHeight: 17.5
+                    "View, second language, tabletop, animation and swipe"
                 <View>
                   | alignItems: "center"
                   | flexDirection: "row"
@@ -411,7 +417,8 @@ exports[`Settings sheet renders the menu 1`] = `
                       | backgroundColor: "#f5f5f5"
                       | borderRadius: 7
                       | elevation: 1
-                      | paddingBlock: 7
+                      | justifyContent: "center"
+                      | minHeight: 31.5
                       | paddingInline: 12.25
                       | shadowColor: "#000"
                       | shadowOffset: {"height":1,"width":0}
@@ -427,7 +434,8 @@ exports[`Settings sheet renders the menu 1`] = `
                     <View accessibilityRole="button" accessibilityLabel="Theme: Light" accessibilityState={"selected":false}>
                       | alignItems: "center"
                       | borderRadius: 7
-                      | paddingBlock: 7
+                      | justifyContent: "center"
+                      | minHeight: 31.5
                       | paddingInline: 12.25
                       <Text>
                         | color: "#111516"
@@ -438,7 +446,8 @@ exports[`Settings sheet renders the menu 1`] = `
                     <View accessibilityRole="button" accessibilityLabel="Theme: Dark" accessibilityState={"selected":false}>
                       | alignItems: "center"
                       | borderRadius: 7
-                      | paddingBlock: 7
+                      | justifyContent: "center"
+                      | minHeight: 31.5
                       | paddingInline: 12.25
                       <Text>
                         | color: "#111516"
@@ -613,6 +622,12 @@ exports[`Settings sheet renders the menu in the Dark Theme Display setting 1`] =
                     | fontSize: 15.75
                     | lineHeight: 24.5
                     "Gameplay"
+                  <Text>
+                    | color: "#9698af"
+                    | fontFamily: "golos-text"
+                    | fontSize: 12.25
+                    | lineHeight: 17.5
+                    "View, second language, tabletop, animation and swipe"
                 <View>
                   | alignItems: "center"
                   | flexDirection: "row"
@@ -670,7 +685,8 @@ exports[`Settings sheet renders the menu in the Dark Theme Display setting 1`] =
                     <View accessibilityRole="button" accessibilityLabel="Theme: System" accessibilityState={"selected":false}>
                       | alignItems: "center"
                       | borderRadius: 7
-                      | paddingBlock: 7
+                      | justifyContent: "center"
+                      | minHeight: 31.5
                       | paddingInline: 12.25
                       <Text>
                         | color: "#f5f5f5"
@@ -681,7 +697,8 @@ exports[`Settings sheet renders the menu in the Dark Theme Display setting 1`] =
                     <View accessibilityRole="button" accessibilityLabel="Theme: Light" accessibilityState={"selected":false}>
                       | alignItems: "center"
                       | borderRadius: 7
-                      | paddingBlock: 7
+                      | justifyContent: "center"
+                      | minHeight: 31.5
                       | paddingInline: 12.25
                       <Text>
                         | color: "#f5f5f5"
@@ -694,7 +711,8 @@ exports[`Settings sheet renders the menu in the Dark Theme Display setting 1`] =
                       | backgroundColor: "#262432"
                       | borderRadius: 7
                       | elevation: 1
-                      | paddingBlock: 7
+                      | justifyContent: "center"
+                      | minHeight: 31.5
                       | paddingInline: 12.25
                       | shadowColor: "#000"
                       | shadowOffset: {"height":1,"width":0}

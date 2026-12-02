@@ -14,6 +14,8 @@ type SegmentedControlProps<T extends string> = {
   options: readonly SegmentedOption<T>[]
   current: T
   onSelect: (value: T) => void
+  /** Spans its parent's width in equal segments, so several controls stacked under their labels match. */
+  fill?: boolean
 }
 
 /** An inline choice between a few options, as on the Settings sheet (issue #460). */
@@ -22,10 +24,13 @@ export const SegmentedControl = <T extends string>({
   options,
   current,
   onSelect,
+  fill = false,
 }: SegmentedControlProps<T>) => {
   const isDark = useIsDark()
   return (
-    <View className="bg-gray-lighter dark:bg-white/10 flex-row rounded-xl p-1">
+    <View
+      className={`bg-gray-lighter dark:bg-white/10 flex-row rounded-xl p-1 ${fill ? 'flex-1' : ''}`}
+    >
       {options.map((option) => {
         const selected = option.value === current
         return (
@@ -37,7 +42,8 @@ export const SegmentedControl = <T extends string>({
               'icon' in option ? option.accessibilityLabel : `${label}: ${option.label}`
             }
             accessibilityState={{selected}}
-            className={`items-center rounded-lg px-3.5 py-2 ${selected ? 'bg-white dark:bg-dark' : ''}`}
+            // A min height, not padding, sets the segment's height, so an icon segment matches a text one.
+            className={`min-h-9 items-center justify-center rounded-lg ${fill ? 'flex-1 px-2' : 'px-3.5'} ${selected ? 'bg-white dark:bg-dark' : ''}`}
             style={selected ? styles.selectedShadow : undefined}
           >
             {'icon' in option ? (
@@ -48,6 +54,8 @@ export const SegmentedControl = <T extends string>({
               />
             ) : (
               <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
                 className={`text-darker dark:text-white font-sans text-sm ${selected ? 'font-bold' : ''}`}
               >
                 {option.label}

@@ -19,6 +19,7 @@
   "settings.title": "設定",
   "settings.language": "言語",
   "settings.gameplay": "ゲーム",
+  "settings.gameplayHint": "View, second language, tabletop, animation and swipe",
   "settings.backToSettings": "設定に戻る",
   "settings.backToGameplay": "ゲームに戻る",
   "settings.theme": "テーマ",

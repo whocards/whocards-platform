@@ -145,13 +145,14 @@ const PILL = 'bg-gray-lighter dark:bg-white/10 rounded-full'
 const DEFAULT_INSET: Inset = {left: 26, right: 26}
 const RowInset = createContext<Inset>(DEFAULT_INSET)
 
-type Trailing = 'switch' | 'segmented' | 'chevron' | 'none'
+// 'below': a full-width control under the label; inline, equal segments can't fit the long Languages beside it.
+type Trailing = 'switch' | 'segmented' | 'below' | 'chevron' | 'none'
 // Where each piece is drawn relative to its layout edge inside the iOS 26 sheet (measured on device).
 // A mirrored SwiftUI switch is drawn 2.3pt further in than an LTR one, hence its own switchRtl.
 const DRAWN_AT: Record<Trailing | 'label' | 'switchRtl', number> =
   Platform.OS === 'ios'
-    ? {label: 8, switch: -5.7, switchRtl: -8, segmented: -7.7, chevron: -14, none: 0}
-    : {label: 0, switch: 0, switchRtl: 0, segmented: 0, chevron: 0, none: 0}
+    ? {label: 8, switch: -5.7, switchRtl: -8, segmented: -7.7, below: -7.7, chevron: -14, none: 0}
+    : {label: 0, switch: 0, switchRtl: 0, segmented: 0, below: 0, chevron: 0, none: 0}
 
 // The app isn't forced RTL (I18nManager), so a right-to-left UI Language mirrors the sheet itself.
 const useRtl = () => getDirection(useUiLanguage()) === 'rtl'
@@ -213,11 +214,12 @@ const Row = ({
   const edges = useEdges(trailing)
   const isDark = useIsDark()
   const behind = onPress ? BEHIND_BUTTON : {}
+  const below = trailing === 'below'
   return (
     <View
-      className={`border-gray-lighter dark:border-white/10 min-h-14 flex-row items-center justify-between gap-3 py-2 ${
-        last ? '' : 'border-b'
-      }`}
+      className={`border-gray-lighter dark:border-white/10 min-h-14 py-2 ${
+        below ? 'gap-2' : 'flex-row items-center justify-between gap-3'
+      } ${last ? '' : 'border-b'}`}
       style={edges.row}
     >
       {onPress ? (
@@ -230,7 +232,7 @@ const Row = ({
           style={StyleSheet.absoluteFill}
         />
       ) : null}
-      <View className="flex-1" {...behind}>
+      <View className={below ? undefined : 'flex-1'} {...behind}>
         <Text
           className="text-darker dark:text-white font-sans text-lg"
           style={[edges.text, labelLanguage && {fontFamily: questionFontFamily(labelLanguage)}]}
@@ -657,6 +659,7 @@ export const SettingsModal = ({
         />
         <Row
           label={t('settings.gameplay')}
+          hint={t('settings.gameplayHint')}
           value={t(game === 'pick' ? 'settings.viewCard' : 'settings.viewFullScreen')}
           trailing="chevron"
           onPress={() => push('gameplay')}
@@ -742,9 +745,10 @@ export const SettingsModal = ({
     ),
     gameplay: (
       <>
-        <Row label={t('settings.view')} trailing="segmented">
+        <Row label={t('settings.view')} trailing="below">
           <SegmentedControl
             label={t('settings.view')}
+            fill
             options={VIEW_OPTIONS.map(({value, key}) => ({value, label: t(key)}))}
             current={game}
             onSelect={(next) => {
@@ -792,9 +796,10 @@ export const SettingsModal = ({
             isDark={isDark}
           />
         </Row>
-        <Row label={t('settings.cardAnimation')} trailing="segmented">
+        <Row label={t('settings.cardAnimation')} trailing="below">
           <SegmentedControl
             label={t('settings.cardAnimation')}
+            fill
             options={CARD_ANIMATION_OPTIONS.map(({value, key}) => ({
               value,
               label: t(key),
@@ -808,10 +813,11 @@ export const SettingsModal = ({
             }}
           />
         </Row>
-        <Row label={t('settings.swipe')} trailing="segmented" last>
-          <View style={PHYSICAL}>
+        <Row label={t('settings.swipe')} trailing="below" last>
+          <View className="flex-1 flex-row" style={PHYSICAL}>
             <SegmentedControl
               label={t('settings.swipe')}
+              fill
               options={SWIPE_OPTIONS.map(({value, icon, a11yKey}) => ({
                 value,
                 icon,

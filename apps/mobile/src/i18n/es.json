@@ -19,6 +19,7 @@
   "settings.title": "Ajustes",
   "settings.language": "Idioma",
   "settings.gameplay": "Juego",
+  "settings.gameplayHint": "View, second language, tabletop, animation and swipe",
   "settings.backToSettings": "Volver a Ajustes",
   "settings.backToGameplay": "Volver a Juego",
   "settings.theme": "Tema",

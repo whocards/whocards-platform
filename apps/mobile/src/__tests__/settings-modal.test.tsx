@@ -168,6 +168,8 @@ const pick = async (row: string, option: string) => {
   await fireEvent.press(screen.getByLabelText(option))
 }
 
+const HIDDEN = {includeHiddenElements: true}
+
 const checked = (label: string) => screen.getByLabelText(label).props.accessibilityState.checked
 
 describe('SettingsModal — Settings and its Gameplay page', () => {
@@ -193,6 +195,14 @@ describe('SettingsModal — Settings and its Gameplay page', () => {
     expect(screen.queryByLabelText('Theme: System')).toBeNull()
     await fireEvent.press(screen.getByLabelText('Back to Settings'))
     expect(screen.getByLabelText('Theme: System')).toBeTruthy()
+  })
+
+  it('describes what the Gameplay row holds under its label, beside the View it shows', async () => {
+    await renderModal()
+    // The row's text sits behind its button, hidden from screen readers, which read the button.
+    const hint = await screen.findByText(translate('settings.gameplayHint'), HIDDEN)
+    expect(within(hint.parent!).getByText('Gameplay', HIDDEN)).toBeTruthy()
+    expect(value('Gameplay')).toBe('Full')
   })
 
   it('reflects the loaded Game, Theme and languages', async () => {
@@ -454,6 +464,30 @@ describe('SettingsModal — inline controls', () => {
     await openGameplay()
     expect(drawn('Swipe left for the next card')).toHaveTextContent(glyph('chevron-back'))
     expect(drawn('Swipe right for the next card')).toHaveTextContent(glyph('chevron-forward'))
+  })
+
+  it('draws View, Card animation and Next card one size: full width under their labels, in equal segments', async () => {
+    await renderModal()
+    await openGameplay()
+    const segments = [
+      'View: Card',
+      'View: Full',
+      'Card animation: Slide',
+      'Card animation: Flip',
+      'Swipe left for the next card',
+      'Swipe right for the next card',
+    ].map((label) => resolvedStyle(screen.getByLabelText(label)))
+    for (const segment of segments) {
+      expect(segment).toMatchObject({
+        flexGrow: 1,
+        flexBasis: '0%',
+        minHeight: segments[0].minHeight,
+      })
+      expect(segment.paddingTop ?? segment.paddingBlock ?? 0).toBe(0)
+    }
+    expect(segments[0].minHeight).toBeGreaterThan(0)
+    for (const label of ['View: Card', 'Card animation: Slide', 'Swipe left for the next card'])
+      expect(resolvedStyle(screen.getByLabelText(label).parent!)).toMatchObject({flexGrow: 1})
   })
 
   it('shows a stored swipe pick', async () => {
