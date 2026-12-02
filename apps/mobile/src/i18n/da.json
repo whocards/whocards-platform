@@ -19,6 +19,7 @@
   "settings.title": "Indstillinger",
   "settings.language": "Sprog",
   "settings.gameplay": "Spil",
+  "settings.gameplayHint": "Andet sprog, bordtilstand, animation, swipe",
   "settings.backToSettings": "Tilbage til indstillinger",
   "settings.backToGameplay": "Tilbage til Spil",
   "settings.theme": "Tema",

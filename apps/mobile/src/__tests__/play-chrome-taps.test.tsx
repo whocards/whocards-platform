@@ -64,6 +64,10 @@ jest.mock('@/lib/card-animation-store', () => ({
 let mockSwipe: 'left' | 'right' | undefined
 jest.mock('@/lib/swipe-direction-store', () => ({
   getStoredSwipeDirection: () => Promise.resolve(mockSwipe),
+  setStoredSwipeDirection: (direction: 'left' | 'right') => {
+    mockSwipe = direction
+    return Promise.resolve()
+  },
 }))
 jest.mock('@/lib/language-store', () => ({
   getStoredLanguage: jest.fn().mockResolvedValue(undefined),

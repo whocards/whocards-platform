@@ -190,6 +190,8 @@ type RowProps = {
   children?: ReactNode
 }
 
+const MEASURE = {position: 'absolute', opacity: 0} as const
+
 // A row button lies behind the row's content, so a control on the row (the second language's X) stays its own button.
 const BEHIND_BUTTON = {
   pointerEvents: 'none',
@@ -213,6 +215,10 @@ const Row = ({
   const edges = useEdges(trailing)
   const isDark = useIsDark()
   const behind = onPress ? BEHIND_BUTTON : {}
+  const segmented = trailing === 'segmented'
+  // The label's widest word, so a long one (Kartenanimation) squeezes the control's text, not breaks mid-word.
+  const [wordWidth, setWordWidth] = useState(0)
+  const labelFont = labelLanguage && {fontFamily: questionFontFamily(labelLanguage)}
   return (
     <View
       className={`border-gray-lighter dark:border-white/10 min-h-14 flex-row items-center justify-between gap-3 py-2 ${
@@ -230,10 +236,20 @@ const Row = ({
           style={StyleSheet.absoluteFill}
         />
       ) : null}
-      <View className="flex-1" {...behind}>
+      {segmented ? (
+        <Text
+          className="font-sans text-lg"
+          style={[MEASURE, labelFont]}
+          onLayout={(event) => setWordWidth(Math.ceil(event.nativeEvent.layout.width))}
+          {...BEHIND_BUTTON}
+        >
+          {label.split(' ').join('\n')}
+        </Text>
+      ) : null}
+      <View className="flex-1" style={{minWidth: wordWidth}} {...behind}>
         <Text
           className="text-darker dark:text-white font-sans text-lg"
-          style={[edges.text, labelLanguage && {fontFamily: questionFontFamily(labelLanguage)}]}
+          style={[edges.text, labelFont]}
         >
           {label}
         </Text>
@@ -246,7 +262,11 @@ const Row = ({
           </Text>
         ) : null}
       </View>
-      <View className="flex-row items-center gap-3" style={edges.trailing} pointerEvents="box-none">
+      <View
+        className={`flex-row items-center gap-3 ${segmented ? 'shrink' : ''}`}
+        style={edges.trailing}
+        pointerEvents="box-none"
+      >
         {children}
         {value === undefined && !selected ? null : (
           <View className="flex-row items-center gap-3" {...behind}>
@@ -657,6 +677,7 @@ export const SettingsModal = ({
         />
         <Row
           label={t('settings.gameplay')}
+          hint={t('settings.gameplayHint')}
           value={t(game === 'pick' ? 'settings.viewCard' : 'settings.viewFullScreen')}
           trailing="chevron"
           onPress={() => push('gameplay')}
@@ -745,6 +766,7 @@ export const SettingsModal = ({
         <Row label={t('settings.view')} trailing="segmented">
           <SegmentedControl
             label={t('settings.view')}
+            equal
             options={VIEW_OPTIONS.map(({value, key}) => ({value, label: t(key)}))}
             current={game}
             onSelect={(next) => {
@@ -795,6 +817,7 @@ export const SettingsModal = ({
         <Row label={t('settings.cardAnimation')} trailing="segmented">
           <SegmentedControl
             label={t('settings.cardAnimation')}
+            equal
             options={CARD_ANIMATION_OPTIONS.map(({value, key}) => ({
               value,
               label: t(key),
@@ -809,7 +832,7 @@ export const SettingsModal = ({
           />
         </Row>
         <Row label={t('settings.swipe')} trailing="segmented" last>
-          <View style={PHYSICAL}>
+          <View className="shrink" style={PHYSICAL}>
             <SegmentedControl
               label={t('settings.swipe')}
               options={SWIPE_OPTIONS.map(({value, icon, a11yKey}) => ({

@@ -19,6 +19,7 @@
   "settings.title": "Ajustes",
   "settings.language": "Idioma",
   "settings.gameplay": "Jogo",
+  "settings.gameplayHint": "Segundo idioma, modo mesa, animação, deslizar",
   "settings.backToSettings": "Voltar aos Ajustes",
   "settings.backToGameplay": "Voltar ao Jogo",
   "settings.theme": "Tema",
