@@ -16,3 +16,6 @@ export const sheetTheme = (isDark: boolean): Pick<BottomSheetProps, 'modifiers'>
 
 /** The grabber floats over the content and the sheet keeps clear of the home indicator itself (iPhone Duo aside). */
 export const SHEET_PADDING = {top: 'pt-6', bottom: ''}
+
+/** Row dividers. */
+export const SHEET_DIVIDER = 'border-gray-lighter dark:border-white/10'
