@@ -1,8 +1,10 @@
 import type {ReactNode} from 'react'
 import {Text} from 'react-native'
+import {getDirection} from '@whocards/decks'
 
 import {PressableScale} from '@/components/pressable-scale'
 import {impact} from '@/lib/haptics'
+import {useUiLanguage} from '@/lib/i18n'
 
 type SecondaryButtonProps = {
   label: string
@@ -44,6 +46,7 @@ export const SecondaryButton = ({
       impact('light')
       onPress()
     }}
+    style={{direction: getDirection(useUiLanguage())}}
     className="group active:bg-gray bg-gray w-full flex-row items-center justify-center gap-2 rounded-full py-4"
   >
     {icon}

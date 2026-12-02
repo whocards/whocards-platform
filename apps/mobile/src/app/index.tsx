@@ -25,7 +25,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import {SafeAreaView} from 'react-native-safe-area-context'
 import type {GameId} from '@whocards/decks'
-import {DEFAULT_DECK_SLUG, libraryDeck, resolveDeck} from '@whocards/decks'
+import {DEFAULT_DECK_SLUG, getDirection, libraryDeck, resolveDeck} from '@whocards/decks'
 import {colors} from '@whocards/tokens'
 
 import {PressableScale} from '@/components/pressable-scale'
@@ -36,7 +36,7 @@ import {useInternalMarker} from '@/hooks/use-internal-marker'
 import {useThemeSetting} from '@/hooks/use-theme-setting'
 import {getStoredGame} from '@/lib/game-store'
 import {impact} from '@/lib/haptics'
-import {useT} from '@/lib/i18n'
+import {useT, useUiLanguage} from '@/lib/i18n'
 import {MOTION_DURATION, MOTION_EASING, motionDuration} from '@/lib/motion'
 import type {HomeReturnEvent} from '@/lib/play-transition'
 import {
@@ -104,6 +104,7 @@ export default function LandingScreen() {
   const {theme, resolvedScheme, select: selectTheme} = useThemeSetting()
   const isDark = resolvedScheme !== 'light'
   const t = useT()
+  const direction = getDirection(useUiLanguage())
 
   const [settingsModalOpen, setSettingsModalOpen] = useState(false)
   // 5B Home → Play parting exit state: null at rest.
@@ -451,9 +452,10 @@ export default function LandingScreen() {
             accessibilityRole="button"
             accessibilityLabel={t('home.play')}
             onPress={handlePlay}
+            style={{direction}}
             className="active:bg-yellow-500 w-full flex-row items-center justify-center rounded-full bg-yellow-400 py-4"
           >
-            <Ionicons name="play" size={18} color={colors.darker} style={{marginRight: 8}} />
+            <Ionicons name="play" size={18} color={colors.darker} style={{marginEnd: 8}} />
             <Text className="text-darker font-sans text-base font-bold">{t('home.play')}</Text>
           </PressableScale>
           {/* the single Settings entry point (issue #176) — the app's first
