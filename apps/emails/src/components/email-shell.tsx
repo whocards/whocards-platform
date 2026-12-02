@@ -22,74 +22,86 @@ export function EmailShell({
 }: Readonly<{children: React.ReactNode; hero?: Hero; preview: string}>) {
   return (
     <Html lang="en">
-      <Head />
+      <Head>
+        <meta content="dark" name="color-scheme" />
+        <meta content="dark" name="supported-color-schemes" />
+      </Head>
       <Preview>{preview}</Preview>
       <Body
         style={{
           backgroundColor: emailBrand.colors.background,
           fontFamily: emailBrand.fonts.sans,
           margin: 0,
-          padding: '32px 12px',
         }}
       >
-        <Container style={{margin: '0 auto', maxWidth: '600px'}}>
-          <Section style={{padding: '8px 8px 24px'}}>
-            <Img
-              alt="WhoCards"
-              height="31"
-              src={emailBrand.assetUrl('logo.png')}
+        {/* Gmail drops body styles and Outlook ignores CSS backgrounds, so the dark canvas is also a bgcolor table. */}
+        <Section
+          bgcolor={emailBrand.colors.background}
+          style={{backgroundColor: emailBrand.colors.background, padding: '32px 12px'}}
+        >
+          <Container
+            bgcolor={emailBrand.colors.background}
+            style={{margin: '0 auto', maxWidth: '600px'}}
+          >
+            <Section style={{padding: '8px 8px 24px'}}>
+              <Img
+                alt="WhoCards"
+                height="31"
+                src={emailBrand.assetUrl('logo.png')}
+                style={{
+                  color: emailBrand.colors.accent,
+                  display: 'block',
+                  fontSize: '22px',
+                  fontWeight: 800,
+                }}
+                width="160"
+              />
+            </Section>
+            {hero && (
+              <Img
+                alt={hero.alt}
+                height={hero.height}
+                src={emailBrand.assetUrl(hero.file)}
+                style={{
+                  borderRadius: '24px',
+                  color: emailBrand.colors.ink,
+                  display: 'block',
+                  marginBottom: '16px',
+                  fontSize: '28px',
+                  fontWeight: 800,
+                  height: 'auto',
+                  maxWidth: '100%',
+                }}
+                width="600"
+              />
+            )}
+            <Section
+              bgcolor={emailBrand.colors.card}
               style={{
-                color: emailBrand.colors.accent,
-                display: 'block',
-                fontSize: '22px',
-                fontWeight: 800,
-              }}
-              width="160"
-            />
-          </Section>
-          {hero && (
-            <Img
-              alt={hero.alt}
-              height={hero.height}
-              src={emailBrand.assetUrl(hero.file)}
-              style={{
+                backgroundColor: emailBrand.colors.card,
                 borderRadius: '24px',
-                color: emailBrand.colors.ink,
-                display: 'block',
-                marginBottom: '16px',
-                fontSize: '28px',
-                fontWeight: 800,
-                height: 'auto',
-                maxWidth: '100%',
+                padding: '32px 28px',
               }}
-              width="600"
-            />
-          )}
-          <Section
-            style={{
-              backgroundColor: emailBrand.colors.card,
-              borderRadius: '24px',
-              padding: '32px 28px',
-            }}
-          >
-            {children}
-          </Section>
-          <Text
-            style={{
-              color: emailBrand.colors.inkMuted,
-              fontSize: '12px',
-              lineHeight: '18px',
-              margin: '24px 8px 0',
-              textAlign: 'center',
-            }}
-          >
-            WhoCards helps people move past “What do you do?” toward “Who are you?”
-            <br />
-            <Link href="https://whocards.cc" style={{color: emailBrand.colors.accent}}>
-              whocards.cc
-            </Link>
-          </Text>
-        </Container>
+            >
+              {children}
+            </Section>
+            <Text
+              style={{
+                color: emailBrand.colors.inkMuted,
+                fontSize: '12px',
+                lineHeight: '18px',
+                margin: '24px 8px 0',
+                textAlign: 'center',
+              }}
+            >
+              WhoCards helps people move past “What do you do?” toward “Who are you?”
+              <br />
+              <Link href="https://whocards.cc" style={{color: emailBrand.colors.accent}}>
+                whocards.cc
+              </Link>
+            </Text>
+          </Container>
+        </Section>
       </Body>
     </Html>
   )
