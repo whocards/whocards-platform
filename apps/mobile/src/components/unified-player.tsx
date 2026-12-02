@@ -1031,8 +1031,20 @@ export const UnifiedPlayer = ({
   const pickTurnSeen = useCallback(
     (way: 1 | -1, half: number, done: (finished?: boolean) => void) => {
       if (flipsPick) turnInWay.set(way)
-      // No floor: a drag already holds the Card edge-on, and a wait there shows the Deck.
-      const remaining = Math.max(flipsPick ? 0 : 0.25, (cardFlip.get() - 0.5) / 0.5)
+      const at = cardFlip.get()
+      // A drag can carry the Card past edge-on; it goes on from there.
+      if (flipsPick && at <= 0.5) {
+        cardFlip.set(
+          withTiming(
+            0,
+            {duration: Math.round(half * (at / 0.5)), easing: MOTION_EASING.enter},
+            done
+          )
+        )
+        return
+      }
+      // No floor: a drag can leave the Card near edge-on, and a wait there shows the Deck.
+      const remaining = Math.max(flipsPick ? 0 : 0.25, (at - 0.5) / 0.5)
       cardFlip.set(
         withTiming(
           0.5,
@@ -1631,6 +1643,7 @@ export const UnifiedPlayer = ({
         if (!step) {
           if (slides) dragX.set(tx * NUDGE_GIVE)
           else {
+            turnInWay.set(0)
             flipSign.set(-1)
             cardFlip.set(1 - Math.min(tx / FLIP_DRAG, 1) * NUDGE_TURN)
           }
@@ -1643,8 +1656,10 @@ export const UnifiedPlayer = ({
           backIn.set(back ? Math.min(1, tx / pickOffscreen) : 0)
         } else {
           if (tx !== 0) flipSign.set(tx < 0 ? 1 : -1)
-          // Back and Next to a seen Card turn only to edge-on; the Question swaps there on release.
-          const minFlip = back || hasSeenNextSV.get() ? 0.5 : 0
+          // A seen Card turns on past edge-on with the incoming face on its back; reduce motion stops at the cross-fade's middle.
+          const seen = back || hasSeenNextSV.get()
+          turnInWay.set(flipsPick && seen ? step : 0)
+          const minFlip = seen && !flipsPick ? 0.5 : 0
           cardFlip.set(Math.max(minFlip, 1 - Math.min(Math.abs(tx) / FLIP_DRAG, 1)))
         }
       })
@@ -1683,7 +1698,12 @@ export const UnifiedPlayer = ({
           else runOnJS(nudgePick)()
           return
         }
-        cardFlip.set(withTiming(1, {duration: 150}))
+        cardFlip.set(
+          withTiming(1, {duration: 150}, (finished) => {
+            'worklet'
+            if (finished) turnInWay.set(0)
+          })
+        )
         dragX.set(withTiming(0, {duration: 150}))
         backIn.set(withTiming(0, {duration: 150}))
       })
@@ -1697,6 +1717,8 @@ export const UnifiedPlayer = ({
     deckPeekSV,
     slidesPickSV,
     hasSeenNextSV,
+    flipsPick,
+    turnInWay,
     dragX,
     cardFlip,
     swipeAwayPick,
