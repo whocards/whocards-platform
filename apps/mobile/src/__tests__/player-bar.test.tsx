@@ -49,6 +49,7 @@ const noop = () => {}
 const renderBar = async (props: Partial<React.ComponentProps<typeof PlayerBar>> = {}) =>
   await render(
     <PlayerBar
+      axis={1}
       onPrevious={noop}
       onNext={noop}
       onShare={noop}

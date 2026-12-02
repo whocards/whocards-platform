@@ -1,4 +1,5 @@
 import React from 'react'
+import {Ionicons} from '@expo/vector-icons'
 import {act, fireEvent, render, screen} from '@testing-library/react-native'
 import {Dimensions, StyleSheet} from 'react-native'
 import {GestureHandlerRootView, State} from 'react-native-gesture-handler'
@@ -83,6 +84,7 @@ import type {GameId} from '@whocards/decks'
 import type {Capture} from '../lib/capture-link'
 import {UnifiedPlayer} from '../components/unified-player'
 import {setUiLanguage, translate} from '../lib/i18n'
+import {resolvedStyle} from '../test-utils/resolved-style'
 
 const TEXTS = ['What made you smile today?', 'Who taught you to ride a bike?', 'Where next?']
 
@@ -361,6 +363,48 @@ describe('a picked swipe direction', () => {
     expect(shown()).toBe(TEXTS[0])
     await swipe('question-pan', next)
     expect(shown()).toBe(TEXTS[1])
+  })
+})
+
+// The side of the bar Next sits on, and the way its chevron points.
+const barNext = () => {
+  const next = screen.getByLabelText(translate('a11y.nextQuestion'), {includeHiddenElements: true})
+  let row = next.parent
+  while (row && !String(resolvedStyle(row).flexDirection).startsWith('row')) row = row.parent
+  const glyph = next.queryAll(
+    (n) => StyleSheet.flatten(n.props.style)?.fontFamily === 'ionicons'
+  )[0]
+  return {
+    side: row && resolvedStyle(row).flexDirection === 'row' ? 'right' : 'left',
+    points:
+      [glyph?.props.children].flat()[0] ===
+      String.fromCodePoint(Number(Ionicons.glyphMap['chevron-forward']))
+        ? 'right'
+        : 'left',
+  }
+}
+
+describe('the bar follows the swipe direction', () => {
+  afterEach(() => setUiLanguage('en'))
+
+  it.each([
+    ['en', undefined, 'right'],
+    ['en', 'right', 'left'],
+    ['he', undefined, 'left'],
+    ['he', 'left', 'right'],
+  ] as const)('%s with %s picked: Next sits and points %s', async (language, picked, side) => {
+    mockSwipe = picked
+    setUiLanguage(language)
+    await renderPlayer('wh')
+    expect(barNext()).toEqual({side, points: side})
+  })
+
+  it('English, nothing picked: a first swipe right moves Next to the left', async () => {
+    await renderPlayer('wh')
+    await swipe('question-pan', 200)
+    await act(() => jest.advanceTimersByTime(1000))
+    expect(shown()).toBe(TEXTS[1])
+    expect(barNext()).toEqual({side: 'left', points: 'left'})
   })
 })
 

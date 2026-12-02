@@ -7,8 +7,7 @@ import {colors} from '@whocards/tokens'
 import {PressableScale} from '@/components/pressable-scale'
 import {useIsDark} from '@/lib/color-scheme'
 import {impact} from '@/lib/haptics'
-import {useT, useUiLanguage} from '@/lib/i18n'
-import {swipeAxis} from '@/lib/swipe-direction'
+import {useT} from '@/lib/i18n'
 
 type IconName = keyof typeof Ionicons.glyphMap
 
@@ -60,6 +59,8 @@ const BarButton = ({
 }
 
 type PlayerBarProps = {
+  /** The player's swipe axis: 1 when a Next swipe moves left, -1 when it moves right. */
+  axis: 1 | -1
   /** Share is disabled while there is no card to share (e.g. the pick screen before a deal). */
   shareDisabled?: boolean
   /** Back is disabled on the first Card, where nothing comes before it. */
@@ -90,6 +91,7 @@ type PlayerBarProps = {
  * (Language, Tabletop mode, Game, Theme) into one Settings menu, which the gear opens.
  */
 export const PlayerBar = ({
+  axis,
   shareDisabled = false,
   previousDisabled = false,
   onPrevious,
@@ -103,7 +105,7 @@ export const PlayerBar = ({
   const iconColor = isDark ? colors.white : colors.darker
   const t = useT()
   // Next sits, and points, where the next Card comes in from, mirrored with the swipes.
-  const nextFromRight = swipeAxis(useUiLanguage()) === 1
+  const nextFromRight = axis === 1
 
   const buttons = (
     <>

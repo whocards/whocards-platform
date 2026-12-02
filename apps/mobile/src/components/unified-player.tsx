@@ -2414,6 +2414,7 @@ export const UnifiedPlayer = ({
               {copy('play.tapOrSwipe')}
             </Text>
             <PlayerBar
+              axis={axis}
               shareDisabled={!onCard || !text}
               previousDisabled={isPick && phase === 'pick' ? !dealt : isAtFirst}
               onPrevious={goPrevious}
