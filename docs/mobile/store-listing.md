@@ -1,6 +1,6 @@
 # WhoCards: store settings set by hand
 
-Listing text and release notes: [`apps/mobile/fastlane/copy/`](../../apps/mobile/fastlane/copy), uploaded by fastlane ([README](../../apps/mobile/fastlane/README.md)); support, marketing and privacy URLs are `CONSTANTS` in `apps/mobile/scripts/store-metadata.js`. What the stores have now: `pnpm -F mobile store:status`.
+Listing text and release notes: [`apps/mobile/fastlane/copy/`](../../apps/mobile/fastlane/copy), uploaded by fastlane ([README](../../apps/mobile/fastlane/README.md)); support, marketing and privacy URLs are `CONSTANTS` in `apps/mobile/scripts/store-metadata.js`. What the stores have now: `pnpm mobile:store:status`.
 This file holds what neither covers: console-only fields, image sizes, and the privacy forms.
 
 ## Console-only fields
