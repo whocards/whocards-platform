@@ -606,8 +606,14 @@ const direction = () =>
     ?.queryAll((node) => 'direction' in StyleSheet.flatten(node.props.style ?? {}))
     .map((node) => StyleSheet.flatten(node.props.style).direction)[0]
 
-const glyph = (name: keyof typeof Ionicons.glyphMap) =>
-  String.fromCodePoint(Number(Ionicons.glyphMap[name]))
+/** The direction nearest a node, which sets the way its row runs. */
+const directionOf = (node: ReturnType<typeof screen.getByLabelText> | null) => {
+  for (; node; node = node.parent) {
+    const own = StyleSheet.flatten(node.props.style ?? {}).direction
+    if (own) return own
+  }
+  return undefined
+}
 
 /** Every icon's glyph, hidden pages' included. */
 const icons = () =>
@@ -657,6 +663,20 @@ describe('SettingsModal — right to left in a right-to-left UI Language (issue 
       expect(icons()).toContain(glyph(backChevron))
     }
   )
+
+  it('keeps the swipe chevrons physical in Hebrew: ‹ on the left, › on the right', async () => {
+    await act(() => actualI18n.setUiLanguage('he'))
+    await renderModal()
+    await fireEvent.press(await screen.findByLabelText(translate('settings.gameplay')))
+    const left = translate('a11y.swipeLeft')
+    const right = translate('a11y.swipeRight')
+    const [first] = screen
+      .getAllByRole('button')
+      .filter((node) => [left, right].includes(node.props.accessibilityLabel))
+    expect(first).toBe(screen.getByLabelText(left))
+    expect(drawn(left)).toHaveTextContent(glyph('chevron-back'))
+    expect(directionOf(first)).toBe('ltr')
+  })
 
   it('mirrors the moment Hebrew is picked, without a restart, and back for English', async () => {
     jest.mocked(setUiLanguage).mockImplementation(actualI18n.setUiLanguage)

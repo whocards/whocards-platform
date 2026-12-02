@@ -81,11 +81,12 @@ const CARD_ANIMATION_OPTIONS = [
   {value: 'flip', key: 'settings.flip'},
 ] as const satisfies readonly {value: CardAnimation; key: MessageKey}[]
 
-// Left first, whatever the Language: the sheet isn't mirrored, so each chevron sits on the side its finger moves to.
+// Left first and pinned left to right (PHYSICAL) in every Language, so each chevron sits on the side its finger moves to.
 const SWIPE_OPTIONS = [
   {value: 'left', icon: 'chevron-back', a11yKey: 'a11y.swipeLeft'},
   {value: 'right', icon: 'chevron-forward', a11yKey: 'a11y.swipeRight'},
 ] as const satisfies readonly {value: SwipeDirection; icon: string; a11yKey: MessageKey}[]
+const PHYSICAL = {direction: 'ltr'} as const
 
 // Caps the rows at this fraction of the window; they only scroll under max Dynamic Type or in landscape.
 const SHEET_MAX_HEIGHT_RATIO = 0.8
@@ -808,20 +809,22 @@ export const SettingsModal = ({
           />
         </Row>
         <Row label={t('settings.swipe')} trailing="segmented" last>
-          <SegmentedControl
-            label={t('settings.swipe')}
-            options={SWIPE_OPTIONS.map(({value, icon, a11yKey}) => ({
-              value,
-              icon,
-              accessibilityLabel: t(a11yKey),
-            }))}
-            current={nextSwipe(swipeDirection, uiLanguage)}
-            onSelect={(next) => {
-              selection()
-              setSwipeDirection(next)
-              void setStoredSwipeDirection(next)
-            }}
-          />
+          <View style={PHYSICAL}>
+            <SegmentedControl
+              label={t('settings.swipe')}
+              options={SWIPE_OPTIONS.map(({value, icon, a11yKey}) => ({
+                value,
+                icon,
+                accessibilityLabel: t(a11yKey),
+              }))}
+              current={nextSwipe(swipeDirection, uiLanguage)}
+              onSelect={(next) => {
+                selection()
+                setSwipeDirection(next)
+                void setStoredSwipeDirection(next)
+              }}
+            />
+          </View>
         </Row>
       </>
     ),
