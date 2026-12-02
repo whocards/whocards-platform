@@ -25,9 +25,11 @@ export function EmailShell({
       <Head>
         <meta content="dark" name="color-scheme" />
         <meta content="dark" name="supported-color-schemes" />
+        <style>{gmailKeepColors}</style>
       </Head>
       <Preview>{preview}</Preview>
       <Body
+        className="body"
         style={{
           backgroundColor: emailBrand.colors.background,
           fontFamily: emailBrand.fonts.sans,
@@ -37,12 +39,13 @@ export function EmailShell({
         {/* Gmail drops body styles and Outlook ignores CSS backgrounds, so the dark canvas is also a bgcolor table. */}
         <Section
           bgcolor={emailBrand.colors.background}
-          style={{backgroundColor: emailBrand.colors.background, padding: '32px 12px'}}
+          style={{
+            backgroundColor: emailBrand.colors.background,
+            backgroundImage: emailBrand.fills.canvas,
+            padding: '32px 12px',
+          }}
         >
-          <Container
-            bgcolor={emailBrand.colors.background}
-            style={{margin: '0 auto', maxWidth: '600px'}}
-          >
+          <Container style={{margin: '0 auto', maxWidth: '600px'}}>
             <Section style={{padding: '8px 8px 24px'}}>
               <Img
                 alt="WhoCards"
@@ -79,30 +82,47 @@ export function EmailShell({
               bgcolor={emailBrand.colors.card}
               style={{
                 backgroundColor: emailBrand.colors.card,
+                backgroundImage: emailBrand.fills.card,
                 borderRadius: '24px',
                 padding: '32px 28px',
               }}
             >
-              {children}
+              <GmailKeepColors>{children}</GmailKeepColors>
             </Section>
-            <Text
-              style={{
-                color: emailBrand.colors.inkMuted,
-                fontSize: '12px',
-                lineHeight: '18px',
-                margin: '24px 8px 0',
-                textAlign: 'center',
-              }}
-            >
-              WhoCards helps people move past “What do you do?” toward “Who are you?”
-              <br />
-              <Link href="https://whocards.cc" style={{color: emailBrand.colors.accent}}>
-                whocards.cc
-              </Link>
-            </Text>
+            <GmailKeepColors>
+              <Text
+                style={{
+                  color: emailBrand.colors.inkMuted,
+                  fontSize: '12px',
+                  lineHeight: '18px',
+                  margin: '24px 8px 0',
+                  textAlign: 'center',
+                }}
+              >
+                WhoCards helps people move past “What do you do?” toward “Who are you?”
+                <br />
+                <Link href="https://whocards.cc" style={{color: emailBrand.colors.accent}}>
+                  whocards.cc
+                </Link>
+              </Text>
+            </GmailKeepColors>
           </Container>
         </Section>
       </Body>
     </Html>
+  )
+}
+
+/** Undoes Gmail iOS dark-mode inversion for text; `u + .body` only matches Gmail, so other clients ignore it. */
+const gmailKeepColors = `
+u + .body .gmail-blend-screen { background: #000; mix-blend-mode: screen; }
+u + .body .gmail-blend-difference { background: #000; mix-blend-mode: difference; }
+`
+
+function GmailKeepColors({children}: Readonly<{children: React.ReactNode}>) {
+  return (
+    <div className="gmail-blend-screen">
+      <div className="gmail-blend-difference">{children}</div>
+    </div>
   )
 }

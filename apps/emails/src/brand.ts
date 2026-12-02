@@ -1,6 +1,14 @@
 import {colors} from '@whocards/tokens'
 
-/** Email-safe translations of shared tokens. Custom web fonts and gradients are avoided. */
+const glow = (hex: string, alpha: number, at: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
+  return `radial-gradient(circle 560px at ${at}, rgba(${r},${g},${b},${alpha}) 0%, rgba(${r},${g},${b},0) 100%)`
+}
+
+/** Gmail iOS dark mode flips solid colours but leaves background images alone, so every fill is also a gradient. */
+const fill = (hex: string) => `linear-gradient(${hex}, ${hex})`
+
+/** Email-safe translations of shared tokens. Custom web fonts are avoided. */
 export const emailBrand = {
   colors: {
     background: colors.background,
@@ -11,6 +19,16 @@ export const emailBrand = {
     accent: colors.yellow[400],
     accentInk: colors.darker,
     secondaryAccent: colors.primary.dark,
+  },
+  fills: {
+    /** The app's Backdrop: purple glow top right, yellow bottom left, over the canvas. */
+    canvas: [
+      glow(colors.primary.dark, 0.32, '100% 0%'),
+      glow(colors.yellow[400], 0.16, '0% 100%'),
+      fill(colors.background),
+    ].join(', '),
+    card: fill(colors.dark),
+    accent: fill(colors.yellow[400]),
   },
   /** Images live in the website's public/email folder, so they deploy with whocards.cc. */
   assetUrl: (file: string) => `https://whocards.cc/email/${file}`,
