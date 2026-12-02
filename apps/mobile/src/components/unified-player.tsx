@@ -711,6 +711,8 @@ export const UnifiedPlayer = ({
   // The face-down Deck hands over to the Card stage while its put-down Card comes back.
   const deckPeekSV = useSharedValue(false)
   const [deckPeek, setDeckPeek] = useState(false)
+  // A Flip drag on the face-down Deck turns its top Card up with the finger, the dealt Question on its face.
+  const dealDrag = useSharedValue(false)
   // Faces held on their old Question while a Card moves over them (undefined = not held, null = CardBack).
   const [heldUnder, setHeldUnder] = useState<string | null | undefined>(undefined)
   const [heldPrev, setHeldPrev] = useState<string | undefined>(undefined)
@@ -948,23 +950,39 @@ export const UnifiedPlayer = ({
       pickBusy.set(true)
       flipSign.set(-way)
       dragX.set(0)
-      cardFlip.set(0)
+      if (!dealDrag.get()) cardFlip.set(0)
       deckPeekSV.set(false)
       setDeckPeek(false)
       dispatch({type: 'pick_deal'})
       cardFlip.set(
         withTiming(
           1,
-          {duration: pickDuration(MOTION_DURATION.flip), easing: MOTION_EASING.standard},
+          {
+            duration: Math.round(
+              pickDuration(MOTION_DURATION.flip) * Math.max(0.25, 1 - cardFlip.get())
+            ),
+            easing: MOTION_EASING.standard,
+          },
           () => {
             'worklet'
             pickBusy.set(false)
+            dealDrag.set(false)
             runOnJS(applyLearnedSwipe)()
           }
         )
       )
     },
-    [deckSlug, dragX, cardFlip, pickDuration, pickBusy, flipSign, deckPeekSV, applyLearnedSwipe]
+    [
+      deckSlug,
+      dragX,
+      cardFlip,
+      pickDuration,
+      pickBusy,
+      flipSign,
+      deckPeekSV,
+      dealDrag,
+      applyLearnedSwipe,
+    ]
   )
 
   // A release from before a warm link's reset must not clear a newer move's busy state or held faces.
@@ -1006,6 +1024,7 @@ export const UnifiedPlayer = ({
     setHeldPrev(undefined)
     setDeckPeek(false)
     deckPeekSV.set(false)
+    dealDrag.set(false)
     pickBusy.set(false)
     cancelAnimation(dragX)
     cancelAnimation(cardFlip)
@@ -1624,8 +1643,20 @@ export const UnifiedPlayer = ({
         if (pickBusy.get()) return
         const slides = slidesPickSV.get()
         if (!onCard) {
+          const dx = event.translationX * axis
+          const deals = dealt ? dx < 0 : dx !== 0
+          if (flipsPick && !deckPeekSV.get() && (dealDrag.get() || deals)) {
+            if (!dealDrag.get()) {
+              dealDrag.set(true)
+              dragX.set(0)
+              runOnJS(setDeckPeek)(true)
+            }
+            if (dx !== 0) flipSign.set(dx < 0 ? -1 : 1)
+            cardFlip.set(Math.min(1, (deals ? Math.abs(dx) : 0) / FLIP_DRAG))
+            return
+          }
           // Face-down Deck: a Back drag brings the put-down Card back with the finger.
-          const back = Math.max(0, event.translationX * axis)
+          const back = Math.max(0, dx)
           if (!dealt || (back === 0 && !deckPeekSV.get())) return
           if (!deckPeekSV.get()) {
             deckPeekSV.set(true)
@@ -1670,16 +1701,16 @@ export const UnifiedPlayer = ({
         if (!onCard) {
           const way = swipeWay(event.translationX, event.velocityX, axis)
           // Before the first deal there is nothing to bring back, so Back deals too.
-          if (way) {
-            if (stepForWay(way, !dealt && 'fresh') === 1) {
-              runOnJS(learnSwipe)(-way * axis)
-              runOnJS(handlePickCard)(way)
-            } else runOnJS(goPrevious)()
-          } else if (deckPeekSV.get()) {
+          if (way && stepForWay(way, !dealt && 'fresh') === 1) {
+            runOnJS(learnSwipe)(-way * axis)
+            runOnJS(handlePickCard)(way)
+          } else if (way && !dealDrag.get()) runOnJS(goPrevious)()
+          else if (deckPeekSV.get() || dealDrag.get()) {
             pickBusy.set(true)
             const endPeek = () => {
               'worklet'
               deckPeekSV.set(false)
+              dealDrag.set(false)
               pickBusy.set(false)
               runOnJS(setDeckPeek)(false)
             }
@@ -1715,6 +1746,7 @@ export const UnifiedPlayer = ({
     pickOffscreen,
     backIn,
     deckPeekSV,
+    dealDrag,
     slidesPickSV,
     hasSeenNextSV,
     flipsPick,
@@ -1885,6 +1917,7 @@ export const UnifiedPlayer = ({
 
   const backShowsNextStyle = useAnimatedStyle(() => ({opacity: turnInWay.get() === 1 ? 1 : 0}))
   const backShowsPrevStyle = useAnimatedStyle(() => ({opacity: turnInWay.get() === -1 ? 1 : 0}))
+  const frontShowsDealStyle = useAnimatedStyle(() => ({opacity: dealDrag.get() ? 1 : 0}))
 
   const pickPrevCardStyle = useAnimatedStyle(() => {
     const tx = -pickOffscreen * (1 - backIn.get())
@@ -1967,6 +2000,8 @@ export const UnifiedPlayer = ({
   )
   const underFaceId = heldUnder !== undefined ? heldUnder : hasSeenNext ? nextQuestionId : null
   const prevFaceId = phase === 'card' ? (heldPrev ?? prevQuestionId) : undefined
+  // Unmounts in the deal's own commit, where the face under it takes the same Question.
+  const dealFaceId = phase === 'pick' ? (dealt ? nextQuestionId : questionId) : undefined
 
   // Both stages stay mounted in Pick a Card and swap visibility, so neither's Card texture decodes on screen.
   const morphHidden = isPick && !isMorphing
@@ -2291,6 +2326,15 @@ export const UnifiedPlayer = ({
                                 />
                               </View>
                               <CardEdge />
+                              {flipsPick && dealFaceId ? (
+                                <Animated.View
+                                  accessibilityElementsHidden
+                                  importantForAccessibility="no-hide-descendants"
+                                  style={[StyleSheet.absoluteFill, frontShowsDealStyle]}
+                                >
+                                  {seenFace(dealFaceId)}
+                                </Animated.View>
+                              ) : null}
                             </Animated.View>
                           </Animated.View>
 
