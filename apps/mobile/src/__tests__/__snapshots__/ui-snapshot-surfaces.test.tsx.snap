@@ -357,7 +357,7 @@ exports[`Settings sheet renders the menu 1`] = `
                     | fontFamily: "golos-text"
                     | fontSize: 12.25
                     | lineHeight: 17.5
-                    "View, second language, tabletop, animation and swipe"
+                    "Second language, tabletop, animation, swipe"
                 <View>
                   | alignItems: "center"
                   | flexDirection: "row"
@@ -627,7 +627,7 @@ exports[`Settings sheet renders the menu in the Dark Theme Display setting 1`] =
                     | fontFamily: "golos-text"
                     | fontSize: 12.25
                     | lineHeight: 17.5
-                    "View, second language, tabletop, animation and swipe"
+                    "Second language, tabletop, animation, swipe"
                 <View>
                   | alignItems: "center"
                   | flexDirection: "row"
