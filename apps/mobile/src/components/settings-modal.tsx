@@ -58,7 +58,7 @@ import {getStoredSwipeDirection, setStoredSwipeDirection} from '@/lib/swipe-dire
 import {NATIVE_LANGUAGE_NAMES, setUiLanguage, useT, useUiLanguage} from '@/lib/i18n'
 import type {MessageKey} from '@/lib/i18n'
 import {MOTION_DURATION, motionDuration} from '@/lib/motion'
-import {SHEET_PADDING, sheetTheme} from '@/lib/sheet-theme'
+import {SHEET_DIVIDER, SHEET_PADDING, sheetTheme} from '@/lib/sheet-theme'
 import {getStoredTabletopMode, setStoredTabletopMode} from '@/lib/tabletop-store'
 import type {ThemeSetting} from '@/lib/theme-store'
 import {useStageDimensions} from '@/components/side-safe-area'
@@ -223,7 +223,7 @@ const Row = ({
   const labelFont = labelLanguage && {fontFamily: questionFontFamily(labelLanguage)}
   return (
     <View
-      className={`border-gray-lighter dark:border-white/10 min-h-14 flex-row items-center justify-between gap-3 py-2 ${
+      className={`${SHEET_DIVIDER} min-h-14 flex-row items-center justify-between gap-3 py-2 ${
         last ? '' : 'border-b'
       }`}
       style={edges.row}
@@ -751,7 +751,7 @@ export const SettingsModal = ({
             mutedColor={mutedColor}
           />
         ) : null}
-        <View className="border-gray-lighter dark:border-white/10 min-h-14 items-center justify-center border-t">
+        <View className={`${SHEET_DIVIDER} min-h-14 items-center justify-center border-t`}>
           <Pressable
             onPress={() => void Linking.openURL(buildFeedbackUrl()).catch(() => {})}
             accessibilityRole="link"
