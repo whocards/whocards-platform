@@ -73,7 +73,8 @@ on a phone: [device-testing.md](mobile/device-testing.md). Store text drafts:
    binary", do a binary release.
 
 **May go in:** JS and assets. **Needs a binary instead:** any dependency bump, any `app.json`
-change, a config plugin change, anything under `apps/mobile/modules`. The guard catches native
+change, a config plugin change, anything under `apps/mobile/modules`, and any edit to
+`apps/mobile/package.json` (its scripts too) or `apps/mobile/.gitignore`: both are in the fingerprint. The guard catches native
 changes, not a JS-only dependency bump: that one is on you.
 
 **Roll back:** `[cmd]` `pnpm mobile:eas update:rollback` (picks the group interactively,
