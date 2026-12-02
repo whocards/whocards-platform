@@ -31,6 +31,14 @@ const mockCardAnimation = jest.fn()
 jest.mock('@/lib/card-animation-store', () => ({
   getStoredCardAnimation: () => mockCardAnimation(),
 }))
+let mockStoredSwipe: 'left' | 'right' | undefined
+jest.mock('@/lib/swipe-direction-store', () => ({
+  getStoredSwipeDirection: () => Promise.resolve(mockStoredSwipe),
+  setStoredSwipeDirection: (direction: 'left' | 'right') => {
+    mockStoredSwipe = direction
+    return Promise.resolve()
+  },
+}))
 jest.mock('@/lib/tabletop-store', () => ({
   getStoredTabletopMode: jest.fn().mockResolvedValue(false),
 }))
@@ -90,6 +98,7 @@ const shareState = () => screen.getByLabelText('share question').props.accessibi
 describe('PickPlayer — moving on (issue #456)', () => {
   beforeEach(() => {
     mockCardAnimation.mockResolvedValue('flip')
+    mockStoredSwipe = undefined
   })
   afterEach(() => {
     mockReduceMotion = false
@@ -106,7 +115,7 @@ describe('PickPlayer — moving on (issue #456)', () => {
     expect(screen.getByLabelText('Pick a card')).toBeTruthy()
   })
 
-  it('puts the first Card down on a swipe right too, with nothing to go back to', async () => {
+  it('with no swipe direction stored yet, puts the first Card down on a swipe right too', async () => {
     mockCardAnimation.mockResolvedValue('slide')
     await revealCard()
     await swipe(120)

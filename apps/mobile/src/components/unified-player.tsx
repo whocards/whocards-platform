@@ -165,7 +165,7 @@ type UnifiedAction =
   | {type: 'pick_previous'}
   | {type: 'switch_game'; to: GameId}
 
-/** Where the player stands: on the first Card of a fresh Game, on the first Card with seen Cards ahead, or later. */
+/** Where the player stands: on the first Card while a first swipe teaches the direction, on the first Card otherwise, or later. */
 type First = 'fresh' | 'seen' | false
 
 /** The step a swipe the Next way (1) or Back way (-1) takes: Back goes forward on a fresh first Card and only nudges (0) on a seen one. */
@@ -321,7 +321,6 @@ export const UnifiedPlayer = ({
   const {ids, idx} = nav
   const onCard = !isPick || phase === 'card'
   const isAtFirst = idx === 0
-  const first: First = isAtFirst && (highestDealtIdx > 0 ? 'seen' : 'fresh')
   const hasSeenNext = isPick && phase === 'card' && idx < highestDealtIdx
 
   const lastNavActionRef = useRef<NavAction | null>(null)
@@ -335,6 +334,8 @@ export const UnifiedPlayer = ({
   const [cardAnimation, setCardAnimation] = useState<CardAnimation>('slide')
   const [swipeDirection, setSwipeDirection] = useState<SwipeDirection>()
   const [languageReady, setLanguageReady] = useState(false)
+  // Either way moves forward on the first Card only while a first swipe still has to teach the direction.
+  const first: First = isAtFirst && (highestDealtIdx > 0 || swipeDirection ? 'seen' : 'fresh')
   const [shareModalOpen, setShareModalOpen] = useState(false)
   const [settingsModalOpen, setSettingsModalOpen] = useState(false)
   const {theme, select: selectTheme} = useThemeSetting()
@@ -674,7 +675,7 @@ export const UnifiedPlayer = ({
   const classicBusy = useSharedValue(false)
   // Ways asked for mid-step (+ Next, - Back), run one after another so fast swipes each count.
   const classicQueueRef = useRef(0)
-  // Queued swipes, unlike the bar's Back, go forward when they land on the first Card.
+  // Queued swipes, unlike the bar's Back, follow the first Card's swipe rule when they land on it.
   const classicQueueSwipedRef = useRef(false)
 
   // Pick a Card: flip (0 = CardBack, 1 = Question face), dragX (slide offset).
