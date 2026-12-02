@@ -46,6 +46,7 @@ jest.mock('@/lib/language-store', () => ({
   getStoredLanguage: jest.fn().mockResolvedValue(undefined),
   getStoredSecondaryLanguages: jest.fn().mockResolvedValue([]),
 }))
+jest.mock('@/lib/haptics', () => ({selection: jest.fn(), impact: jest.fn()}))
 jest.mock('@whocards/observability', () => ({trackEvent: jest.fn(), logWarn: jest.fn()}))
 jest.mock('@whocards/observability/events', () => {
   const actual = jest.requireActual('@whocards/observability/events')
@@ -55,6 +56,7 @@ jest.mock('@whocards/observability/events', () => {
 import type {GameId} from '@whocards/decks'
 import {EVENTS, track} from '@whocards/observability/events'
 import {UnifiedPlayer} from '../components/unified-player'
+import {selection} from '../lib/haptics'
 import {setUiLanguage, translate} from '../lib/i18n'
 import {resolvedStyle} from '@/test-utils/resolved-style'
 
@@ -160,7 +162,7 @@ describe.each([
   describe.each(['slide', 'flip'] as const)('%s', (animation) => {
     beforeEach(() => mockCardAnimation.mockResolvedValue(animation))
 
-    it('Full screen: Back on the first Question goes forward the finger’s way; on the second it goes back', async () => {
+    it('Full screen: Back on a fresh first Question goes forward the finger’s way; on the second it goes back', async () => {
       await renderPlayer('wh', 'q1')
       mockHolding = true
       await swipe('question-pan', backX)
@@ -179,7 +181,7 @@ describe.each([
       expect(screen.queryByText(TEXTS[1])).toBeTruthy()
     })
 
-    it('Full screen: a fast second Back swipe that lands on the first Question goes forward', async () => {
+    it('Full screen: a fast second Back swipe that lands on the first Question, the second seen, nudges and stays', async () => {
       await renderPlayer('wh', 'q2')
       mockHolding = true
       await swipe('question-pan', backX)
@@ -187,6 +189,26 @@ describe.each([
       await finishHeld()
       expect(fullViewSide(TEXTS[0])).toBe(fingerSide)
       await finishHeld()
+      expect(mockHeld).toHaveLength(0)
+      expect(shown()).toBe(TEXTS[0])
+    })
+
+    it('Full screen: Back on the first Question with the second seen nudges the finger’s way, then Next still works', async () => {
+      await renderPlayer('wh', 'q1')
+      await swipe('question-pan', -backX)
+      await swipe('question-pan', backX)
+      expect(shown()).toBe(TEXTS[0])
+      jest.mocked(selection).mockClear()
+      mockHolding = true
+      await swipe('question-pan', backX)
+      expect(fullViewSide(TEXTS[0])).toBe(fingerSide)
+      expect(selection).toHaveBeenCalledTimes(1)
+      await finishHeld()
+      expect(mockHeld).toHaveLength(0)
+      expect(fullViewSide(TEXTS[0])).toBe(0)
+      expect(shown()).toBe(TEXTS[0])
+      mockHolding = false
+      await swipe('question-pan', -backX)
       expect(shown()).toBe(TEXTS[1])
     })
 
@@ -214,7 +236,7 @@ describe.each([
       expect(mockHeld).toHaveLength(0)
     })
 
-    it('Card: Back on the first Card puts it down the finger’s way; on the second it brings the first back', async () => {
+    it('Card: Back on a fresh first Card puts it down the finger’s way; on the second it brings the first back', async () => {
       await renderPlayer('pick', 'q1')
       mockHolding = true
       await swipe('card-pan', backX)
@@ -227,6 +249,27 @@ describe.each([
       expect(shown()).toBe(TEXTS[1])
       await swipe('card-pan', backX)
       expect(shown()).toBe(TEXTS[0])
+    })
+
+    it('Card: Back on the first Card with the second seen nudges the finger’s way, then Next still works', async () => {
+      await renderPlayer('pick', 'q1')
+      await swipe('card-pan', -backX)
+      await fireEvent.press(screen.getByLabelText(translate('a11y.pickACard')))
+      await act(() => jest.advanceTimersByTime(50))
+      await swipe('card-pan', backX)
+      expect(shown()).toBe(TEXTS[0])
+      jest.mocked(selection).mockClear()
+      mockHolding = true
+      await swipe('card-pan', backX)
+      expect(cardSide(TEXTS[0], animation === 'slide' ? 'slide' : 'turn-down')).toBe(fingerSide)
+      expect(selection).toHaveBeenCalledTimes(1)
+      await finishHeld()
+      expect(mockHeld).toHaveLength(0)
+      expect(onDeck()).toBe(false)
+      expect(shown()).toBe(TEXTS[0])
+      mockHolding = false
+      await swipe('card-pan', -backX)
+      expect(shown()).toBe(TEXTS[1])
     })
 
     it('Card: Back on the Deck before the first deal deals a Card, turning the finger’s way', async () => {
