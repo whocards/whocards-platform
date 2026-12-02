@@ -113,10 +113,11 @@ export function EmailShell({
   )
 }
 
-/** Undoes Gmail iOS dark-mode inversion for text; `u + .body` only matches Gmail, so other clients ignore it. */
+/** Undoes Gmail iOS dark-mode inversion for text, and `gmail-blend-invert` re-flips images inside it; `u + .body` only matches Gmail. */
 const gmailKeepColors = `
 u + .body .gmail-blend-screen { background: #000; mix-blend-mode: screen; }
 u + .body .gmail-blend-difference { background: #000; mix-blend-mode: difference; }
+u + .body .gmail-blend-invert { mix-blend-mode: difference; }
 `
 
 function GmailKeepColors({children}: Readonly<{children: React.ReactNode}>) {

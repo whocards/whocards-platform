@@ -17,7 +17,6 @@ export const emailBrand = {
     ink: colors.white,
     inkMuted: colors.gray.lighter,
     accent: colors.yellow[400],
-    accentInk: colors.darker,
     secondaryAccent: colors.primary.dark,
   },
   fills: {
@@ -31,6 +30,12 @@ export const emailBrand = {
   },
   /** Images live in the website's public/email folder, so they deploy with whocards.cc. */
   assetUrl: (file: string) => `https://whocards.cc/email/${file}`,
+  /** The `pnpm email:button` image for a label. */
+  buttonFile: (label: string) =>
+    `button-${label
+      .toLowerCase()
+      .replaceAll(/[^a-z0-9]+/g, '-')
+      .replaceAll(/^-|-$/g, '')}.png`,
   fonts: {
     sans: "Arial, 'Helvetica Neue', Helvetica, sans-serif",
     title: "Arial, 'Helvetica Neue', Helvetica, sans-serif",
