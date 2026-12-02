@@ -254,9 +254,9 @@ const closeSheet = () => fireEvent.press(screen.getByLabelText('dismiss'))
 
 /** Picks a View on the in-play Settings sheet's Gameplay page and lets it apply. */
 const pickView = async (view: 'Card' | 'Full') => {
+  // The sheet opens on its Gameplay page in play.
   await fireEvent.press(screen.getByLabelText('open settings'))
-  await fireEvent.press(await screen.findByLabelText('Gameplay'))
-  await fireEvent.press(screen.getByLabelText(`View: ${view}`))
+  await fireEvent.press(await screen.findByLabelText(`View: ${view}`))
   await closeSheet()
   await settleSheetClose()
 }
@@ -483,7 +483,8 @@ describe('Play screen', () => {
     await renderUi(<PlayScreen />)
     await settle()
     await fireEvent.press(screen.getByLabelText('open settings'))
-    await fireEvent.press(await screen.findByLabelText('Language'))
+    await fireEvent.press(await screen.findByLabelText('Back to Settings'))
+    await fireEvent.press(screen.getByLabelText('Language'))
     await settle()
     await fireEvent.press(screen.getByLabelText(NATIVE_LANGUAGE_NAMES[stored] ?? stored))
     await settle()
