@@ -196,7 +196,7 @@ jest.mock('@whocards/observability/events', () => {
 
 import {getDeck} from '@whocards/decks'
 import {SHEET_CLOSE_MS} from '@/components/settings-modal'
-import {NATIVE_LANGUAGE_NAMES} from '@/lib/i18n'
+import {NATIVE_LANGUAGE_NAMES, translate} from '@/lib/i18n'
 import {getStoredGame} from '@/lib/game-store'
 import {getStoredLanguage} from '@/lib/language-store'
 import {setStoredCardAnimation} from '@/lib/card-animation-store'
@@ -305,6 +305,39 @@ describe('Library screen', () => {
     await screen.findByLabelText('Play')
     await settleLibrary()
     expect(uiSnapshot(screen)).toMatchSnapshot()
+  })
+})
+
+const actualI18n = jest.requireActual<{setUiLanguage: (language: string) => void}>('@/lib/i18n')
+
+/** The direction nearest a node, which sets the way its row runs. */
+const directionOf = (node: ReturnType<typeof screen.getByText> | null) => {
+  for (; node; node = node.parent) {
+    const own = flattenStyle(node.props.style)?.direction
+    if (own) return own
+  }
+  return undefined
+}
+
+describe('Library screen — right to left in a right-to-left UI Language (issue #487)', () => {
+  afterEach(async () => {
+    await act(() => actualI18n.setUiLanguage('en'))
+  })
+
+  it.each([
+    ['English', 'en', 'ltr'],
+    ['Hebrew', 'he', 'rtl'],
+  ] as const)('in %s: Play and Settings lead with their icon', async (_name, language, dir) => {
+    await act(() => actualI18n.setUiLanguage(language))
+    await renderUi(<LandingScreen />)
+    const play = await screen.findByText(translate('home.play'))
+    expect(directionOf(play)).toBe(dir)
+    expect(directionOf(screen.getByText(translate('home.settings')))).toBe(dir)
+    // The glyph's gap follows it to the label's side.
+    const [glyph] = play.parent!.queryAll(
+      (node) => flattenStyle(node.props.style)?.fontFamily === 'ionicons'
+    )
+    expect(flattenStyle(glyph.props.style)).toMatchObject({marginEnd: 8})
   })
 })
 
