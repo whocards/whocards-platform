@@ -10,7 +10,6 @@ export function BrandButton({children, href}: BrandButtonProps) {
       href={href}
       style={{
         backgroundColor: emailBrand.colors.accent,
-        backgroundImage: emailBrand.fills.accent,
         borderRadius: '999px',
         color: emailBrand.colors.accentInk,
         display: 'inline-block',

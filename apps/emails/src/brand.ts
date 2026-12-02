@@ -5,7 +5,7 @@ const glow = (hex: string, alpha: number, at: string) => {
   return `radial-gradient(circle 560px at ${at}, rgba(${r},${g},${b},${alpha}) 0%, rgba(${r},${g},${b},0) 100%)`
 }
 
-/** Gmail iOS dark mode flips solid colours but leaves background images alone, so every fill is also a gradient. */
+/** Gmail iOS dark mode flips solid colours but not gradients; only use fills outside `GmailKeepColors`, which flips back. */
 const fill = (hex: string) => `linear-gradient(${hex}, ${hex})`
 
 /** Email-safe translations of shared tokens. Custom web fonts are avoided. */
@@ -28,7 +28,6 @@ export const emailBrand = {
       fill(colors.background),
     ].join(', '),
     card: fill(colors.dark),
-    accent: fill(colors.yellow[400]),
   },
   /** Images live in the website's public/email folder, so they deploy with whocards.cc. */
   assetUrl: (file: string) => `https://whocards.cc/email/${file}`,
