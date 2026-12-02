@@ -324,10 +324,11 @@ describe.each([
     await swipe('card-pan', dx)
     const turns = [[cardFace()]]
     turns[0].push(await step(cardFace))
-    // A seen Card turns edge-on, the Question changes, then it turns face-up: both halves go with the finger.
-    if (mockHeld.length) {
-      turns.push([cardFace()])
-      turns[1].push(await step(cardFace))
+    // A seen Card turns edge-on, then the incoming Card's face turns in: both halves go with the finger.
+    if (mockHeld.length && landsOn !== 'deck') {
+      const incoming = () => faceTurn(TEXTS[landsOn])
+      turns.push([incoming()])
+      turns[1].push(await step(incoming))
     }
     expect(
       landsOn === 'deck'
@@ -357,6 +358,34 @@ describe('a picked swipe direction', () => {
     await swipe('question-pan', next)
     expect(shown()).toBe(TEXTS[1])
   })
+})
+
+describe('Flip between seen Cards', () => {
+  beforeEach(() => {
+    mockCardAnimation = 'flip'
+  })
+
+  it.each([
+    ['Back to a seen Card', [-80, -80], 80, 0],
+    ['Next to a seen Card', [-80, -80, 80], -80, 1],
+  ] as const)(
+    '%s: from edge-on the Card turns straight on with the incoming face on its back, and no copy of it lies flat',
+    async (_move, before, dx, landsOn) => {
+      await renderPlayer('pick')
+      for (const x of before) await swipe('card-pan', x)
+      mockHeld = []
+      await swipe('card-pan', dx)
+      // Land the first half and run its completion, with no frame after it.
+      const half = mockHeld.splice(0)
+      await act(() => half.forEach((h) => h.write()))
+      await act(() => half.forEach((h) => h.done?.(true)))
+      expect(mockHeld).toHaveLength(1)
+      const incoming = TEXTS[landsOn]
+      const faces = screen.getAllByText(incoming, {includeHiddenElements: true})
+      expect(faceTurns(incoming)).toHaveLength(faces.length)
+      expect(Math.abs(faceTurn(incoming))).toBe(90)
+    }
+  )
 })
 
 describe('a capture link', () => {
