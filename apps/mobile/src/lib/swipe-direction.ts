@@ -1,14 +1,17 @@
 import {getDirection} from '@whocards/decks'
 
-/** Which way a Next swipe moves the finger: toward the line's start (left in English) or its end. */
-export const NEXT_SWIPES_TOWARD: 'start' | 'end' = 'start'
+/** Which way the finger moves on screen for the next Card (Settings → Gameplay, issue #508). */
+export type SwipeDirection = 'left' | 'right'
 
-/**
- * The player's axis in `language`: 1 when a Next swipe moves left, -1 when it moves right.
- * Screen x times the axis is player x, where Next is negative, and back again.
- */
-export const swipeAxis = (language: string): 1 | -1 =>
-  (getDirection(language) === 'rtl') === (NEXT_SWIPES_TOWARD === 'start') ? -1 : 1
+/** The Language's default: the axis is 1 when a Next swipe moves left, -1 when it moves right. */
+export const swipeAxis = (language: string): 1 | -1 => (getDirection(language) === 'rtl' ? -1 : 1)
+
+/** The way a Next swipe goes: the player's pick, else the Language's default. */
+export const nextSwipe = (picked: SwipeDirection | undefined, language: string): SwipeDirection =>
+  picked ?? (swipeAxis(language) === 1 ? 'left' : 'right')
+
+/** Screen x times the axis is player x, where Next is negative, and back again. */
+export const axisOf = (direction: SwipeDirection): 1 | -1 => (direction === 'left' ? 1 : -1)
 
 export const SWIPE_THRESHOLD = 60
 const FLING_VELOCITY = 500

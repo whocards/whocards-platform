@@ -41,6 +41,7 @@
   "settings.cardAnimation": "カードのアニメーション",
   "settings.slide": "スライド",
   "settings.flip": "フリップ",
+  "settings.swipe": "次のカード",
   "share.title": "共有",
   "share.link": "リンクを共有",
   "share.ask": "誰かに聞く",
@@ -63,5 +64,7 @@
   "error.body": "予期しないエラーが発生しました。",
   "error.tryAgain": "もう一度試す",
   "a11y.tryAgain": "もう一度試す",
+  "a11y.swipeLeft": "左にスワイプして次のカードへ",
+  "a11y.swipeRight": "右にスワイプして次のカードへ",
   "deck.notFound": "デッキが見つかりません。"
 }

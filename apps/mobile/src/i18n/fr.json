@@ -41,6 +41,7 @@
   "settings.cardAnimation": "Animation des cartes",
   "settings.slide": "Glisser",
   "settings.flip": "Retourner",
+  "settings.swipe": "Carte suivante",
   "share.title": "Partager",
   "share.link": "Partager le lien",
   "share.ask": "Demander à quelqu'un",
@@ -63,5 +64,7 @@
   "error.body": "L'app a rencontré une erreur inattendue.",
   "error.tryAgain": "Réessayer",
   "a11y.tryAgain": "Réessayer",
+  "a11y.swipeLeft": "Glisser vers la gauche pour la carte suivante",
+  "a11y.swipeRight": "Glisser vers la droite pour la carte suivante",
   "deck.notFound": "Paquet introuvable."
 }

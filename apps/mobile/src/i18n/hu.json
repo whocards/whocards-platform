@@ -41,6 +41,7 @@
   "settings.cardAnimation": "Kártyaanimáció",
   "settings.slide": "Csúsztatás",
   "settings.flip": "Megfordítás",
+  "settings.swipe": "Következő kártya",
   "share.title": "Megosztás",
   "share.link": "Link megosztása",
   "share.ask": "Kérdezz meg valakit",
@@ -63,5 +64,7 @@
   "error.body": "Váratlan hiba történt az alkalmazásban.",
   "error.tryAgain": "Próbáld újra",
   "a11y.tryAgain": "Próbáld újra",
+  "a11y.swipeLeft": "Húzás balra a következő kártyához",
+  "a11y.swipeRight": "Húzás jobbra a következő kártyához",
   "deck.notFound": "A pakli nem található."
 }

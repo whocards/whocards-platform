@@ -41,6 +41,7 @@
   "settings.cardAnimation": "Kartenanimation",
   "settings.slide": "Schieben",
   "settings.flip": "Umdrehen",
+  "settings.swipe": "Nächste Karte",
   "share.title": "Teilen",
   "share.link": "Link teilen",
   "share.ask": "Jemanden fragen",
@@ -63,5 +64,7 @@
   "error.body": "In der App ist ein unerwarteter Fehler aufgetreten.",
   "error.tryAgain": "Noch mal versuchen",
   "a11y.tryAgain": "Noch mal versuchen",
+  "a11y.swipeLeft": "Nach links wischen für die nächste Karte",
+  "a11y.swipeRight": "Nach rechts wischen für die nächste Karte",
   "deck.notFound": "Deck nicht gefunden."
 }

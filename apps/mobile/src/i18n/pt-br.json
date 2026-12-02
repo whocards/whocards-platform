@@ -41,6 +41,7 @@
   "settings.cardAnimation": "Animação das cartas",
   "settings.slide": "Deslizar",
   "settings.flip": "Virar",
+  "settings.swipe": "Próxima carta",
   "share.title": "Compartilhar",
   "share.link": "Compartilhar link",
   "share.ask": "Perguntar a alguém",
@@ -63,5 +64,7 @@
   "error.body": "O app encontrou um erro inesperado.",
   "error.tryAgain": "Tentar de novo",
   "a11y.tryAgain": "Tentar de novo",
+  "a11y.swipeLeft": "Deslizar para a esquerda para ver a próxima carta",
+  "a11y.swipeRight": "Deslizar para a direita para ver a próxima carta",
   "deck.notFound": "Baralho não encontrado."
 }

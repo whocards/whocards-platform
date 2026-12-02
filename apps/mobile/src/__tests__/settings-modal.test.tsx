@@ -1,7 +1,7 @@
 import React from 'react'
 import {Ionicons} from '@expo/vector-icons'
 import {Dimensions, Linking, Platform, StyleSheet} from 'react-native'
-import {act, fireEvent, render, screen, waitFor} from '@testing-library/react-native'
+import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react-native'
 import * as Reanimated from 'react-native-reanimated'
 
 jest.setTimeout(20_000)
@@ -29,6 +29,10 @@ jest.mock('@/lib/notification-store', () => ({
 jest.mock('@/lib/card-animation-store', () => ({
   getStoredCardAnimation: jest.fn().mockResolvedValue('slide'),
   setStoredCardAnimation: jest.fn().mockResolvedValue(undefined),
+}))
+jest.mock('@/lib/swipe-direction-store', () => ({
+  getStoredSwipeDirection: jest.fn().mockResolvedValue(undefined),
+  setStoredSwipeDirection: jest.fn().mockResolvedValue(undefined),
 }))
 jest.mock('@/lib/tabletop-store', () => ({
   getStoredTabletopMode: jest.fn().mockResolvedValue(false),
@@ -69,6 +73,7 @@ import {
 } from '../lib/notification-store'
 import {setStoredCardAnimation} from '../lib/card-animation-store'
 import {getStoredTabletopMode, setStoredTabletopMode} from '../lib/tabletop-store'
+import {getStoredSwipeDirection, setStoredSwipeDirection} from '../lib/swipe-direction-store'
 
 const mockedGetStoredGame = jest.mocked(getStoredGame)
 const mockedSetStoredGame = jest.mocked(setStoredGame)
@@ -84,6 +89,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockedGetStoredGame.mockResolvedValue('wh')
   mockedGetStoredTabletopMode.mockResolvedValue(false)
+  jest.mocked(getStoredSwipeDirection).mockResolvedValue(undefined)
   mockedGetStoredLanguage.mockResolvedValue(undefined)
   mockedGetStoredSecondaryLanguages.mockResolvedValue([])
   jest.mocked(getDailySetting).mockResolvedValue({enabled: true, hour: 18, minute: 0})
@@ -104,6 +110,11 @@ const renderModal = (overrides: Partial<React.ComponentProps<typeof SettingsModa
   )
 
 const selected = (label: string) => screen.getByLabelText(label).props.accessibilityState.selected
+
+/** The one thing a segment draws (getByText throws on more): text, or an Ionicon's glyph. */
+const drawn = (label: string) => within(screen.getByLabelText(label)).getByText(/./)
+const glyph = (icon: keyof typeof Ionicons.glyphMap) =>
+  String.fromCodePoint(Number(Ionicons.glyphMap[icon]))
 
 /** What a screen reader's double-tap on a native switch does. */
 const toggle = (label: string) =>
@@ -428,6 +439,30 @@ describe('SettingsModal — inline controls', () => {
     expect(setStoredCardAnimation).toHaveBeenLastCalledWith('slide')
   })
 
+  it('shows the Language’s swipe until one is picked, then stores the pick', async () => {
+    await renderModal()
+    await openGameplay()
+    expect(selected('Swipe left for the next card')).toBe(true)
+    await fireEvent.press(screen.getByLabelText('Swipe right for the next card'))
+    expect(setStoredSwipeDirection).toHaveBeenLastCalledWith('right')
+    expect(selected('Swipe right for the next card')).toBe(true)
+    expect(selected('Swipe left for the next card')).toBe(false)
+  })
+
+  it('shows each swipe option as the toolbar chevron pointing its way, with no drawn words', async () => {
+    await renderModal()
+    await openGameplay()
+    expect(drawn('Swipe left for the next card')).toHaveTextContent(glyph('chevron-back'))
+    expect(drawn('Swipe right for the next card')).toHaveTextContent(glyph('chevron-forward'))
+  })
+
+  it('shows a stored swipe pick', async () => {
+    jest.mocked(getStoredSwipeDirection).mockResolvedValue('right')
+    await renderModal()
+    await openGameplay()
+    await waitFor(() => expect(selected('Swipe right for the next card')).toBe(true))
+  })
+
   it('sizes the sheet to the page on screen, not the tallest page, in both directions', async () => {
     await renderModal()
     await screen.findByLabelText('Gameplay')
@@ -571,8 +606,14 @@ const direction = () =>
     ?.queryAll((node) => 'direction' in StyleSheet.flatten(node.props.style ?? {}))
     .map((node) => StyleSheet.flatten(node.props.style).direction)[0]
 
-const glyph = (name: keyof typeof Ionicons.glyphMap) =>
-  String.fromCodePoint(Number(Ionicons.glyphMap[name]))
+/** The direction nearest a node, which sets the way its row runs. */
+const directionOf = (node: ReturnType<typeof screen.getByLabelText> | null) => {
+  for (; node; node = node.parent) {
+    const own = StyleSheet.flatten(node.props.style ?? {}).direction
+    if (own) return own
+  }
+  return undefined
+}
 
 /** Every icon's glyph, hidden pages' included. */
 const icons = () =>
@@ -622,6 +663,20 @@ describe('SettingsModal — right to left in a right-to-left UI Language (issue 
       expect(icons()).toContain(glyph(backChevron))
     }
   )
+
+  it('keeps the swipe chevrons physical in Hebrew: ‹ on the left, › on the right', async () => {
+    await act(() => actualI18n.setUiLanguage('he'))
+    await renderModal()
+    await fireEvent.press(await screen.findByLabelText(translate('settings.gameplay')))
+    const left = translate('a11y.swipeLeft')
+    const right = translate('a11y.swipeRight')
+    const [first] = screen
+      .getAllByRole('button')
+      .filter((node) => [left, right].includes(node.props.accessibilityLabel))
+    expect(first).toBe(screen.getByLabelText(left))
+    expect(drawn(left)).toHaveTextContent(glyph('chevron-back'))
+    expect(directionOf(first)).toBe('ltr')
+  })
 
   it('mirrors the moment Hebrew is picked, without a restart, and back for English', async () => {
     jest.mocked(setUiLanguage).mockImplementation(actualI18n.setUiLanguage)

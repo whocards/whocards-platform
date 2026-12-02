@@ -1,4 +1,4 @@
-import {SWIPE_THRESHOLD, swipeAxis, swipeWay} from '@/lib/swipe-direction'
+import {SWIPE_THRESHOLD, axisOf, nextSwipe, swipeAxis, swipeWay} from '@/lib/swipe-direction'
 
 const LEFT = -SWIPE_THRESHOLD
 const RIGHT = SWIPE_THRESHOLD
@@ -8,6 +8,25 @@ describe('swipe direction', () => {
     expect(swipeAxis('en')).toBe(1)
     expect(swipeAxis('pt-br')).toBe(1)
     expect(swipeAxis('he')).toBe(-1)
+  })
+
+  it('follows the Language until a direction is picked, then keeps the pick in every Language', () => {
+    expect(nextSwipe(undefined, 'en')).toBe('left')
+    expect(nextSwipe(undefined, 'he')).toBe('right')
+    expect(nextSwipe('right', 'en')).toBe('right')
+    expect(nextSwipe('right', 'he')).toBe('right')
+    expect(nextSwipe('left', 'he')).toBe('left')
+  })
+
+  it.each([
+    ['left', LEFT],
+    ['right', RIGHT],
+  ] as const)('a picked %s swipe is Next on screen, in Hebrew too', (direction, tx) => {
+    for (const language of ['en', 'he']) {
+      const axis = axisOf(nextSwipe(direction, language))
+      expect(swipeWay(tx, 0, axis)).toBe(1)
+      expect(swipeWay(-tx, 0, axis)).toBe(-1)
+    }
   })
 
   it.each([

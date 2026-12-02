@@ -52,6 +52,9 @@ import {
 } from '@/lib/notification-store'
 import {getStoredCardAnimation, setStoredCardAnimation} from '@/lib/card-animation-store'
 import type {CardAnimation} from '@/lib/card-animation-store'
+import {nextSwipe} from '@/lib/swipe-direction'
+import type {SwipeDirection} from '@/lib/swipe-direction'
+import {getStoredSwipeDirection, setStoredSwipeDirection} from '@/lib/swipe-direction-store'
 import {NATIVE_LANGUAGE_NAMES, setUiLanguage, useT, useUiLanguage} from '@/lib/i18n'
 import type {MessageKey} from '@/lib/i18n'
 import {MOTION_DURATION, motionDuration} from '@/lib/motion'
@@ -77,6 +80,13 @@ const CARD_ANIMATION_OPTIONS = [
   {value: 'slide', key: 'settings.slide'},
   {value: 'flip', key: 'settings.flip'},
 ] as const satisfies readonly {value: CardAnimation; key: MessageKey}[]
+
+// Left first and pinned left to right (PHYSICAL) in every Language, so each chevron sits on the side its finger moves to.
+const SWIPE_OPTIONS = [
+  {value: 'left', icon: 'chevron-back', a11yKey: 'a11y.swipeLeft'},
+  {value: 'right', icon: 'chevron-forward', a11yKey: 'a11y.swipeRight'},
+] as const satisfies readonly {value: SwipeDirection; icon: string; a11yKey: MessageKey}[]
+const PHYSICAL = {direction: 'ltr'} as const
 
 // Caps the rows at this fraction of the window; they only scroll under max Dynamic Type or in landscape.
 const SHEET_MAX_HEIGHT_RATIO = 0.8
@@ -456,6 +466,7 @@ export const SettingsModal = ({
   const reduceMotion = useReducedMotion()
   const t = useT()
   const rtl = useRtl()
+  const uiLanguage = useUiLanguage()
   const mutedColor = isDark ? colors.gray.dark : colors.mutedOnLight
   const {height: windowHeight, width: windowWidth} = useStageDimensions()
   const insets = useSafeAreaInsets()
@@ -535,6 +546,7 @@ export const SettingsModal = ({
   const [secondary, setSecondary] = useState<string[]>([])
   const [tabletop, setTabletop] = useState(false)
   const [cardAnimation, setCardAnimation] = useState<CardAnimation>('slide')
+  const [swipeDirection, setSwipeDirection] = useState<SwipeDirection>()
   const [daily, setDaily] = useState<DailySetting>({enabled: true, hour: DAILY_HOUR, minute: 0})
   const [allowed, setAllowed] = useState(true)
   // Android's time picker is a dialog, opened from the time pill.
@@ -549,6 +561,7 @@ export const SettingsModal = ({
     else void getStoredGame().then(setGame)
     void getStoredTabletopMode().then(setTabletop)
     void getStoredCardAnimation().then(setCardAnimation)
+    void getStoredSwipeDirection().then(setSwipeDirection)
     void getDailySetting().then(setDaily)
     void notificationsAllowed().then(setAllowed, () => {})
     if (!currentLanguage) {
@@ -779,7 +792,7 @@ export const SettingsModal = ({
             isDark={isDark}
           />
         </Row>
-        <Row label={t('settings.cardAnimation')} trailing="segmented" last>
+        <Row label={t('settings.cardAnimation')} trailing="segmented">
           <SegmentedControl
             label={t('settings.cardAnimation')}
             options={CARD_ANIMATION_OPTIONS.map(({value, key}) => ({
@@ -794,6 +807,24 @@ export const SettingsModal = ({
               void setStoredCardAnimation(next)
             }}
           />
+        </Row>
+        <Row label={t('settings.swipe')} trailing="segmented" last>
+          <View style={PHYSICAL}>
+            <SegmentedControl
+              label={t('settings.swipe')}
+              options={SWIPE_OPTIONS.map(({value, icon, a11yKey}) => ({
+                value,
+                icon,
+                accessibilityLabel: t(a11yKey),
+              }))}
+              current={nextSwipe(swipeDirection, uiLanguage)}
+              onSelect={(next) => {
+                selection()
+                setSwipeDirection(next)
+                void setStoredSwipeDirection(next)
+              }}
+            />
+          </View>
         </Row>
       </>
     ),

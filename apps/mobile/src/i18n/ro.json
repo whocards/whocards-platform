@@ -47,6 +47,7 @@
   "settings.cardAnimation": "Animația cărților",
   "settings.slide": "Glisare",
   "settings.flip": "Întoarcere",
+  "settings.swipe": "Cartea următoare",
   "share.title": "Distribuie",
   "share.link": "Distribuie linkul",
   "share.ask": "Întreabă pe cineva",
@@ -69,5 +70,7 @@
   "error.body": "Aplicația a întâmpinat o eroare neașteptată.",
   "error.tryAgain": "Încearcă din nou",
   "a11y.tryAgain": "Încearcă din nou",
+  "a11y.swipeLeft": "Glisează la stânga pentru cartea următoare",
+  "a11y.swipeRight": "Glisează la dreapta pentru cartea următoare",
   "deck.notFound": "Pachetul nu a fost găsit."
 }

@@ -44,7 +44,9 @@ import {useT, useUiLanguage} from '@/lib/i18n'
 import {deviceLanguage} from '@/lib/device-language'
 import {getStoredLanguage, getStoredSecondaryLanguages} from '@/lib/language-store'
 import {MOTION_DURATION, MOTION_EASING, motionDuration} from '@/lib/motion'
-import {swipeAxis, swipeWay} from '@/lib/swipe-direction'
+import {axisOf, nextSwipe, swipeWay} from '@/lib/swipe-direction'
+import type {SwipeDirection} from '@/lib/swipe-direction'
+import {getStoredSwipeDirection} from '@/lib/swipe-direction-store'
 import {notePromptShown} from '@/lib/notification-store'
 import type {Capture} from '@/lib/capture-link'
 import {parsePlayLink} from '@/lib/play-link'
@@ -306,6 +308,7 @@ export const UnifiedPlayer = ({
   const [secondary, setSecondary] = useState<string[]>([])
   const [tabletop, setTabletop] = useState(false)
   const [cardAnimation, setCardAnimation] = useState<CardAnimation>('slide')
+  const [swipeDirection, setSwipeDirection] = useState<SwipeDirection>()
   const [languageReady, setLanguageReady] = useState(false)
   const [shareModalOpen, setShareModalOpen] = useState(false)
   const [settingsModalOpen, setSettingsModalOpen] = useState(false)
@@ -343,6 +346,7 @@ export const UnifiedPlayer = ({
         ),
         getStoredTabletopMode().then(setTabletop),
         getStoredCardAnimation().then(setCardAnimation),
+        getStoredSwipeDirection().then(setSwipeDirection),
       ])
     },
     [deckSlug, languages]
@@ -654,8 +658,8 @@ export const UnifiedPlayer = ({
   const pickBusy = useSharedValue(false)
   // Sign of the Pick a Card flip's rotateY in player x, set per move so the Card turns the way its swipe goes.
   const flipSign = useSharedValue(1)
-  // Right-to-left Languages mirror every swipe and Card move; logic below works in player x (Next negative).
-  const axis = swipeAxis(useUiLanguage())
+  // The picked swipe direction, else the Language's, mirrors every swipe and Card move; logic below works in player x (Next negative).
+  const axis = axisOf(nextSwipe(swipeDirection, useUiLanguage()))
   // The previous Card sliding in over the open one: 0 = off on the Back side, 1 = covering it.
   const backIn = useSharedValue(0)
   // The face-down Deck hands over to the Card stage while its put-down Card comes back.
@@ -749,7 +753,7 @@ export const UnifiedPlayer = ({
     apply?.()
   }, [])
 
-  // Stage changes (Game, Second language, Tabletop, Card animation) apply once the sheet clears; the Language applies live.
+  // Stage changes (Game, Second language, Tabletop, Card animation, swipe direction) apply once the sheet clears; the Language applies live.
   const handleSettingsClose = useCallback(
     (sheetGone = false) => {
       setSettingsModalOpen(false)
