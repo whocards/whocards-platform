@@ -914,9 +914,11 @@ export const UnifiedPlayer = ({
       if (epoch !== navEpochRef.current) return
       setHeldUnder(undefined)
       setHeldPrev(undefined)
+      // A cancelled seen-Card turn releases here too, and must not leave a face on the Card's back.
+      turnInWay.set(0)
       pickBusy.set(false)
     },
-    [pickBusy]
+    [pickBusy, turnInWay]
   )
 
   const releasePickDeck = useCallback(
