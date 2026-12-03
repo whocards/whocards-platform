@@ -52,7 +52,7 @@ jest.setTimeout(30_000)
 let mockParams: Record<string, string> = {}
 
 jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
+  require('@/test-utils/async-storage-mock')
 )
 
 // The installed react-native-css safe-area adapter reexports the platform

@@ -9,7 +9,7 @@
  */
 
 jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
+  require('@/test-utils/async-storage-mock')
 )
 
 import type AsyncStorageDefault from '@react-native-async-storage/async-storage'

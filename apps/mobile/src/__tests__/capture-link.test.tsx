@@ -3,7 +3,7 @@ import React from 'react'
 import {act, render} from '@testing-library/react-native'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
+  require('@/test-utils/async-storage-mock')
 )
 const mockEnv = {
   EXPO_PUBLIC_HIDE_STATUS_BAR: true,

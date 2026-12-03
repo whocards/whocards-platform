@@ -46,6 +46,7 @@
         "**/*.config.*",
         "**/*.test.ts",
         "**/*.test.tsx",
+        "**/test-utils/**",
         "**/e2e/**",
         "**/e2e-ssr/**",
         "**/tests/**",
@@ -56,7 +57,9 @@
         "no-unsafe-finally": "off",
         "import/no-unassigned-import": "off",
         "node/no-process-env": "off",
-        "typescript/no-non-null-assertion": "off"
+        "typescript/no-non-null-assertion": "off",
+        // expect(mock.method) reads jest mocks, not real methods.
+        "typescript/unbound-method": "off"
       }
     },
     {

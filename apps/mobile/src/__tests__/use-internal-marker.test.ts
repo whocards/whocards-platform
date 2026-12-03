@@ -12,7 +12,7 @@
  * no real system alert).
  */
 jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
+  require('@/test-utils/async-storage-mock')
 )
 
 const mockSetInternalMarker = jest.fn()

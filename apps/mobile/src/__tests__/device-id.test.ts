@@ -10,7 +10,7 @@
  */
 
 jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
+  require('@/test-utils/async-storage-mock')
 )
 
 const mockRandomUUID = jest.fn(() => 'mock-uuid-1234')

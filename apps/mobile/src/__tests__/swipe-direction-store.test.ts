@@ -1,6 +1,6 @@
 // Fresh module registry per test so the cache starts cold, with AsyncStorage required from the same registry (see tabletop-store.test.ts).
 jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
+  require('@/test-utils/async-storage-mock')
 )
 
 import type AsyncStorageDefault from '@react-native-async-storage/async-storage'
