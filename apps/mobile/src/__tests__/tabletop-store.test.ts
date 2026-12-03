@@ -8,10 +8,6 @@
  * registry the store sees, or the two would talk to different mock instances.
  */
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-)
-
 import type AsyncStorageDefault from '@react-native-async-storage/async-storage'
 import type * as TabletopStoreModule from '../lib/tabletop-store'
 

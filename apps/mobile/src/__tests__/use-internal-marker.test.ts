@@ -11,9 +11,6 @@
  * `Alert.alert` are spied so the test stays hermetic (no real PostHog client,
  * no real system alert).
  */
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-)
 
 const mockSetInternalMarker = jest.fn()
 jest.mock('@/lib/observability', () => ({
@@ -27,8 +24,6 @@ import {useInternalMarker} from '../hooks/use-internal-marker'
 import {getStoredInternal, setStoredInternal} from '../lib/internal-store'
 
 describe('useInternalMarker', () => {
-  // held as a variable rather than asserted via `Alert.alert`: referencing the
-  // method unbound trips typescript/unbound-method
   let alertSpy: jest.SpyInstance
 
   beforeEach(() => {
