@@ -12,7 +12,7 @@ What every brief repeats (trailer, links, pixels, devices, no uploads, merging):
 
 - `apps/website`: Astro marketing and play site on Netlify (site `whocards-calmly`, base dir `apps/website`).
 - `apps/app`: WhoCards @ Work, TanStack Start + Better Auth on Netlify (site `whocards-app`, base dir `apps/app`) at app.whocards.cc.
-- `apps/mobile`: Expo app, shipped through EAS.
+- `apps/mobile`: Expo app, shipped through EAS. Building or animating a screen: [docs/mobile/motion.md](docs/mobile/motion.md) with the `mobile-feature-motion` skill.
 - `apps/emails`: React Email templates and the guarded Resend helpers.
 - `packages/*`: `@whocards/*` source packages (`decks`, `game`, `env`, `tokens`, ...), consumed via `workspace:*`.
 

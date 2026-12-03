@@ -47,7 +47,7 @@ jobs:
           node evals/whocards-questions/scripts/build-pool-snapshot.mjs --check
           node --test evals/whocards-questions/scripts/prepare-run.test.mjs
           node --test scripts/ci/review-diff.test.mjs
-          node --test scripts/release/ota.test.mjs
+          node --test scripts/release/ota.test.mjs scripts/release/fingerprint-check.test.mjs
           node --test apps/mobile/scripts/e2e-flows.test.mjs apps/mobile/scripts/e2e-lint.test.mjs
           node --test scripts/release/gate-log.test.mjs
 
@@ -69,6 +69,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       website: ${{ steps.filter.outputs.website }}
+      mobile: ${{ steps.filter.outputs.mobile }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -85,6 +86,44 @@ jobs:
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - '.github/workflows/ci.yml'
+            mobile:
+              - 'apps/mobile/**'
+              - 'patches/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'scripts/release/fingerprint-check.mjs'
+              - 'scripts/release/ota.mjs'
+              - '.github/workflows/ci.yml'
+
+  # Red when the PR changes the native fingerprint against its base: it can't ship as an OTA. Not
+  # required, so an intentional native change still merges, and ships with `pnpm release`.
+  native-fingerprint:
+    name: Native fingerprint
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node from .nvmrc
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # Installed as the script installs the tag's checkout, so both sides resolve alike.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter 'mobile...'
+
+      # HEAD is the PR's merge commit, so HEAD^1 is its base: red only for this PR's own native change.
+      - name: Compare with the base branch
+        run: node scripts/release/fingerprint-check.mjs HEAD^1
 
   # Playwright: static site (tests/e2e) against the built dist, and the SSR
   # routes (/play, /api/trpc) against `astro dev` (tests/e2e-ssr). Skipped on

@@ -356,6 +356,7 @@ export const ShareModal = ({
                   <ActivityIndicator
                     size="small"
                     color={spinnerColor}
+                    // oxlint-disable-next-line whocards/no-physical-sides -- mirrored by hand: this sheet sets no `direction`
                     style={rtl ? {marginRight: 'auto'} : {marginLeft: 'auto'}}
                   />
                 ) : null}
