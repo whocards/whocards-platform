@@ -27,7 +27,6 @@
     "mobile:submit:android": "pnpm --filter mobile eas:submit:android",
     "mobile:ota": "node scripts/release/ota.mjs",
     "mobile:fingerprint": "node scripts/release/fingerprint-check.mjs",
-    "mobile:store:status": "pnpm --filter mobile exec dotenv -e ../../.env.mobile -e ../../.env -- fastlane status",
     "mobile:rebuild:ios": "node scripts/release/pre-release-check.mjs ios && pnpm mobile:build:ios && pnpm mobile:submit:ios",
     "mobile:rebuild:android": "node scripts/release/pre-release-check.mjs android && pnpm mobile:build:android && pnpm mobile:submit:android",
     "typecheck": "turbo typecheck",
