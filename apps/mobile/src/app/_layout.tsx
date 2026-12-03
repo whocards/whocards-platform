@@ -85,8 +85,10 @@ export default function RootLayout() {
             // Padding here, not around the Stack: a screen's background can reach into it, but not past the screen.
             contentStyle: {
               backgroundColor: isDark ? colors.darkest : colors.canvasLight,
+              /* oxlint-disable whocards/no-physical-sides -- safe-area insets are physical: the notch side doesn't mirror */
               paddingLeft: insets.left,
               paddingRight: insets.right,
+              /* oxlint-enable whocards/no-physical-sides */
             },
             // iOS asks the native-stack screen for its bar style, whose default follows the device, not the Theme.
             statusBarStyle: Platform.OS === 'ios' ? (isDark ? 'light' : 'dark') : undefined,
