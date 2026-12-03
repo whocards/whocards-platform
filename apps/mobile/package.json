@@ -80,7 +80,7 @@
   },
   "//lightningcss": "A peer dependency of react-native-css, not something this app imports — it is listed (and pinned) only so the peer resolves. The exact version is in lockstep with the '@expo/metro-config>lightningcss' override in pnpm-workspace.yaml; that comment carries the reason for the pin and the condition for removing both. Bump the two together or not at all.",
   "devDependencies": {
-    "@babel/plugin-transform-react-jsx": "^7.29.7",
+    "@babel/plugin-transform-react-jsx": "^8.0.1",
     "@e2e-dev/mobile": "0.12.9",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/react-native": "^14.1.0",
