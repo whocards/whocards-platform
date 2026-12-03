@@ -1,13 +1,12 @@
 /**
- * The bundled Noto CJK faces are subset to the decks' and the app's own words (issue #1), so a
- * deck or catalog change that adds a character must re-run `pnpm -F mobile fonts:cjk` or ship tofu.
- * The UI's `font-sans` follows the same faces (app/_layout.tsx), since iOS falls back elsewhere.
+ * Every Language's face draws every character the decks and the app show in it. The Noto CJK faces
+ * are subset to those words, so a deck or catalog change that adds one re-runs `pnpm -F mobile fonts:cjk`.
  */
 import {readFileSync} from 'node:fs'
 import path from 'node:path'
 import {getAllDecks} from '@whocards/decks'
 
-import {SCRIPT_FONTS} from '@/components/question-text'
+import {questionFontFamily} from '@/components/question-text'
 import {NATIVE_LANGUAGE_NAMES} from '@/lib/language-names'
 
 /** Every codepoint a TrueType font maps to a glyph, read from its cmap's format 4 and 12 subtables. */
@@ -57,9 +56,9 @@ const mappedCodepoints = (file: string) => {
   return mapped
 }
 
-describe.each(Object.keys(SCRIPT_FONTS))('the %s face', (language) => {
+describe.each(Object.keys(NATIVE_LANGUAGE_NAMES))('the %s face', (language) => {
   const mapped = mappedCodepoints(
-    path.join(__dirname, `../../assets/fonts/${SCRIPT_FONTS[language]}.ttf`)
+    path.join(__dirname, `../../assets/fonts/${questionFontFamily(language)}.ttf`)
   )
   const missing = (text: string) =>
     [...new Set(text.replace(/\s/g, ''))]
