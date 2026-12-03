@@ -27,6 +27,7 @@
     "eas:submit:android": "pnpx eas-cli@latest submit -p android --profile production --latest",
     "store:ios": "pnpm with-env fastlane ios metadata",
     "store:android": "pnpm with-env fastlane android metadata",
+    "store:status": "dotenv -e ../../.env.mobile -e ../../.env -- fastlane status",
     "store:check": "node scripts/store-metadata.js",
     "fonts:cjk": "python3 scripts/subset-cjk-fonts.py"
   },
