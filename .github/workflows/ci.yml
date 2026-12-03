@@ -40,7 +40,7 @@ jobs:
       # Replaces the sha-keyed actions/cache step, whose restore-keys fallback
       # picked the newest cache regardless of which package it matched.
       - name: Turbo remote cache
-        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+        uses: rharkor/caching-for-turbo@74fd4fd6e8e7771af315fea79708a924fa9107f5 # v2.5.4
 
       - name: WhoCards skill checks
         run: |
@@ -155,7 +155,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Turbo remote cache
-        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+        uses: rharkor/caching-for-turbo@74fd4fd6e8e7771af315fea79708a924fa9107f5 # v2.5.4
 
       # The website env schema (packages/env/src/website.ts) fails the build without
       # these. Placeholders are enough: nothing in the e2e suites sends email or
