@@ -79,19 +79,20 @@ export default function RootLayout() {
   const ready = fontsLoaded || fontError !== null
 
   useEffect(() => {
-    const fallback = ready ? setTimeout(() => void SplashScreen.hideAsync(), 1500) : undefined
-    return () => clearTimeout(fallback)
+    if (!ready) return undefined
+    const fallback = setTimeout(() => void SplashScreen.hideAsync(), 1500)
+    const cancelAsk = askAfterLaunch()
+    return () => {
+      clearTimeout(fallback)
+      cancelAsk()
+    }
   }, [ready])
 
   useEffect(() => {
-    const cancelAsk = askAfterLaunch()
     const stopPromptTaps = listenForPromptTaps()
     // Best-effort: a failed schedule must never break launch.
     void refillDailyQuestions().catch(() => {})
-    return () => {
-      cancelAsk()
-      stopPromptTaps()
-    }
+    return stopPromptTaps
   }, [])
 
   // This is the color that shows through the gap during a Stack screen transition.
