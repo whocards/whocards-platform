@@ -13,10 +13,6 @@
  * device-id.test.ts. Each test gets a clean AsyncStorage.
  */
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-)
-
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   MIN_CARDS,

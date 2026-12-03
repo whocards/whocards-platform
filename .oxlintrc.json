@@ -61,6 +61,11 @@
       }
     },
     {
+      // expect(mock.method) reads a jest mock, not a real method.
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/test-utils/**"],
+      "rules": {"typescript/unbound-method": "off"}
+    },
+    {
       // Netlify functions run outside the app: default export required, only process.env, console logging.
       "files": ["**/netlify/functions/**"],
       "rules": {

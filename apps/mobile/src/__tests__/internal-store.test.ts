@@ -4,10 +4,6 @@
  * persisted value from a cold cache. Mirrors theme-store.test.ts.
  */
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-)
-
 import type AsyncStorageDefault from '@react-native-async-storage/async-storage'
 import type * as InternalStoreModule from '../lib/internal-store'
 

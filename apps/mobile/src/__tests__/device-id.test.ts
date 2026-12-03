@@ -9,10 +9,6 @@
  * top level and reset in beforeEach.
  */
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-)
-
 const mockRandomUUID = jest.fn(() => 'mock-uuid-1234')
 jest.mock('expo-crypto', () => ({
   randomUUID: () => mockRandomUUID(),
