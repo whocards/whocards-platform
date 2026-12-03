@@ -69,6 +69,7 @@ import {EVENTS, track} from '@whocards/observability/events'
 import {UnifiedPlayer} from '../components/unified-player'
 import {selection} from '../lib/haptics'
 import {setUiLanguage, translate} from '../lib/i18n'
+import {holdPan} from '@/test-utils/hold-pan'
 import {resolvedStyle} from '@/test-utils/resolved-style'
 
 const TEXTS = ['What made you smile today?', 'Who taught you to ride a bike?', 'Where next?']
@@ -93,17 +94,14 @@ const renderPlayer = async (initialGame: GameId, startId?: string) => {
 const shown = () => TEXTS.find((text) => screen.queryByText(text))
 const onDeck = () => screen.queryByLabelText(translate('a11y.pickACard')) !== null
 
-const drag = (testId: string, translationX: number, release = true) =>
-  act(() =>
+const swipe = async (testId: string, translationX: number) => {
+  await act(() =>
     fireGestureHandler(getByGestureTestId(testId), [
       {state: State.BEGAN},
       {state: State.ACTIVE, translationX},
-      ...(release ? [{state: State.END, translationX}] : []),
+      {state: State.END, translationX},
     ])
   )
-
-const swipe = async (testId: string, translationX: number) => {
-  await drag(testId, translationX)
   await act(() => jest.advanceTimersByTime(50))
 }
 
@@ -197,7 +195,7 @@ describe.each([
 
     it('Full screen: a Back drag on the first Question brings in nothing', async () => {
       await renderPlayer('wh', 'q1')
-      await drag('question-pan', backX / 2, false)
+      await holdPan('question-pan', backX / 2)
       expect(screen.queryByText(TEXTS[1])).toBeNull()
     })
 
