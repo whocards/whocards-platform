@@ -167,9 +167,11 @@ const useEdges = (trailing: Trailing) => {
   const rtl = useRtl()
   return {
     rtl,
+    /* oxlint-disable whocards/no-physical-sides -- the Card's edges are physical; `rtl` already picks the label's side */
     row: rtl
       ? {paddingLeft: inset.left, paddingRight: inset.right - DRAWN_AT.label}
       : {paddingLeft: inset.left - DRAWN_AT.label, paddingRight: inset.right},
+    /* oxlint-enable whocards/no-physical-sides */
     trailing: {marginEnd: DRAWN_AT[rtl && trailing === 'switch' ? 'switchRtl' : trailing]},
     text: rtl ? START_ALIGN : undefined,
   }
