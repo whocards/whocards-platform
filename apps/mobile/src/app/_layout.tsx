@@ -1,3 +1,6 @@
+import {Ionicons} from '@expo/vector-icons'
+import type {FontSource} from 'expo-font'
+import {useFonts} from 'expo-font'
 import {Stack} from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import {StatusBar} from 'expo-status-bar'
@@ -9,7 +12,7 @@ import {GestureHandlerRootView} from 'react-native-gesture-handler'
 import {useSafeAreaInsets} from 'react-native-safe-area-context'
 import {DEFAULT_DECK_SLUG} from '@whocards/decks'
 import {identify} from '@whocards/observability'
-import {colors} from '@whocards/tokens'
+import {colors, fonts} from '@whocards/tokens'
 
 import {ErrorBoundary} from '@/components/error-boundary'
 import {questionFontFamily} from '@/components/question-text'
@@ -44,8 +47,26 @@ void getStoredLanguage(DEFAULT_DECK_SLUG).then((stored) => stored && setUiLangua
 
 import '../global.css'
 
-// Brand faces (golos-text / aptly / the noto-sans script faces) are embedded natively via the
-// expo-font config plugin (app.json), so they're available at launch. The landing
+const face = (fontFamily: string, path: FontSource) => ({fontFamily, fontDefinitions: [{path}]})
+const GOLOS = require('../../assets/fonts/golos-text.ttf')
+// Loaded from the JS bundle, not embedded natively, so an OTA can change a font file. Ionicons too, so icons don't pop in after the text.
+const FONT_FAMILIES = [
+  ...Object.entries(Ionicons.font).map(([family, path]) => face(family, path)),
+  // Android fakes bold for 600 on a lone Regular face; a 500 copy keeps semibold Regular, as when embedded.
+  {
+    fontFamily: fonts.sans.family,
+    fontDefinitions: [
+      {path: GOLOS, weight: 400},
+      {path: GOLOS, weight: 500},
+    ],
+  },
+  face(fonts.title.family, require('../../assets/fonts/aptly.ttf')),
+  face(fonts.hebrew.family, require('../../assets/fonts/noto-sans-hebrew.ttf')),
+  face(fonts.chinese.family, require('../../assets/fonts/noto-sans-chinese.ttf')),
+  face(fonts.japanese.family, require('../../assets/fonts/noto-sans-japanese.ttf')),
+]
+
+// The splash stays up until the brand faces load, so no text draws in the system font. The landing
 // screen runs the splash → content handoff (the logo animates from the splash's
 // centre into place) and hides the splash itself; this is only a backstop so a deep
 // link straight to the player can't get stuck on the splash if the landing never mounts.
@@ -54,14 +75,20 @@ void SplashScreen.preventAutoHideAsync()
 SplashScreen.setOptions({duration: 0})
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(FONT_FAMILIES)
+  const ready = fontsLoaded || fontError !== null
+
   useEffect(() => {
-    const fallback = setTimeout(() => void SplashScreen.hideAsync(), 1500)
+    const fallback = ready ? setTimeout(() => void SplashScreen.hideAsync(), 1500) : undefined
+    return () => clearTimeout(fallback)
+  }, [ready])
+
+  useEffect(() => {
     const cancelAsk = askAfterLaunch()
     const stopPromptTaps = listenForPromptTaps()
     // Best-effort: a failed schedule must never break launch.
     void refillDailyQuestions().catch(() => {})
     return () => {
-      clearTimeout(fallback)
       cancelAsk()
       stopPromptTaps()
     }
@@ -76,6 +103,8 @@ export default function RootLayout() {
   const insets = useSafeAreaInsets()
   // golos-text has no Hebrew or CJK glyphs, and iOS's fallback for them is not the Noto face the Questions use.
   const fontSans = questionFontFamily(useUiLanguage())
+  // A failed load still renders, in the system font, rather than holding the splash forever.
+  if (!ready) return null
   const navigator = (
     <VariableContextProvider value={{'--font-sans': fontSans}}>
       <VersionGate>
