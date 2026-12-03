@@ -21,14 +21,15 @@ export function compare(local, live) {
 }
 
 const MOBILE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../apps/mobile')
-const run = (cmd, args) =>
-  execFileSync(cmd, args, {cwd: MOBILE_DIR, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit']})
+const run = (cmd, args, cwd = MOBILE_DIR) =>
+  execFileSync(cmd, args, {cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit']})
 const eas = (...args) => run('pnpx', ['eas-cli@latest', ...args, '--non-interactive'])
 
-function localFingerprint(platform) {
-  return JSON.parse(run('npx', ['expo-updates', 'runtimeversion:resolve', '--platform', platform]))
-    .runtimeVersion
-}
+// {runtimeVersion, fingerprintSources} of the app checked out at mobileDir.
+export const resolveFingerprint = (platform, mobileDir = MOBILE_DIR) =>
+  JSON.parse(
+    run('npx', ['expo-updates', 'runtimeversion:resolve', '--platform', platform], mobileDir)
+  )
 
 function liveRuntime(platform) {
   const [build] = JSON.parse(
@@ -58,7 +59,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     )
     process.exit(1)
   }
-  const local = Object.fromEntries(PLATFORMS.map((p) => [p, localFingerprint(p)]))
+  const local = Object.fromEntries(PLATFORMS.map((p) => [p, resolveFingerprint(p).runtimeVersion]))
   const live = Object.fromEntries(PLATFORMS.map((p) => [p, liveRuntime(p)]))
   const result = compare(local, live)
   console.log(result.lines.join('\n'))
