@@ -4,8 +4,13 @@ import {expect} from 'e2e'
 import {button, launchClean, startPlay} from './support'
 
 // Pick a Card shuffles, so the flow follows the deal buttons, not question text.
-test('Pick a Card deals a card, puts it down, and Back re-reads it', async (fixtures) => {
-  const {screen} = fixtures
+test('Pick a Card deals a card, puts it down, and Back re-reads it', async ({
+  app,
+  device,
+  platform,
+  screen,
+}) => {
+  const fixtures = {app, device, platform, screen}
   // A fresh install starts in Card view (Pick a Card).
   await launchClean(fixtures)
   await startPlay(screen)

@@ -64,73 +64,83 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 let pose: 'open' | 'closed' | undefined
 
 for (const lang of STORE_LANGS ?? ['en']) {
-  test(`Store listing frames (${lang})`, {tags: ['screenshots']}, async (fixtures) => {
-    const {E2E_DEVICE, STORE_DIR} = process.env
-    if (!E2E_DEVICE || !STORE_DIR) throw new Error('e2e: run through `pnpm -F mobile screenshots`')
-    if (!isLanguage(lang)) throw new Error(`e2e: STORE_LANG "${lang}" is not an app language`)
-    const dir = STORE_LANGS ? join(STORE_DIR, lang) : STORE_DIR
-    const shoot = (name: string) => screenshot(E2E_DEVICE, join(dir, `${name}.png`))
-    const {device, screen} = fixtures
-    const hidden = () =>
-      expect(button(screen, t('a11y.nextQuestion'))).toBeHidden({timeout: 10_000})
-    const toolbar = () =>
-      expect(button(screen, t('a11y.nextQuestion'))).toBeVisible({timeout: 10_000})
+  test(
+    `Store listing frames (${lang})`,
+    {tags: ['screenshots']},
+    async ({app, device, platform, screen}) => {
+      const {E2E_DEVICE, STORE_DIR} = process.env
+      if (!E2E_DEVICE || !STORE_DIR)
+        throw new Error('e2e: run through `pnpm -F mobile screenshots`')
+      if (!isLanguage(lang)) throw new Error(`e2e: STORE_LANG "${lang}" is not an app language`)
+      const dir = STORE_LANGS ? join(STORE_DIR, lang) : STORE_DIR
+      const shoot = (name: string) => screenshot(E2E_DEVICE, join(dir, `${name}.png`))
+      const fixtures = {app, device, platform, screen}
+      const hidden = () =>
+        expect(button(screen, t('a11y.nextQuestion'))).toBeHidden({timeout: 10_000})
+      const toolbar = () =>
+        expect(button(screen, t('a11y.nextQuestion'))).toBeVisible({timeout: 10_000})
 
-    // The iPhone Duo (STORE_FOLD=1) shoots Card and Share folded, Bilingual and Tabletop open, with the toolbar so the big screen isn't empty.
-    const foldable = process.env.STORE_FOLD === '1'
-    const unfold = async (open: boolean) => {
-      if (!foldable || pose === (open ? 'open' : 'closed')) return
-      pose = undefined
-      await device.fold(open ? 'open' : 'closed')
-      // The open Duo comes up in landscape.
-      if (open) await device.setOrientation('portrait')
-      pose = open ? 'open' : 'closed'
+      // The iPhone Duo (STORE_FOLD=1) shoots Card and Share folded, Bilingual and Tabletop open, with the toolbar so the big screen isn't empty.
+      const foldable = process.env.STORE_FOLD === '1'
+      const unfold = async (open: boolean) => {
+        if (!foldable || pose === (open ? 'open' : 'closed')) return
+        pose = undefined
+        await device.fold(open ? 'open' : 'closed')
+        // The open Duo comes up in landscape.
+        if (open) await device.setOrientation('portrait')
+        pose = open ? 'open' : 'closed'
+      }
+      const openState: Record<string, string> = foldable ? {bar: '1'} : {}
+      const openReady = foldable ? toolbar : hidden
+
+      // Each link sets its frame's whole state, so frames don't depend on one another; dark but for Tabletop.
+      const frame = (
+        q: number,
+        view: 'card' | 'full',
+        state: Record<string, string>,
+        asks = false
+      ) =>
+        openQuestion(fixtures, q, {
+          view,
+          asks,
+          state: {lang, second: 'none', theme: 'dark', tabletop: '0', ...state},
+        })
+
+      await unfold(false)
+      await launchClean(fixtures)
+      // The app counts an open 2 s in and asks on the second, so this launch must count for only the first link to bring the prompt.
+      await pause(2_500)
+
+      // 01-card: Card view with q=59 ("know better") and the bottom toolbar pinned open.
+      await frame(Q_KNOW_BETTER, 'card', {bar: '1'}, true)
+      await expectQuestion(screen, Q_KNOW_BETTER, lang)
+      await pause(400)
+      shoot('01-card')
+
+      // 04-share: Share sheet open with "Ask someone" expanded (placeholder shown, keyboard closed); shot second so the Duo folds only twice.
+      await frame(Q_SHARE, 'full', {sheet: 'share-ask'})
+      await expect(screen.getByLabel(t('share.namePlaceholder'))).toBeVisible({timeout: 10_000})
+      await pause(500)
+      shoot('04-share')
+
+      // 02-bilingual: Card view with the closest-mixture language pair.
+      await unfold(true)
+      await frame(Q_BILINGUAL, 'card', {second: PAIR_LANGUAGE[lang], ...openState})
+      await expectQuestion(screen, Q_BILINGUAL, lang)
+      await expectQuestion(screen, Q_BILINGUAL, PAIR_LANGUAGE[lang])
+      await openReady()
+      await pause(400)
+      shoot('02-bilingual')
+
+      // 03-tabletop: Light mode, Full view, one language, mirrored.
+      await frame(Q_TABLETOP, 'full', {theme: 'light', tabletop: '1', ...openState})
+      await expectQuestion(screen, Q_TABLETOP, lang)
+      await openReady()
+      await pause(400)
+      shoot('03-tabletop')
+
+      // Every language ends folded, as the next one starts.
+      await unfold(false)
     }
-    const openState: Record<string, string> = foldable ? {bar: '1'} : {}
-    const openReady = foldable ? toolbar : hidden
-
-    // Each link sets its frame's whole state, so frames don't depend on one another; dark but for Tabletop.
-    const frame = (q: number, view: 'card' | 'full', state: Record<string, string>, asks = false) =>
-      openQuestion(fixtures, q, {
-        view,
-        asks,
-        state: {lang, second: 'none', theme: 'dark', tabletop: '0', ...state},
-      })
-
-    await unfold(false)
-    await launchClean(fixtures)
-    // The app counts an open 2 s in and asks on the second, so this launch must count for only the first link to bring the prompt.
-    await pause(2_500)
-
-    // 01-card: Card view with q=59 ("know better") and the bottom toolbar pinned open.
-    await frame(Q_KNOW_BETTER, 'card', {bar: '1'}, true)
-    await expectQuestion(screen, Q_KNOW_BETTER, lang)
-    await pause(400)
-    shoot('01-card')
-
-    // 04-share: Share sheet open with "Ask someone" expanded (placeholder shown, keyboard closed); shot second so the Duo folds only twice.
-    await frame(Q_SHARE, 'full', {sheet: 'share-ask'})
-    await expect(screen.getByLabel(t('share.namePlaceholder'))).toBeVisible({timeout: 10_000})
-    await pause(500)
-    shoot('04-share')
-
-    // 02-bilingual: Card view with the closest-mixture language pair.
-    await unfold(true)
-    await frame(Q_BILINGUAL, 'card', {second: PAIR_LANGUAGE[lang], ...openState})
-    await expectQuestion(screen, Q_BILINGUAL, lang)
-    await expectQuestion(screen, Q_BILINGUAL, PAIR_LANGUAGE[lang])
-    await openReady()
-    await pause(400)
-    shoot('02-bilingual')
-
-    // 03-tabletop: Light mode, Full view, one language, mirrored.
-    await frame(Q_TABLETOP, 'full', {theme: 'light', tabletop: '1', ...openState})
-    await expectQuestion(screen, Q_TABLETOP, lang)
-    await openReady()
-    await pause(400)
-    shoot('03-tabletop')
-
-    // Every language ends folded, as the next one starts.
-    await unfold(false)
-  })
+  )
 }

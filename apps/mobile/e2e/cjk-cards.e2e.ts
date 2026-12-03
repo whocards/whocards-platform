@@ -9,8 +9,13 @@ const CARDS = [
   {language: 'jp', text: /[぀-ヿ]/},
 ] as const
 
-test('A Mandarin and a Japanese card render, in Light and in Dark', async (fixtures) => {
-  const {app, screen} = fixtures
+test('A Mandarin and a Japanese card render, in Light and in Dark', async ({
+  app,
+  device,
+  platform,
+  screen,
+}) => {
+  const fixtures = {app, device, platform, screen}
   await launchClean(fixtures)
   for (const theme of ['light', 'dark'] as const) {
     for (const card of CARDS) {

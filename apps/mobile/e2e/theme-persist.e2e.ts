@@ -4,8 +4,8 @@ import {expect} from 'e2e'
 import {button, launchClean, openSettings, pickTheme, relaunch} from './support'
 
 // The screenshots show whether native styles repaint when the theme changes.
-test('Dark, Light and System each survive a relaunch', async (fixtures) => {
-  const {app, screen} = fixtures
+test('Dark, Light and System each survive a relaunch', async ({app, device, platform, screen}) => {
+  const fixtures = {app, device, platform, screen}
   await launchClean(fixtures)
   for (const theme of ['Dark', 'Light', 'System'] as const) {
     await pickTheme(screen, theme)

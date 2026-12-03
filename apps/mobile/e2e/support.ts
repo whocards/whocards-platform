@@ -20,7 +20,7 @@ import zh from '../src/i18n/zh.json'
 import {NATIVE_LANGUAGE_NAMES} from '../src/lib/language-names'
 import {swipeAxis} from '../src/lib/swipe-direction'
 
-export type Fixtures = TestFixtures & {device: Device}
+export type Fixtures = Pick<TestFixtures, 'app' | 'platform' | 'screen'> & {device: Device}
 
 const CATALOGS = {
   da,
