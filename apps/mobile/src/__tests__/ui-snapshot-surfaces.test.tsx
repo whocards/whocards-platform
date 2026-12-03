@@ -157,7 +157,14 @@ describe('Share sheet', () => {
 describe('Player bar', () => {
   it('renders Prev / Exit / Settings / Share / Next', async () => {
     await renderUi(
-      <PlayerBar onPrevious={noop} onNext={noop} onShare={noop} onSettings={noop} onExit={noop} />
+      <PlayerBar
+        axis={1}
+        onPrevious={noop}
+        onNext={noop}
+        onShare={noop}
+        onSettings={noop}
+        onExit={noop}
+      />
     )
     await screen.findByLabelText('exit deck')
     expect(uiSnapshot(screen)).toMatchSnapshot()
@@ -166,6 +173,7 @@ describe('Player bar', () => {
   it('renders Share disabled (the pick screen before a deal)', async () => {
     await renderUi(
       <PlayerBar
+        axis={1}
         shareDisabled
         onPrevious={noop}
         onNext={noop}

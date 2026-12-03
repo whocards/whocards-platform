@@ -165,7 +165,7 @@ type UnifiedAction =
   | {type: 'pick_previous'}
   | {type: 'switch_game'; to: GameId}
 
-/** Where the player stands: on the first Card of a fresh Game, on the first Card with seen Cards ahead, or later. */
+/** Where the player stands: on the first Card while a first swipe teaches the direction, on the first Card otherwise, or later. */
 type First = 'fresh' | 'seen' | false
 
 /** The step a swipe the Next way (1) or Back way (-1) takes: Back goes forward on a fresh first Card and only nudges (0) on a seen one. */
@@ -321,7 +321,6 @@ export const UnifiedPlayer = ({
   const {ids, idx} = nav
   const onCard = !isPick || phase === 'card'
   const isAtFirst = idx === 0
-  const first: First = isAtFirst && (highestDealtIdx > 0 ? 'seen' : 'fresh')
   const hasSeenNext = isPick && phase === 'card' && idx < highestDealtIdx
 
   const lastNavActionRef = useRef<NavAction | null>(null)
@@ -335,6 +334,8 @@ export const UnifiedPlayer = ({
   const [cardAnimation, setCardAnimation] = useState<CardAnimation>('slide')
   const [swipeDirection, setSwipeDirection] = useState<SwipeDirection>()
   const [languageReady, setLanguageReady] = useState(false)
+  // Either way moves forward on the first Card only while a first swipe still has to teach the direction.
+  const first: First = isAtFirst && (highestDealtIdx > 0 || swipeDirection ? 'seen' : 'fresh')
   const [shareModalOpen, setShareModalOpen] = useState(false)
   const [settingsModalOpen, setSettingsModalOpen] = useState(false)
   const {theme, select: selectTheme} = useThemeSetting()
@@ -674,7 +675,7 @@ export const UnifiedPlayer = ({
   const classicBusy = useSharedValue(false)
   // Ways asked for mid-step (+ Next, - Back), run one after another so fast swipes each count.
   const classicQueueRef = useRef(0)
-  // Queued swipes, unlike the bar's Back, go forward when they land on the first Card.
+  // Queued swipes, unlike the bar's Back, follow the first Card's swipe rule when they land on it.
   const classicQueueSwipedRef = useRef(false)
 
   // Pick a Card: flip (0 = CardBack, 1 = Question face), dragX (slide offset).
@@ -711,6 +712,8 @@ export const UnifiedPlayer = ({
   // The face-down Deck hands over to the Card stage while its put-down Card comes back.
   const deckPeekSV = useSharedValue(false)
   const [deckPeek, setDeckPeek] = useState(false)
+  // A Flip drag on the face-down Deck turns its top Card up with the finger, the dealt Question on its face.
+  const dealDrag = useSharedValue(false)
   // Faces held on their old Question while a Card moves over them (undefined = not held, null = CardBack).
   const [heldUnder, setHeldUnder] = useState<string | null | undefined>(undefined)
   const [heldPrev, setHeldPrev] = useState<string | undefined>(undefined)
@@ -948,23 +951,39 @@ export const UnifiedPlayer = ({
       pickBusy.set(true)
       flipSign.set(-way)
       dragX.set(0)
-      cardFlip.set(0)
+      if (!dealDrag.get()) cardFlip.set(0)
       deckPeekSV.set(false)
       setDeckPeek(false)
       dispatch({type: 'pick_deal'})
       cardFlip.set(
         withTiming(
           1,
-          {duration: pickDuration(MOTION_DURATION.flip), easing: MOTION_EASING.standard},
+          {
+            duration: Math.round(
+              pickDuration(MOTION_DURATION.flip) * Math.max(0.25, 1 - cardFlip.get())
+            ),
+            easing: MOTION_EASING.standard,
+          },
           () => {
             'worklet'
             pickBusy.set(false)
+            dealDrag.set(false)
             runOnJS(applyLearnedSwipe)()
           }
         )
       )
     },
-    [deckSlug, dragX, cardFlip, pickDuration, pickBusy, flipSign, deckPeekSV, applyLearnedSwipe]
+    [
+      deckSlug,
+      dragX,
+      cardFlip,
+      pickDuration,
+      pickBusy,
+      flipSign,
+      deckPeekSV,
+      dealDrag,
+      applyLearnedSwipe,
+    ]
   )
 
   // A release from before a warm link's reset must not clear a newer move's busy state or held faces.
@@ -1006,6 +1025,7 @@ export const UnifiedPlayer = ({
     setHeldPrev(undefined)
     setDeckPeek(false)
     deckPeekSV.set(false)
+    dealDrag.set(false)
     pickBusy.set(false)
     cancelAnimation(dragX)
     cancelAnimation(cardFlip)
@@ -1031,8 +1051,20 @@ export const UnifiedPlayer = ({
   const pickTurnSeen = useCallback(
     (way: 1 | -1, half: number, done: (finished?: boolean) => void) => {
       if (flipsPick) turnInWay.set(way)
-      // No floor: a drag already holds the Card edge-on, and a wait there shows the Deck.
-      const remaining = Math.max(flipsPick ? 0 : 0.25, (cardFlip.get() - 0.5) / 0.5)
+      const at = cardFlip.get()
+      // A drag can carry the Card past edge-on; it goes on from there.
+      if (flipsPick && at <= 0.5) {
+        cardFlip.set(
+          withTiming(
+            0,
+            {duration: Math.round(half * (at / 0.5)), easing: MOTION_EASING.enter},
+            done
+          )
+        )
+        return
+      }
+      // No floor: a drag can leave the Card near edge-on, and a wait there shows the Deck.
+      const remaining = Math.max(flipsPick ? 0 : 0.25, (at - 0.5) / 0.5)
       cardFlip.set(
         withTiming(
           0.5,
@@ -1612,8 +1644,20 @@ export const UnifiedPlayer = ({
         if (pickBusy.get()) return
         const slides = slidesPickSV.get()
         if (!onCard) {
+          const dx = event.translationX * axis
+          const deals = dealt ? dx < 0 : dx !== 0
+          if (flipsPick && !deckPeekSV.get() && (dealDrag.get() || deals)) {
+            if (!dealDrag.get()) {
+              dealDrag.set(true)
+              dragX.set(0)
+              runOnJS(setDeckPeek)(true)
+            }
+            if (dx !== 0) flipSign.set(dx < 0 ? -1 : 1)
+            cardFlip.set(Math.min(1, (deals ? Math.abs(dx) : 0) / FLIP_DRAG))
+            return
+          }
           // Face-down Deck: a Back drag brings the put-down Card back with the finger.
-          const back = Math.max(0, event.translationX * axis)
+          const back = Math.max(0, dx)
           if (!dealt || (back === 0 && !deckPeekSV.get())) return
           if (!deckPeekSV.get()) {
             deckPeekSV.set(true)
@@ -1631,6 +1675,7 @@ export const UnifiedPlayer = ({
         if (!step) {
           if (slides) dragX.set(tx * NUDGE_GIVE)
           else {
+            turnInWay.set(0)
             flipSign.set(-1)
             cardFlip.set(1 - Math.min(tx / FLIP_DRAG, 1) * NUDGE_TURN)
           }
@@ -1643,8 +1688,10 @@ export const UnifiedPlayer = ({
           backIn.set(back ? Math.min(1, tx / pickOffscreen) : 0)
         } else {
           if (tx !== 0) flipSign.set(tx < 0 ? 1 : -1)
-          // Back and Next to a seen Card turn only to edge-on; the Question swaps there on release.
-          const minFlip = back || hasSeenNextSV.get() ? 0.5 : 0
+          // A seen Card turns on past edge-on with the incoming face on its back; reduce motion stops at the cross-fade's middle.
+          const seen = back || hasSeenNextSV.get()
+          turnInWay.set(flipsPick && seen ? step : 0)
+          const minFlip = seen && !flipsPick ? 0.5 : 0
           cardFlip.set(Math.max(minFlip, 1 - Math.min(Math.abs(tx) / FLIP_DRAG, 1)))
         }
       })
@@ -1655,16 +1702,16 @@ export const UnifiedPlayer = ({
         if (!onCard) {
           const way = swipeWay(event.translationX, event.velocityX, axis)
           // Before the first deal there is nothing to bring back, so Back deals too.
-          if (way) {
-            if (stepForWay(way, !dealt && 'fresh') === 1) {
-              runOnJS(learnSwipe)(-way * axis)
-              runOnJS(handlePickCard)(way)
-            } else runOnJS(goPrevious)()
-          } else if (deckPeekSV.get()) {
+          if (way && stepForWay(way, !dealt && 'fresh') === 1) {
+            runOnJS(learnSwipe)(-way * axis)
+            runOnJS(handlePickCard)(way)
+          } else if (way && !dealDrag.get()) runOnJS(goPrevious)()
+          else if (deckPeekSV.get() || dealDrag.get()) {
             pickBusy.set(true)
             const endPeek = () => {
               'worklet'
               deckPeekSV.set(false)
+              dealDrag.set(false)
               pickBusy.set(false)
               runOnJS(setDeckPeek)(false)
             }
@@ -1683,7 +1730,12 @@ export const UnifiedPlayer = ({
           else runOnJS(nudgePick)()
           return
         }
-        cardFlip.set(withTiming(1, {duration: 150}))
+        cardFlip.set(
+          withTiming(1, {duration: 150}, (finished) => {
+            'worklet'
+            if (finished) turnInWay.set(0)
+          })
+        )
         dragX.set(withTiming(0, {duration: 150}))
         backIn.set(withTiming(0, {duration: 150}))
       })
@@ -1695,8 +1747,11 @@ export const UnifiedPlayer = ({
     pickOffscreen,
     backIn,
     deckPeekSV,
+    dealDrag,
     slidesPickSV,
     hasSeenNextSV,
+    flipsPick,
+    turnInWay,
     dragX,
     cardFlip,
     swipeAwayPick,
@@ -1863,6 +1918,7 @@ export const UnifiedPlayer = ({
 
   const backShowsNextStyle = useAnimatedStyle(() => ({opacity: turnInWay.get() === 1 ? 1 : 0}))
   const backShowsPrevStyle = useAnimatedStyle(() => ({opacity: turnInWay.get() === -1 ? 1 : 0}))
+  const frontShowsDealStyle = useAnimatedStyle(() => ({opacity: dealDrag.get() ? 1 : 0}))
 
   const pickPrevCardStyle = useAnimatedStyle(() => {
     const tx = -pickOffscreen * (1 - backIn.get())
@@ -1945,6 +2001,8 @@ export const UnifiedPlayer = ({
   )
   const underFaceId = heldUnder !== undefined ? heldUnder : hasSeenNext ? nextQuestionId : null
   const prevFaceId = phase === 'card' ? (heldPrev ?? prevQuestionId) : undefined
+  // Unmounts in the deal's own commit, where the face under it takes the same Question.
+  const dealFaceId = phase === 'pick' ? (dealt ? nextQuestionId : questionId) : undefined
 
   // Both stages stay mounted in Pick a Card and swap visibility, so neither's Card texture decodes on screen.
   const morphHidden = isPick && !isMorphing
@@ -2269,6 +2327,15 @@ export const UnifiedPlayer = ({
                                 />
                               </View>
                               <CardEdge />
+                              {flipsPick && dealFaceId ? (
+                                <Animated.View
+                                  accessibilityElementsHidden
+                                  importantForAccessibility="no-hide-descendants"
+                                  style={[StyleSheet.absoluteFill, frontShowsDealStyle]}
+                                >
+                                  {seenFace(dealFaceId)}
+                                </Animated.View>
+                              ) : null}
                             </Animated.View>
                           </Animated.View>
 
@@ -2348,6 +2415,7 @@ export const UnifiedPlayer = ({
               {copy('play.tapOrSwipe')}
             </Text>
             <PlayerBar
+              axis={axis}
               shareDisabled={!onCard || !text}
               previousDisabled={isPick && phase === 'pick' ? !dealt : isAtFirst}
               onPrevious={goPrevious}
@@ -2372,6 +2440,7 @@ export const UnifiedPlayer = ({
 
         <SettingsModal
           visible={settingsModalOpen}
+          startPage="gameplay"
           onClose={handleSettingsClose}
           onGone={applySheetChanges}
           deckSlug={deckSlug}

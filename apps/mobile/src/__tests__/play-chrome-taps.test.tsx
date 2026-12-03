@@ -1,4 +1,5 @@
 import React from 'react'
+import {Ionicons} from '@expo/vector-icons'
 import {act, fireEvent, render, screen} from '@testing-library/react-native'
 import {Dimensions, StyleSheet} from 'react-native'
 import {GestureHandlerRootView, State} from 'react-native-gesture-handler'
@@ -83,6 +84,8 @@ import type {GameId} from '@whocards/decks'
 import type {Capture} from '../lib/capture-link'
 import {UnifiedPlayer} from '../components/unified-player'
 import {setUiLanguage, translate} from '../lib/i18n'
+import {holdPan} from '../test-utils/hold-pan'
+import {resolvedStyle} from '../test-utils/resolved-style'
 
 const TEXTS = ['What made you smile today?', 'Who taught you to ride a bike?', 'Where next?']
 
@@ -364,6 +367,48 @@ describe('a picked swipe direction', () => {
   })
 })
 
+// The side of the bar Next sits on, and the way its chevron points.
+const barNext = () => {
+  const next = screen.getByLabelText(translate('a11y.nextQuestion'), {includeHiddenElements: true})
+  let row = next.parent
+  while (row && !String(resolvedStyle(row).flexDirection).startsWith('row')) row = row.parent
+  const glyph = next.queryAll(
+    (n) => StyleSheet.flatten(n.props.style)?.fontFamily === 'ionicons'
+  )[0]
+  return {
+    side: row && resolvedStyle(row).flexDirection === 'row' ? 'right' : 'left',
+    points:
+      [glyph?.props.children].flat()[0] ===
+      String.fromCodePoint(Number(Ionicons.glyphMap['chevron-forward']))
+        ? 'right'
+        : 'left',
+  }
+}
+
+describe('the bar follows the swipe direction', () => {
+  afterEach(() => setUiLanguage('en'))
+
+  it.each([
+    ['en', undefined, 'right'],
+    ['en', 'right', 'left'],
+    ['he', undefined, 'left'],
+    ['he', 'left', 'right'],
+  ] as const)('%s with %s picked: Next sits and points %s', async (language, picked, side) => {
+    mockSwipe = picked
+    setUiLanguage(language)
+    await renderPlayer('wh')
+    expect(barNext()).toEqual({side, points: side})
+  })
+
+  it('English, nothing picked: a first swipe right moves Next to the left', async () => {
+    await renderPlayer('wh')
+    await swipe('question-pan', 200)
+    await act(() => jest.advanceTimersByTime(1000))
+    expect(shown()).toBe(TEXTS[1])
+    expect(barNext()).toEqual({side: 'left', points: 'left'})
+  })
+})
+
 describe('Flip between seen Cards', () => {
   beforeEach(() => {
     mockCardAnimation = 'flip'
@@ -390,6 +435,61 @@ describe('Flip between seen Cards', () => {
       expect(Math.abs(faceTurn(incoming))).toBe(90)
     }
   )
+
+  it.each([
+    ['Back to a seen Card', [-80, -80], 150, 0],
+    ['Next to a seen Card', [-80, -80, 80], -150, 1],
+  ] as const)(
+    '%s: a drag past edge-on turns the incoming face in with the finger, as Full view does',
+    async (_move, before, dx, landsOn) => {
+      await renderPlayer('pick')
+      for (const x of before) await swipe('card-pan', x)
+      mockHeld = []
+      await swipe('card-pan', dx)
+      const incoming = TEXTS[landsOn]
+      expect(Math.abs(faceTurn(incoming))).toBeLessThan(90)
+      expect(Math.abs(await step(() => faceTurn(incoming)))).toBe(0)
+      await step(() => undefined)
+      expect(shown()).toBe(incoming)
+    }
+  )
+  it.each([
+    ['Back to a seen Card', [-80, -80], 150, 0],
+    ['Next to a seen Card', [-80, -80, 80], -150, 1],
+  ] as const)(
+    '%s: mid-drag, finger down past halfway, the incoming face is already turning in',
+    async (_move, before, dx, landsOn) => {
+      await renderPlayer('pick')
+      for (const x of before) await swipe('card-pan', x)
+      await holdPan('card-pan', dx)
+      expect(Math.abs(faceTurn(TEXTS[landsOn]))).toBeLessThan(90)
+    }
+  )
+})
+
+describe('Flip on the face-down Deck', () => {
+  it('a Next drag turns the top Card up with the finger, the dealt Question on its face', async () => {
+    mockCardAnimation = 'flip'
+    await renderPlayer('pick')
+    await swipe('card-pan', -80)
+    expect(screen.getByLabelText(translate('a11y.pickACard'))).toBeTruthy()
+    mockHeld = []
+    await swipe('card-pan', -150)
+    // Face-on is -360: the release goes on from where the finger left the Card, past edge-on.
+    expect(cardFace()).toBeLessThan(-270)
+    expect(cardFace()).toBeGreaterThan(-360)
+    expect(await step(cardFace)).toBe(-360)
+    expect(shown()).toBe(TEXTS[1])
+  })
+
+  it('mid-drag, finger down, the top Card is already turning up with the finger', async () => {
+    mockCardAnimation = 'flip'
+    await renderPlayer('pick')
+    await swipe('card-pan', -80)
+    await holdPan('card-pan', -150)
+    expect(cardFace()).toBeLessThan(-270)
+    expect(cardFace()).toBeGreaterThan(-360)
+  })
 })
 
 describe('a capture link', () => {
