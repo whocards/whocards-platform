@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Fails when this checkout's native fingerprint differs from the last binary's (latest v* tag, or the
-// ref given): such a change can't ship over the air. Usage: pnpm mobile:fingerprint [ref]
+// Fails when this checkout's native fingerprint differs from the ref's (default: the latest v* tag, the
+// last binary): such a change can't ship over the air. Usage: pnpm mobile:fingerprint [ref]
 
 import {execFileSync} from 'node:child_process'
 import {mkdtempSync, rmSync} from 'node:fs'
@@ -31,10 +31,20 @@ export function diffSources(before, after) {
 const git = (...args) => execFileSync('git', args, {encoding: 'utf8'}).trim()
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const ref = process.argv[2] ?? git('describe', '--tags', '--abbrev=0', '--match', 'v*', 'HEAD')
+  let ref = process.argv[2]
+  if (!ref) {
+    try {
+      ref = git('describe', '--tags', '--abbrev=0', '--match', 'v*', 'HEAD')
+    } catch {
+      console.error('no v* tag reachable from HEAD (fetch tags, or pass a ref)')
+      process.exit(1)
+    }
+  }
   const dir = mkdtempSync(path.join(tmpdir(), 'fingerprint-'))
+  let added = false
   try {
     git('worktree', 'add', '--detach', dir, ref)
+    added = true
     execFileSync(
       'pnpm',
       ['install', '--frozen-lockfile', '--ignore-scripts', '--filter', 'mobile...'],
@@ -59,7 +69,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exitCode = 1
     }
   } finally {
-    git('worktree', 'remove', '--force', dir)
+    if (added) git('worktree', 'remove', '--force', dir)
     rmSync(dir, {recursive: true, force: true})
   }
 }

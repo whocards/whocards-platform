@@ -96,8 +96,8 @@ jobs:
               - 'scripts/release/ota.mjs'
               - '.github/workflows/ci.yml'
 
-  # Red when the PR's native fingerprint differs from the last binary's (latest v* tag): it can't ship
-  # as an OTA. Not required, so an intentional native change still merges, and ships with `pnpm release`.
+  # Red when the PR changes the native fingerprint against its base: it can't ship as an OTA. Not
+  # required, so an intentional native change still merges, and ships with `pnpm release`.
   native-fingerprint:
     name: Native fingerprint
     needs: changes
@@ -121,8 +121,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts --filter 'mobile...'
 
-      - name: Compare with the last binary
-        run: node scripts/release/fingerprint-check.mjs
+      # HEAD is the PR's merge commit, so HEAD^1 is its base: red only for this PR's own native change.
+      - name: Compare with the base branch
+        run: node scripts/release/fingerprint-check.mjs HEAD^1
 
   # Playwright: static site (tests/e2e) against the built dist, and the SSR
   # routes (/play, /api/trpc) against `astro dev` (tests/e2e-ssr). Skipped on
