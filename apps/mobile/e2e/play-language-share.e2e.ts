@@ -11,7 +11,6 @@ import {
   row,
   pickView,
   revealControls,
-  settingsSheet,
   startPlay,
   swipeCard,
   t,
@@ -33,9 +32,11 @@ test('Play in Hebrew, swipe both ways, open Settings mid-play, and share', async
   await swipeCard(screen, 'next')
   await swipeCard(screen, 'back')
 
-  // The player's gear shows the same sheet, Gameplay included.
+  // The player's gear opens the sheet on its Gameplay page, Settings one Back away.
   await revealControls(screen)
-  await tapUntil(button(screen, t('a11y.openSettings')), settingsSheet(screen))
+  const back = button(screen, t('settings.backToSettings'))
+  await tapUntil(button(screen, t('a11y.openSettings')), back)
+  await tapUntil(back, row(screen, t('settings.language')))
   await expectRowValue(screen, t('settings.language'), languageName('he'))
   await expect(row(screen, t('settings.gameplay'))).toBeVisible()
   await closeSettings(screen)
