@@ -427,6 +427,7 @@ export default function LandingScreen() {
                       style={{
                         width: LOGO_WIDTH,
                         height: LOGO_HEIGHT,
+                        // oxlint-disable-next-line whocards/no-physical-sides -- undoes the clip's physical `left` so the logo stays put
                         marginLeft: -CARDS_CLIP_LEFT,
                       }}
                     />

@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "import", "unicorn", "oxc", "node", "react", "jsx-a11y", "vitest"],
+  "jsPlugins": ["./apps/mobile/scripts/oxlint-physical-sides.mjs"],
   "categories": {
     "correctness": "error",
     "suspicious": "warn"
@@ -87,6 +88,18 @@
       "rules": {
         "react/capitalized-calls": "off",
         "react/style-prop-object": "off"
+      }
+    },
+    {
+      "files": ["apps/mobile/src/**"],
+      "rules": {
+        "whocards/no-physical-sides": "error"
+      }
+    },
+    {
+      "files": ["apps/mobile/src/**/*.test.*", "apps/mobile/src/test-utils/**"],
+      "rules": {
+        "whocards/no-physical-sides": "off"
       }
     },
     {

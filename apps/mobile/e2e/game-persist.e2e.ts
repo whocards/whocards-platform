@@ -13,8 +13,13 @@ import {
   t,
 } from './support'
 
-test('The chosen Game survives a relaunch, in Settings and in the player', async (fixtures) => {
-  const {screen} = fixtures
+test('The chosen Game survives a relaunch, in Settings and in the player', async ({
+  app,
+  device,
+  platform,
+  screen,
+}) => {
+  const fixtures = {app, device, platform, screen}
   await launchClean(fixtures)
   await pickView(screen, 'Full')
 

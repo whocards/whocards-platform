@@ -7,8 +7,8 @@ import {button, launchClean, openQuestion, Q1, revealControls, tapUntil} from '.
 test(
   "Share puts the question's web link on Android's share sheet",
   {platforms: ['android']},
-  async (fixtures) => {
-    const {screen} = fixtures
+  async ({app, device, platform, screen}) => {
+    const fixtures = {app, device, platform, screen}
     await launchClean(fixtures)
     await openQuestion(fixtures, 1)
     await expect(screen.getByText(Q1)).toBeVisible({timeout: 30_000})
