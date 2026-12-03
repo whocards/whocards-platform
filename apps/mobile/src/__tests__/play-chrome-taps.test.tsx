@@ -84,6 +84,7 @@ import type {GameId} from '@whocards/decks'
 import type {Capture} from '../lib/capture-link'
 import {UnifiedPlayer} from '../components/unified-player'
 import {setUiLanguage, translate} from '../lib/i18n'
+import {holdPan} from '../test-utils/hold-pan'
 import {resolvedStyle} from '../test-utils/resolved-style'
 
 const TEXTS = ['What made you smile today?', 'Who taught you to ride a bike?', 'Where next?']
@@ -452,6 +453,18 @@ describe('Flip between seen Cards', () => {
       expect(shown()).toBe(incoming)
     }
   )
+  it.each([
+    ['Back to a seen Card', [-80, -80], 150, 0],
+    ['Next to a seen Card', [-80, -80, 80], -150, 1],
+  ] as const)(
+    '%s: mid-drag, finger down past halfway, the incoming face is already turning in',
+    async (_move, before, dx, landsOn) => {
+      await renderPlayer('pick')
+      for (const x of before) await swipe('card-pan', x)
+      await holdPan('card-pan', dx)
+      expect(Math.abs(faceTurn(TEXTS[landsOn]))).toBeLessThan(90)
+    }
+  )
 })
 
 describe('Flip on the face-down Deck', () => {
@@ -467,6 +480,15 @@ describe('Flip on the face-down Deck', () => {
     expect(cardFace()).toBeGreaterThan(-360)
     expect(await step(cardFace)).toBe(-360)
     expect(shown()).toBe(TEXTS[1])
+  })
+
+  it('mid-drag, finger down, the top Card is already turning up with the finger', async () => {
+    mockCardAnimation = 'flip'
+    await renderPlayer('pick')
+    await swipe('card-pan', -80)
+    await holdPan('card-pan', -150)
+    expect(cardFace()).toBeLessThan(-270)
+    expect(cardFace()).toBeGreaterThan(-360)
   })
 })
 
