@@ -1,6 +1,7 @@
 // The app isn't forced RTL: Hebrew mirrors through `direction`, which flips start/end but never left/right.
-const KEY = /^(margin|padding)(Left|Right)$|^border(Left|Right)/
-const CLASS = /^-?(ml|mr|pl|pr)-(\d|px|auto|\[)|^border-[lr](-|$)/
+// shortcut: regex on literals, so `pl-${n}` and computed keys slip through; upgrade if one ships.
+const KEY = /^(margin|padding)(Left|Right)$|^border(Top|Bottom)?(Left|Right)/
+const CLASS = /^-?(ml|mr|pl|pr)-(\d|px|auto|\[)|^border-[lr](-|$)|^rounded-(l|r|tl|tr|bl|br)(-|$)/
 
 const physicalClasses = (text) =>
   text.split(/\s+/).filter((token) => CLASS.test(token.slice(token.lastIndexOf(':') + 1)))
