@@ -69,6 +69,7 @@ import {EVENTS, track} from '@whocards/observability/events'
 import {UnifiedPlayer} from '../components/unified-player'
 import {selection} from '../lib/haptics'
 import {setUiLanguage, translate} from '../lib/i18n'
+import {holdPan} from '@/test-utils/hold-pan'
 import {resolvedStyle} from '@/test-utils/resolved-style'
 
 const TEXTS = ['What made you smile today?', 'Who taught you to ride a bike?', 'Where next?']
@@ -93,17 +94,14 @@ const renderPlayer = async (initialGame: GameId, startId?: string) => {
 const shown = () => TEXTS.find((text) => screen.queryByText(text))
 const onDeck = () => screen.queryByLabelText(translate('a11y.pickACard')) !== null
 
-const drag = (testId: string, translationX: number, release = true) =>
-  act(() =>
+const swipe = async (testId: string, translationX: number) => {
+  await act(() =>
     fireGestureHandler(getByGestureTestId(testId), [
       {state: State.BEGAN},
       {state: State.ACTIVE, translationX},
-      ...(release ? [{state: State.END, translationX}] : []),
+      {state: State.END, translationX},
     ])
   )
-
-const swipe = async (testId: string, translationX: number) => {
-  await drag(testId, translationX)
   await act(() => jest.advanceTimersByTime(50))
 }
 
@@ -183,23 +181,22 @@ describe.each([
   describe.each(['slide', 'flip'] as const)('%s', (animation) => {
     beforeEach(() => mockCardAnimation.mockResolvedValue(animation))
 
-    it('Full screen: Back on a fresh first Question goes forward the finger’s way; on the second it goes back', async () => {
+    it('Full screen: Back on the first Question, nothing seen ahead, nudges the finger’s way and stays', async () => {
       await renderPlayer('wh', 'q1')
+      jest.mocked(selection).mockClear()
       mockHolding = true
       await swipe('question-pan', backX)
       expect(fullViewSide(TEXTS[0])).toBe(fingerSide)
+      expect(selection).toHaveBeenCalledTimes(1)
       await finishHeld()
-      expect(shown()).toBe(TEXTS[1])
-      await swipe('question-pan', backX)
-      expect(fullViewSide(TEXTS[1])).toBe(fingerSide)
-      await finishHeld()
+      expect(mockHeld).toHaveLength(0)
       expect(shown()).toBe(TEXTS[0])
     })
 
-    it('Full screen: a Back drag on the first Question brings in the next one', async () => {
+    it('Full screen: a Back drag on the first Question brings in nothing', async () => {
       await renderPlayer('wh', 'q1')
-      await drag('question-pan', backX / 2, false)
-      expect(screen.queryByText(TEXTS[1])).toBeTruthy()
+      await holdPan('question-pan', backX / 2)
+      expect(screen.queryByText(TEXTS[1])).toBeNull()
     })
 
     it('Full screen: a fast second Back swipe that lands on the first Question, the second seen, nudges and stays', async () => {
@@ -233,18 +230,6 @@ describe.each([
       expect(shown()).toBe(TEXTS[1])
     })
 
-    it('Full screen: fast Back swipes from the first Question go forward, then back', async () => {
-      await renderPlayer('wh', 'q1')
-      mockHolding = true
-      await swipe('question-pan', backX)
-      await swipe('question-pan', backX)
-      await finishHeld()
-      // Now on the second Question, going back.
-      expect(fullViewSide(TEXTS[1])).toBe(fingerSide)
-      await finishHeld()
-      expect(shown()).toBe(TEXTS[0])
-    })
-
     it('Full screen: a fast second tap on the bar’s Back stops at the first Question', async () => {
       await renderPlayer('wh', 'q2')
       mockHolding = true
@@ -257,19 +242,20 @@ describe.each([
       expect(mockHeld).toHaveLength(0)
     })
 
-    it('Card: Back on a fresh first Card puts it down the finger’s way; on the second it brings the first back', async () => {
-      await renderPlayer('pick', 'q1')
-      mockHolding = true
-      await swipe('card-pan', backX)
-      expect(cardSide(TEXTS[0], animation === 'slide' ? 'slide' : 'turn-down')).toBe(fingerSide)
-      await finishHeld()
-      mockHolding = false
-      expect(onDeck()).toBe(true)
+    it('Card: Back on the first dealt Card, nothing seen ahead, nudges the finger’s way and keeps its Question', async () => {
+      await renderPlayer('pick')
       await fireEvent.press(screen.getByLabelText(translate('a11y.pickACard')))
       await act(() => jest.advanceTimersByTime(50))
-      expect(shown()).toBe(TEXTS[1])
+      const dealt = shown()!
+      jest.mocked(selection).mockClear()
+      mockHolding = true
       await swipe('card-pan', backX)
-      expect(shown()).toBe(TEXTS[0])
+      expect(cardSide(dealt, animation === 'slide' ? 'slide' : 'turn-down')).toBe(fingerSide)
+      expect(selection).toHaveBeenCalledTimes(1)
+      await finishHeld()
+      expect(mockHeld).toHaveLength(0)
+      expect(onDeck()).toBe(false)
+      expect(shown()).toBe(dealt)
     })
 
     it('Card: Back on the first Card with the second seen nudges the finger’s way, then Next still works', async () => {
@@ -373,13 +359,22 @@ describe.each([
       expect(onDeck()).toBe(true)
     })
 
-    it('a stored pick is never overwritten by an opposite first swipe', async () => {
+    it(`Card: once a first swipe ${side} on the Deck deals and teaches Next, Back on that Card stops`, async () => {
+      await renderPlayer('pick')
+      await swipe('card-pan', x)
+      const dealt = shown()!
+      await swipe('card-pan', -x)
+      expect(onDeck()).toBe(false)
+      expect(shown()).toBe(dealt)
+    })
+
+    it('a stored pick is never overwritten by an opposite first swipe, which stops at Back', async () => {
       mockStoredSwipe = side === 'right' ? 'left' : 'right'
       await renderPlayer('wh', 'q1')
       await swipe('question-pan', x)
-      expect(shown()).toBe(TEXTS[1])
-      await swipe('question-pan', x)
       expect(shown()).toBe(TEXTS[0])
+      await swipe('question-pan', -x)
+      expect(shown()).toBe(TEXTS[1])
       expect(mockSetSwipe).not.toHaveBeenCalled()
     })
 

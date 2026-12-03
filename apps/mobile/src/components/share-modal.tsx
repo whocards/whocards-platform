@@ -24,7 +24,7 @@ import {useIsDark} from '@/lib/color-scheme'
 import {useT, useUiLanguage} from '@/lib/i18n'
 import {downloadAndShareImage} from '@/lib/share-image'
 import {ASKER_NAME_MAX, buildAskMessage, buildAskUrl} from '@/lib/share-url'
-import {SHEET_PADDING, sheetTheme} from '@/lib/sheet-theme'
+import {SHEET_DIVIDER, SHEET_PADDING, sheetTheme} from '@/lib/sheet-theme'
 
 // Caps the rows at this fraction of the window; they only scroll under max Dynamic Type or in landscape.
 const SHEET_MAX_HEIGHT_RATIO = 0.8
@@ -300,7 +300,7 @@ export const ShareModal = ({
             const disabled = pending !== null && !isPending
             // The Settings sheet's dividers: a line under every row but the last.
             // Fixed h-14 keeps the row height identical when "Ask someone" swaps to the input + Send pill.
-            const divider = `border-gray-lighter dark:border-white/10 h-14 ${index < rows.length - 1 ? 'border-b' : ''}`
+            const divider = `${SHEET_DIVIDER} h-14 ${index < rows.length - 1 ? 'border-b' : ''}`
             if (row.format === 'ask' && askOpen) {
               return (
                 <View

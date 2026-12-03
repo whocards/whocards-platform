@@ -58,7 +58,7 @@ import {getStoredSwipeDirection, setStoredSwipeDirection} from '@/lib/swipe-dire
 import {NATIVE_LANGUAGE_NAMES, setUiLanguage, useT, useUiLanguage} from '@/lib/i18n'
 import type {MessageKey} from '@/lib/i18n'
 import {MOTION_DURATION, motionDuration} from '@/lib/motion'
-import {SHEET_PADDING, sheetTheme} from '@/lib/sheet-theme'
+import {SHEET_DIVIDER, SHEET_PADDING, sheetTheme} from '@/lib/sheet-theme'
 import {getStoredTabletopMode, setStoredTabletopMode} from '@/lib/tabletop-store'
 import type {ThemeSetting} from '@/lib/theme-store'
 import {useStageDimensions} from '@/components/side-safe-area'
@@ -127,6 +127,8 @@ type SettingsModalProps = {
   onSelectLanguage?: (language: string) => void
   /** Window x of the edges the rows line up with (the Card's, in Card view); the sheet's own otherwise. */
   alignTo?: {left: number; right: number}
+  /** The page the sheet opens on, over Settings; Back still reaches Settings. */
+  startPage?: Screen
 }
 
 /** Where the rows' visible left and right edges sit, in points from the window's edges. */
@@ -221,7 +223,7 @@ const Row = ({
   const labelFont = labelLanguage && {fontFamily: questionFontFamily(labelLanguage)}
   return (
     <View
-      className={`border-gray-lighter dark:border-white/10 min-h-14 flex-row items-center justify-between gap-3 py-2 ${
+      className={`${SHEET_DIVIDER} min-h-14 flex-row items-center justify-between gap-3 py-2 ${
         last ? '' : 'border-b'
       }`}
       style={edges.row}
@@ -481,6 +483,7 @@ export const SettingsModal = ({
   currentLanguage,
   onSelectLanguage,
   alignTo,
+  startPage,
 }: SettingsModalProps) => {
   const isDark = useIsDark()
   const reduceMotion = useReducedMotion()
@@ -501,12 +504,15 @@ export const SettingsModal = ({
         )
       : windowHeight * SHEET_MAX_HEIGHT_RATIO
   // Pages pushed over Settings the way iOS Settings does; the one Back left stays rendered to slide out.
-  const [stack, setStack] = useState<Screen[]>(['settings'])
-  const [depth, setDepth] = useState(0)
+  // The start page opens already slid in, over Settings, with no slide.
+  const startDepth = startPage ? 1 : 0
+  const startStack: Screen[] = startPage ? ['settings', startPage] : ['settings']
+  const [stack, setStack] = useState(startStack)
+  const [depth, setDepth] = useState(startDepth)
   // A page takes touches only once it has slid in, or a quick second tap on Gameplay flips the switch sliding in under it.
-  const [settledDepth, setSettledDepth] = useState<number | null>(0)
+  const [settledDepth, setSettledDepth] = useState<number | null>(startDepth)
   const [pageWidth, setPageWidth] = useState(windowWidth)
-  const pageX = useSharedValue(0)
+  const pageX = useSharedValue(startDepth)
   const slideTo = (next: number) => {
     setDepth(next)
     setSettledDepth(null)
@@ -537,11 +543,11 @@ export const SettingsModal = ({
   }
   useEffect(() => {
     if (!visible) return
-    setStack(['settings'])
-    setDepth(0)
-    setSettledDepth(0)
-    pageX.set(0)
-  }, [visible, pageX])
+    setStack(startPage ? ['settings', startPage] : ['settings'])
+    setDepth(startDepth)
+    setSettledDepth(startDepth)
+    pageX.set(startDepth)
+  }, [visible, pageX, startPage, startDepth])
   const pagerStyle = useAnimatedStyle(() => {
     const x = pageX.get()
     const from = pageHeights[Math.floor(x)]
@@ -745,7 +751,7 @@ export const SettingsModal = ({
             mutedColor={mutedColor}
           />
         ) : null}
-        <View className="border-gray-lighter dark:border-white/10 min-h-14 items-center justify-center border-t">
+        <View className={`${SHEET_DIVIDER} min-h-14 items-center justify-center border-t`}>
           <Pressable
             onPress={() => void Linking.openURL(buildFeedbackUrl()).catch(() => {})}
             accessibilityRole="link"
