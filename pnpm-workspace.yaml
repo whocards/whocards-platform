@@ -26,7 +26,6 @@ catalog:
   # oxlint-tsgolint's paired version (see root package.json).
   typescript: 7.0.2
   vitest: ^5.1.2
-  tsup: ^8.5.1
 
   # env validation (Standard Schema based — see each package's keys.ts)
   '@t3-oss/env-core': ^0.13.11
