@@ -18,8 +18,13 @@ import {
   tapUntil,
 } from './support'
 
-test('Play in Hebrew, swipe both ways, open Settings mid-play, and share', async (fixtures) => {
-  const {screen} = fixtures
+test('Play in Hebrew, swipe both ways, open Settings mid-play, and share', async ({
+  app,
+  device,
+  platform,
+  screen,
+}) => {
+  const fixtures = {app, device, platform, screen}
   await launchClean(fixtures)
   await pickView(screen, 'Full')
   await pickLanguage(screen, 'he')

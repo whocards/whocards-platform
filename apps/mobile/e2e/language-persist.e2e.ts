@@ -3,8 +3,8 @@ import {expect} from 'e2e'
 
 import {launchClean, openQuestion, pickLanguage, Q1, Q1_HE} from './support'
 
-test('A chosen language survives a relaunch', async (fixtures) => {
-  const {screen} = fixtures
+test('A chosen language survives a relaunch', async ({app, device, platform, screen}) => {
+  const fixtures = {app, device, platform, screen}
   await launchClean(fixtures)
   await pickLanguage(screen, 'he')
 
