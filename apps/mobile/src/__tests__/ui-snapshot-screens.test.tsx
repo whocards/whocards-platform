@@ -51,10 +51,6 @@ jest.setTimeout(30_000)
 /** The `useLocalSearchParams` the player reads; set per test before rendering. */
 let mockParams: Record<string, string> = {}
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@/test-utils/async-storage-mock')
-)
-
 // The installed react-native-css safe-area adapter reexports the platform
 // SafeAreaView; it provides insets but does not make that primitive CSS-aware.
 // Use the raw native View here so this test exercises the same styling boundary

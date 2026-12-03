@@ -5,10 +5,6 @@
  * the MAX_QUEUE trim, and corrupt-storage recovery.
  */
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@/test-utils/async-storage-mock')
-)
-
 jest.mock('@whocards/observability', () => ({
   logWarn: jest.fn(),
 }))

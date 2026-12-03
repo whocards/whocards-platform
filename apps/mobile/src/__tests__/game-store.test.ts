@@ -8,10 +8,6 @@
  * two would talk to different mock instances.
  */
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@/test-utils/async-storage-mock')
-)
-
 import type AsyncStorageDefault from '@react-native-async-storage/async-storage'
 import type * as GameStoreModule from '../lib/game-store'
 

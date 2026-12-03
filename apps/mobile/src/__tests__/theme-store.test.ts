@@ -10,10 +10,6 @@
  * different mock instances. Mirrors game-store.test.ts.
  */
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@/test-utils/async-storage-mock')
-)
-
 import type AsyncStorageDefault from '@react-native-async-storage/async-storage'
 import type * as ThemeStoreModule from '../lib/theme-store'
 

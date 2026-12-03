@@ -10,10 +10,6 @@
  * AsyncStorage mock instances after a module reset.
  */
 
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@/test-utils/async-storage-mock')
-)
-
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   getStoredLanguage,

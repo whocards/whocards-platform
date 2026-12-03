@@ -22,9 +22,6 @@
  * ever persisted) is exercised by the first test in the file, before any
  * `setStoredTheme` call has run.
  */
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@/test-utils/async-storage-mock')
-)
 
 import {act, renderHook, waitFor} from '@testing-library/react-native'
 

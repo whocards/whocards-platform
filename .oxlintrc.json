@@ -46,7 +46,6 @@
         "**/*.config.*",
         "**/*.test.ts",
         "**/*.test.tsx",
-        "**/test-utils/**",
         "**/e2e/**",
         "**/e2e-ssr/**",
         "**/tests/**",
@@ -57,10 +56,13 @@
         "no-unsafe-finally": "off",
         "import/no-unassigned-import": "off",
         "node/no-process-env": "off",
-        "typescript/no-non-null-assertion": "off",
-        // expect(mock.method) reads jest mocks, not real methods.
-        "typescript/unbound-method": "off"
+        "typescript/no-non-null-assertion": "off"
       }
+    },
+    {
+      // expect(mock.method) reads a jest mock, not a real method.
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/test-utils/**"],
+      "rules": {"typescript/unbound-method": "off"}
     },
     {
       // Netlify functions run outside the app: default export required, only process.env, console logging.

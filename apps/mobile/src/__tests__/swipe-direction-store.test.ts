@@ -1,7 +1,4 @@
 // Fresh module registry per test so the cache starts cold, with AsyncStorage required from the same registry (see tabletop-store.test.ts).
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@/test-utils/async-storage-mock')
-)
 
 import type AsyncStorageDefault from '@react-native-async-storage/async-storage'
 import type * as SwipeDirectionStoreModule from '../lib/swipe-direction-store'
