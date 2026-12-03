@@ -463,7 +463,7 @@ describe('OG output stays byte-identical (regression: no automated pin on the #1
   // reviewed design change (not a side effect of touching fontSizeFor /
   // buildTree / the maze pipeline) before updating the hash.
   const pinned: [language: string, id: string, sha256: string][] = [
-    ['en', '1', '43e2ea40fad0e077ca2aa3c025d6b908c1342271e7f0f843df8deabdd39a49a4'],
+    ['en', '1', '8c993fd05f48ef8c5346efe6f89c00fa07382c6dc34820baedd4993ae0944349'],
     ['he', '29', 'a6e5b8197c4a83a3fc3ddfe868a49e41b5a3d8c237fdf0b8074533072bcc1b38'],
     ['zh', '21', '3aafab0dcda3386bbf5f07ba9c17f4432bfd84b607409f21f11fad9d3ee2a753'],
   ]

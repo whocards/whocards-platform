@@ -198,7 +198,7 @@ def is_rtl(text: str) -> bool:
 
 
 SYSTEM = Path('/System/Library/Fonts')
-LATIN = [(FONTS / 'golos-text.ttf', 0), (SYSTEM / 'SFNS.ttf', 0)]  # golos-text has no ą ć ę ś ź ż (pl) or ă ș ț (ro)
+LATIN = [(FONTS / 'golos-text.ttf', 0), (SYSTEM / 'SFNS.ttf', 0)]
 CANDIDATES: dict[str, list[tuple[Path, int]]] = {
     'he': [(FONTS / 'noto-sans-hebrew.ttf', 0), (SYSTEM / 'Supplemental' / 'Arial Unicode.ttf', 0)],
     'jp': [(FONTS / 'noto-sans-japanese.ttf', 0), (SYSTEM / 'ヒラギノ角ゴシック W3.ttc', 0)],
