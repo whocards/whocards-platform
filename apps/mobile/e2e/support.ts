@@ -189,7 +189,9 @@ export async function closeSettings(screen: Screen) {
       const first = await settingsSheet(screen).boundingBox()
       if (first) await settled(screen.tapAt({x: first.x + first.width / 2, y: first.y / 4}))
     }
-    if (await settled(settingsSheet(screen).waitFor({state: 'hidden', timeout: 3_000}))) return
+    // Android's scrim outlives the rows by up to a second, and until it goes the Question's text reads as the whole window.
+    if (await settled(settingsSheet(screen).waitFor({state: 'hidden', timeout: 3_000})))
+      return expect(scrim).toBeHidden()
   }
   await expect(settingsSheet(screen)).toBeHidden()
 }
