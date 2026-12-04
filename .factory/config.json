@@ -1,6 +1,6 @@
 {
-  "$schema": "https://gist.githubusercontent.com/acharlop/231a74058cbcb56fe3dce2d354f4d3a4/raw/v1.json",
-  "configVersion": 1,
+  "$schema": "https://gist.githubusercontent.com/acharlop/231a74058cbcb56fe3dce2d354f4d3a4/raw/v2.json",
+  "configVersion": 2,
   "departments": ["app", "mobile", "website"],
   "steps": {
     "gate": "none",
@@ -10,6 +10,13 @@
     "repo": "whocards/factory-log"
   },
   "modules": {
+    "simlock": {
+      "android": "37.2",
+      "kinds": {"ios": ["iPhone 17 Pro", "iPhone Duo"], "android": ["Pixel 9 Pro XL", "Pixel 9a"]},
+      "baselines": {
+        "whocards-duo": {"platform": "android", "device": "Pixel 9 Pro Fold", "os": "37.2"}
+      }
+    },
     "reviewBots": {
       "bots": {
         "greptile": {
