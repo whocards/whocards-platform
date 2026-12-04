@@ -230,6 +230,12 @@ export function avdOnImage(configIni, image) {
 export function ensureAvd(avd) {
   if (existsSync(avdConfig(avd))) {
     if (avdOnImage(readFileSync(avdConfig(avd), 'utf8'), avd.image)) return
+    const running = emulatorSerial(avd)
+    if (running) {
+      throw new Error(
+        `${avd.displayName} (${running}) runs an old image; shut it down (adb -s ${running} emu kill) and rerun to recreate it on ${avd.image}`
+      )
+    }
     log(`recreating ${avd.displayName} (${avd.name}) on ${avd.image}`)
     run(AVDMANAGER, ['delete', 'avd', '-n', avd.name])
   }
