@@ -2,6 +2,37 @@
 
 Mobile app releases (the `v*` tags that drive `mobile-release.yml`). Only commits that touched the mobile app or shared packages are listed.
 
+## [1.1.2](https://github.com/whocards/whocards-platform/compare/v1.1.0...v1.1.2) (2026-12-04)
+
+### Features
+
+- **mobile:** a test build takes play-link state and keeps the toolbar up ([#501](https://github.com/whocards/whocards-platform/issues/501)) ([105e1b9](https://github.com/whocards/whocards-platform/commit/105e1b9a0a2b582ee2580c24df7ab7f081b604eb))
+- **mobile:** load fonts at runtime; Golos gets Romanian, Polish, Hungarian letters ([#539](https://github.com/whocards/whocards-platform/issues/539)) ([2dd31d7](https://github.com/whocards/whocards-platform/commit/2dd31d70cf2c672fb27744a9aebd179931cb0381))
+- **mobile:** Settings → Gameplay → Next card: swipe left or right, shown as chevrons ([#519](https://github.com/whocards/whocards-platform/issues/519)) ([960e7ad](https://github.com/whocards/whocards-platform/commit/960e7ada06458e0419dca07d03e4c38bb213a71f))
+- **website:** every form emails Avi's intake inbox (INTAKE_EMAIL) ([#513](https://github.com/whocards/whocards-platform/issues/513)) ([e6e39bb](https://github.com/whocards/whocards-platform/commit/e6e39bbfec35f2371a80319c2d39e2029a08b254))
+
+### Bug Fixes
+
+- **mobile:** a Game switch's morph commits only if it is still the asked-for Game ([#507](https://github.com/whocards/whocards-platform/issues/507)) ([90cc013](https://github.com/whocards/whocards-platform/commit/90cc013ab73173a180bcc2170932f7c20cefb01f))
+- **mobile:** Android sheet dividers stay 1dp after a theme switch ([#531](https://github.com/whocards/whocards-platform/issues/531)) ([d8a0155](https://github.com/whocards/whocards-platform/commit/d8a0155641b7c0f444ce3110fa6fd9a098349344))
+- **mobile:** Back at the first Card nudges once Cards ahead are seen, instead of swapping between the first two ([#526](https://github.com/whocards/whocards-platform/issues/526)) ([d800897](https://github.com/whocards/whocards-platform/commit/d800897217c2b9c9571e4bead6f97b9df8f73c15))
+- **mobile:** Back on the first Card stops once the swipe direction is known, not only after a Card ahead is seen ([#533](https://github.com/whocards/whocards-platform/issues/533)) ([f0ba1ed](https://github.com/whocards/whocards-platform/commit/f0ba1ed12f6898ca2c24fb0cfb3f9516d35313e0))
+- **mobile:** Card view Flip drag on the face-down Deck turns the top Card up with the finger, the dealt Question on its face ([#530](https://github.com/whocards/whocards-platform/issues/530)) ([850fdaf](https://github.com/whocards/whocards-platform/commit/850fdafeaa9f3ce8f23aaa95d0f1c9340225b05c))
+- **mobile:** Card view Flip drag to a seen Card turns on past edge-on, the incoming Question with the finger ([#529](https://github.com/whocards/whocards-platform/issues/529)) ([be0587a](https://github.com/whocards/whocards-platform/commit/be0587ab6be61aba68669fbd2f43f1d424355152))
+- **mobile:** first Card, a swipe either way goes forward ([#514](https://github.com/whocards/whocards-platform/issues/514)) ([ba7b07a](https://github.com/whocards/whocards-platform/commit/ba7b07abf606063b3ed38ded6222f1a57cc94abe))
+- **mobile:** Flip between seen Cards turns straight through edge-on, no Deck between halves ([#520](https://github.com/whocards/whocards-platform/issues/520)) ([16ccf30](https://github.com/whocards/whocards-platform/commit/16ccf305cd1ac21be8c61653d3b2f6e9c1de0cc9))
+- **mobile:** Gameplay controls one height with equal segments; a hint under the Gameplay row ([#525](https://github.com/whocards/whocards-platform/issues/525)) ([7fb6a53](https://github.com/whocards/whocards-platform/commit/7fb6a53e96c605201cb860c3a77d9fc81823244f))
+- **mobile:** Hebrew mirrors the player's swipes and toolbar; Flip turns the way the finger goes ([#494](https://github.com/whocards/whocards-platform/issues/494)) ([c680459](https://github.com/whocards/whocards-platform/commit/c680459f1b5af72870ea7ff9429c271a5ea28014))
+- **mobile:** Home's Play and Settings buttons lead with their icon in Hebrew ([#524](https://github.com/whocards/whocards-platform/issues/524)) ([841ea84](https://github.com/whocards/whocards-platform/commit/841ea847ae8050408c963284fd4ffb60ccdee62a))
+- **mobile:** main's native fingerprint matches 1.1.0 again, so the 1.1.1 OTA can ship ([#521](https://github.com/whocards/whocards-platform/issues/521)) ([e653458](https://github.com/whocards/whocards-platform/commit/e653458c10dece123b568715eba143e561245d87))
+- **mobile:** play bar's Back and Next follow the Next card swipe setting, not only the Language ([#532](https://github.com/whocards/whocards-platform/issues/532)) ([bc44534](https://github.com/whocards/whocards-platform/commit/bc445349ac870e7b5977004708a756e52297ed74))
+- **mobile:** player toolbar labels shrink to fit instead of breaking mid-word ([#515](https://github.com/whocards/whocards-platform/issues/515)) ([6e6e21f](https://github.com/whocards/whocards-platform/commit/6e6e21f330f0401e31238e27ba049d296a8dc1b0))
+- **mobile:** Settings opened in play starts on its Gameplay page, Settings one Back away ([#528](https://github.com/whocards/whocards-platform/issues/528)) ([e55b01d](https://github.com/whocards/whocards-platform/commit/e55b01df848ca704a45e1d5c0d845684d6cd6efd))
+- **mobile:** Settings sheet fits between Android's status bar and taskbar, so every Language row takes taps ([#490](https://github.com/whocards/whocards-platform/issues/490)) ([7c421ce](https://github.com/whocards/whocards-platform/commit/7c421ce252cf065a599467811dd50b236cef3a51))
+- **mobile:** Settings sheet reads right to left in Hebrew ([#518](https://github.com/whocards/whocards-platform/issues/518)) ([043dc33](https://github.com/whocards/whocards-platform/commit/043dc335c4fa234db4ce1eaa79909a7feea78b3b))
+- **mobile:** Settings title fades with the page slide instead of switching a frame ahead ([#517](https://github.com/whocards/whocards-platform/issues/517)) ([83f9343](https://github.com/whocards/whocards-platform/commit/83f9343f0dafbd18726f1295ec915a0772f0117a))
+- **mobile:** settled translation fixes, and plural forms for the home count in pl, ro and sr ([#510](https://github.com/whocards/whocards-platform/issues/510)) ([3cbd1b0](https://github.com/whocards/whocards-platform/commit/3cbd1b09823d8a45621730b5584f81ffdb8824c5))
+
 ## [1.1.0](https://github.com/whocards/whocards-platform/compare/v1.0.1...v1.1.0) (2026-11-29)
 
 ### Features
