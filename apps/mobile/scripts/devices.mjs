@@ -22,6 +22,9 @@ import {fileURLToPath} from 'node:url'
 
 export const MOBILE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
+// The Android that simlock leases run too (modules.simlock in .factory/config.json).
+const ANDROID_IMAGE = 'system-images;android-37.2;google_apis_ps16k;arm64-v8a'
+
 export const DEVICES = {
   pro: {
     platform: 'ios',
@@ -40,13 +43,13 @@ export const DEVICES = {
     name: 'WhoCards iPhone Duo',
     type: 'com.apple.CoreSimulator.SimDeviceType.iPhone-Duo',
   },
-  // Google Play phone screenshots (1344×2992, inside Play's 2.3:1 cap); the stock Pixel AVD, reused if present.
+  // Google Play phone screenshots (1344×2992, inside Play's 2.3:1 cap).
   pixel: {
     platform: 'android',
-    name: 'Pixel_9_Pro_XL_API35',
-    displayName: 'Pixel 9 Pro XL API 35',
+    name: 'WhoCards_Pixel_9_Pro_XL',
+    displayName: 'WhoCards Pixel 9 Pro XL',
     hardware: 'pixel_9_pro_xl',
-    image: 'system-images;android-35;google_apis;arm64-v8a',
+    image: ANDROID_IMAGE,
   },
   // Surface Duo images are x86_64-only and don't run on Apple silicon, so a foldable stands in.
   duo: {
@@ -54,7 +57,7 @@ export const DEVICES = {
     name: 'WhoCards_Duo',
     displayName: 'WhoCards Duo',
     hardware: 'pixel_9_pro_fold',
-    image: 'system-images;android-35;google_apis;arm64-v8a',
+    image: ANDROID_IMAGE,
   },
 }
 
@@ -217,9 +220,19 @@ const AVD_HOME =
   path.join(process.env.ANDROID_USER_HOME || path.join(os.homedir(), '.android'), 'avd')
 const avdConfig = (avd) => path.join(AVD_HOME, `${avd.name}.avd`, 'config.ini')
 
-/** The AVD named `avd.name`, created from its system image (installed when missing). */
+/** Whether an AVD's config.ini runs `image`, a system image's sdkmanager package id. */
+export function avdOnImage(configIni, image) {
+  const sysdir = /^image\.sysdir\.1\s*=\s*(.*)$/m.exec(configIni)?.[1].trim().replace(/\/+$/, '')
+  return sysdir === image.split(';').join('/')
+}
+
+/** The AVD named `avd.name` on its system image (installed when missing); one on another image is recreated. */
 export function ensureAvd(avd) {
-  if (existsSync(avdConfig(avd))) return
+  if (existsSync(avdConfig(avd))) {
+    if (avdOnImage(readFileSync(avdConfig(avd), 'utf8'), avd.image)) return
+    log(`recreating ${avd.displayName} (${avd.name}) on ${avd.image}`)
+    run(AVDMANAGER, ['delete', 'avd', '-n', avd.name])
+  }
   if (!existsSync(path.join(SDK, ...avd.image.split(';')))) {
     log(`installing ${avd.image}`)
     run(SDKMANAGER, ['--install', avd.image], {input: 'y\n', timeout: 1_800_000})
