@@ -1,8 +1,7 @@
-- Trage o carte din pachet în noua afișare Carte.
-- Mod masă: citește cartea din ambele părți ale mesei.
-- Distribuie o întrebare ca imagine de carte sau trimite-o unui prieten cu „Întreabă pe cineva”.
-- Întrebarea zilei: una pe zi la ora aleasă, o poți porni sau opri din Setări.
-- Temă luminoasă și întreaga aplicație în toate cele 14 limbi.
-- Setări mai simple, animații mai fluide și text mai bine dimensionat în chineză și japoneză.
+- Cartea următoare: glisează la stânga sau la dreapta în Setări, Joc.
+- Ebraica se citește de la dreapta la stânga peste tot, inclusiv glisările și bara de instrumente.
+- Întoarcerea rotește cartea în direcția în care se mișcă degetul.
+- Literele românești, poloneze și maghiare apar acum în fontul WhoCards.
+- Setările încap pe orice ecran Android, iar Înapoi pe prima carte nu mai sare între cărți.
 
 Ai feedback? Setări, apoi Trimite feedback.

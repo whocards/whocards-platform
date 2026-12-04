@@ -1,8 +1,7 @@
-- Húzz a pakliból az új Kártya nézetben.
-- Asztali mód: a kártya az asztal mindkét oldaláról olvasható.
-- Oszd meg a kérdést kártyaképként, vagy küldd el egy barátodnak a „Kérdezz meg valakit” segítségével.
-- Napi kérdés: napi egy a választott időpontban, a Beállításokban ki- és bekapcsolható.
-- Világos téma, és már az egész app mind a 14 nyelven szól.
-- Egyszerűbb Beállítások, simább animációk, jobb szövegméret kínaiul és japánul.
+- Következő kártya: húzd balra vagy jobbra a Beállítások, Játék alatt.
+- A héber mindenhol jobbról balra olvasható, a húzásokkal és az eszköztárral együtt.
+- A Megfordítás arra fordítja a kártyát, amerre az ujjad mozog.
+- A román, lengyel és magyar betűk mostantól a WhoCards betűtípusával jelennek meg.
+- A Beállítások minden Android-képernyőre kiférnek, és a Vissza az első kártyán már nem ugrál a kártyák között.
 
 Visszajelzés? Beállítások, majd Visszajelzés küldése.
