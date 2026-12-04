@@ -1,8 +1,7 @@
-- Tira uma carta do baralho na nova vista Carta.
-- Modo mesa: lê a carta dos dois lados da mesa.
-- Partilha uma pergunta como imagem de carta, ou usa Perguntar a alguém para a enviar a um amigo.
-- Pergunta diária: uma por dia à hora que escolheres, ativa ou desativa nas Definições.
-- Tema claro, e toda a app agora nos 14 idiomas.
-- Definições mais simples, animações mais fluidas e melhor tamanho de texto em chinês e japonês.
+- Carta seguinte: deslize para a esquerda ou para a direita em Definições, Jogo.
+- O hebraico lê-se da direita para a esquerda em toda a app, gestos e barra incluídos.
+- Virar roda a carta para o lado em que o seu dedo se move.
+- As letras romenas, polacas e húngaras aparecem agora no tipo de letra do WhoCards.
+- As Definições cabem em qualquer ecrã Android, e Voltar na primeira carta já não salta entre cartas.
 
 Comentários? Definições e depois Enviar comentários.

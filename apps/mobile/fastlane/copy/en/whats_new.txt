@@ -1,8 +1,7 @@
-- Draw from a deck in the new Card view.
-- Tabletop mode: read a card from both sides of the table.
-- Share a question as a card image, or use Ask someone to send one to a friend.
-- Daily question: one a day at a time you pick, on or off in Settings.
-- Light theme, and the whole app in all 14 languages.
-- Simpler Settings, smoother animations, and better sizing for Chinese and Japanese.
+- Choose which way you swipe for the next card: Settings, then Gameplay.
+- Hebrew reads right to left everywhere, swipes and toolbar included.
+- Flip turns the card the way your finger moves.
+- Romanian, Polish and Hungarian letters now show in the WhoCards font.
+- Settings fit every Android screen, and Back on the first card no longer jumps between cards.
 
 Feedback? Settings, then Send feedback.
