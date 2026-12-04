@@ -63,7 +63,7 @@
     "nanostores": "^1.5.5",
     "object-to-formdata": "^5.0.0",
     "pdf-lib": "^1.17.1",
-    "postgres": "^3.4.9",
+    "postgres": "^4.2.0",
     "posthog-js": "^1.456.0",
     "react": "catalog:",
     "react-dom": "catalog:",
