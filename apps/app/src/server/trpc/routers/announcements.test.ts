@@ -34,6 +34,12 @@ describe('announcementInput', () => {
     expect(announcementInput.parse({...base, url}).url).toBe(url)
   })
 
+  it('stores an https link in the form the banner accepts', () => {
+    expect(announcementInput.parse({...base, url: 'HTTPS://Example.com/x'}).url).toBe(
+      'https://example.com/x'
+    )
+  })
+
   it.each([
     'javascript:alert(1)',
     '//evil.example',
@@ -42,6 +48,7 @@ describe('announcementInput', () => {
     'https://?',
     '/\\[',
     '/\\evil.example',
+    '//whocards.cc/app',
   ])('refuses %s', (url) => {
     expect(() => announcementInput.parse({...base, url})).toThrow('Use a site path')
   })

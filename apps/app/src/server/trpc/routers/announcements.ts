@@ -17,12 +17,14 @@ const linkSchema = z
   .refine(
     (url) =>
       url.startsWith('/')
-        ? URL.canParse(url, SITE) && new URL(url, SITE).origin === SITE
+        ? !url.startsWith('//') && URL.canParse(url, SITE) && new URL(url, SITE).origin === SITE
         : URL.canParse(url) && new URL(url).protocol === 'https:',
     {
       message: 'Use a site path like /app or an https:// link.',
     }
   )
+  // Store links as the banner reads them (HTTPS://… becomes https://…).
+  .transform((url) => (url.startsWith('/') ? url : new URL(url).href))
 
 export const announcementInput = z
   .object({
