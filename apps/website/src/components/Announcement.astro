@@ -1,0 +1,101 @@
+---
+import {Icon} from 'astro-icon/components'
+import Button from '~components/ui/Button.astro'
+---
+
+<aside
+  id='announcement'
+  aria-labelledby='announcement-title'
+  hidden
+  class='fixed inset-x-4 bottom-4 z-20 mx-auto flex max-w-xl items-start gap-3 rounded-2xl border border-white/10 bg-darker/95 p-4 text-white shadow-2xl backdrop-blur sm:items-center'
+>
+  <div class='flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center'>
+    <div class='min-w-0 flex-1'>
+      <p id='announcement-title' class='font-title text-xl leading-tight'></p>
+      <p id='announcement-description' class='mt-1 text-sm text-gray-lighter'></p>
+    </div>
+    <Button id='announcement-cta' tag='a' size='sm' hideIcon full={false} class='px-4 py-2'>
+      <span id='announcement-cta-label'></span>
+    </Button>
+  </div>
+  <button
+    id='announcement-close'
+    type='button'
+    class='btn btn-square btn-ghost btn-sm'
+    aria-label='Close announcement'
+  >
+    <Icon name='ic:round-close' class='h-5 w-5' />
+  </button>
+</aside>
+
+<script>
+  type Announcement = {
+    id: number
+    title: string
+    description: string
+    ctaLabel: string
+    url: string
+    utmCampaign: string | null
+    trackEvents: boolean
+  }
+
+  const dismissedKey = (id: number) => `announcement-dismissed:${id}`
+  const isDismissed = (id: number) => {
+    try {
+      return localStorage.getItem(dismissedKey(id)) !== null
+    } catch {
+      return false
+    }
+  }
+
+  const banner = document.getElementById('announcement')
+  const setText = (id: string, text: string) => {
+    const element = document.getElementById(id)
+    if (element) element.textContent = text
+  }
+
+  const show = (item: Announcement) => {
+    if (!banner || isDismissed(item.id)) return
+    // The app validates this too; the page refuses anything but a site path or https.
+    if (!/^\/(?!\/)|^https:\/\//.test(item.url)) return
+
+    const href = new URL(item.url, location.origin)
+    if (item.utmCampaign) {
+      href.searchParams.set('utm_source', 'whocards.cc')
+      href.searchParams.set('utm_medium', 'banner')
+      href.searchParams.set('utm_campaign', item.utmCampaign)
+    }
+    const track = (event: string) => {
+      if (item.trackEvents) {
+        window.posthog?.capture(event, {
+          announcement_id: item.id,
+          announcement_title: item.title,
+          utm_campaign: item.utmCampaign,
+        })
+      }
+    }
+    // Off means off: posthog-js autocapture skips the banner too.
+    banner.classList.toggle('ph-no-capture', !item.trackEvents)
+
+    setText('announcement-title', item.title)
+    setText('announcement-description', item.description)
+    setText('announcement-cta-label', item.ctaLabel)
+    const cta = document.getElementById('announcement-cta')
+    cta?.setAttribute('href', href.toString())
+    cta?.addEventListener('click', () => track('announcement_clicked'))
+    document.getElementById('announcement-close')?.addEventListener('click', () => {
+      banner.hidden = true
+      track('announcement_dismissed')
+      try {
+        localStorage.setItem(dismissedKey(item.id), '1')
+      } catch {}
+    })
+    banner.hidden = false
+    track('announcement_shown')
+  }
+
+  fetch('/api/announcement')
+    .then((response) => (response.ok ? response.json() : null))
+    .then((item: Announcement | null) => item && show(item))
+    .catch(() => {})
+</script>

@@ -5,6 +5,7 @@ import {agentEnabled} from '@whocards/env/app'
 import {translateQuestions} from '../agent/anthropic'
 import {auth} from '../auth/auth'
 import {db} from '../db'
+import {announcementsRouter} from './routers/announcements'
 import {decksRouter} from './routers/decks'
 import {discussionAgentRouter} from './routers/discussion-agent'
 import {createGamesRouter} from './routers/games'
@@ -17,6 +18,7 @@ import {createTRPCRouter} from './trpc'
 
 export const appRouter = createTRPCRouter({
   people: peopleRouter,
+  announcements: announcementsRouter,
   decks: decksRouter,
   questionReview: questionReviewRouter,
   discussionAgent: discussionAgentRouter,

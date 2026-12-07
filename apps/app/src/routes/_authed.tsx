@@ -69,6 +69,14 @@ function AuthedLayout() {
             <Link to="/admin/people" onClick={close} activeProps={navActive} className={navLink}>
               People
             </Link>
+            <Link
+              to="/admin/announcements"
+              onClick={close}
+              activeProps={navActive}
+              className={navLink}
+            >
+              Announcements
+            </Link>
             <Link to="/translate" onClick={close} activeProps={navActive} className={navLink}>
               Translate
             </Link>

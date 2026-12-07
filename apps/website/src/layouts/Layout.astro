@@ -1,4 +1,5 @@
 ---
+import Announcement from '~components/Announcement.astro'
 import {LanguageSwitcher} from '~components/Modal/LanguageSwitcher'
 import Navigation from '~components/Navigation.astro'
 import PostHog from '~components/PostHog.astro'
@@ -43,6 +44,7 @@ const {
 } = Astro.props
 
 const noindex = noindexProp || isNoindexRoute(Astro.url.pathname)
+const isPlay = Astro.url.pathname === '/play' || Astro.url.pathname.startsWith('/play/')
 ---
 
 <!doctype html>
@@ -80,6 +82,7 @@ const noindex = noindexProp || isNoindexRoute(Astro.url.pathname)
     </Navigation>
     {showLangModal && <LanguageSwitcher client:only />}
     <TranslatePrompt />
+    {!isPlay && <Announcement />}
     <style is:global></style>
   </body>
 </html>
