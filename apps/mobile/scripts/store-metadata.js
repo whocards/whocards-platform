@@ -2,11 +2,13 @@
 // Builds fastlane's deliver (App Store) and supply (Google Play) trees from fastlane/copy/<app language>/
 // and the framed screenshots in the shared store-assets folder, checking every store character limit on the way.
 //
-//   node scripts/store-metadata.js [--require-screenshots]
+//   node scripts/store-metadata.js [--require-screenshots | --check]
 //
-// Writes <store-assets>/fastlane/{ios,android}/, wiped first so nothing stale uploads.
+// Writes <store-assets>/fastlane/{ios,android}/, wiped first so nothing stale uploads. --check (pre-commit)
+// checks the copy only and writes nothing.
 const {execFileSync} = require('node:child_process')
 const fs = require('node:fs')
+const os = require('node:os')
 const path = require('node:path')
 
 const MOBILE = path.resolve(__dirname, '..')
@@ -189,15 +191,22 @@ function build({
 module.exports = {LOCALES, FIELDS, build}
 
 if (require.main === module) {
+  const check = process.argv.includes('--check')
+  const assetsDir = check ? fs.mkdtempSync(path.join(os.tmpdir(), 'store-check-')) : undefined
   try {
     const {outDir, texts, screenshots} = build({
+      assetsDir,
       requireScreenshots: process.argv.includes('--require-screenshots'),
     })
     console.log(
-      `✓ ${texts} text files and ${screenshots} screenshots, all within limits, in ${outDir}`
+      check
+        ? `✓ ${texts} store text files within limits`
+        : `✓ ${texts} text files and ${screenshots} screenshots, all within limits, in ${outDir}`
     )
   } catch (e) {
     console.error('✗', e instanceof Error ? e.message : e)
     process.exit(1)
+  } finally {
+    if (check) fs.rmSync(assetsDir, {recursive: true, force: true})
   }
 }
