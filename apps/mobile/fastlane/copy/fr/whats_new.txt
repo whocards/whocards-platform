@@ -1,4 +1,4 @@
-- Carte suivante : glissez à gauche ou à droite dans Réglages, Jeu.
+- Choisissez le sens du glissement vers la carte suivante : Réglages, puis Jeu.
 - L'hébreu se lit de droite à gauche partout, gestes et barre d'outils compris.
 - Retourner fait tourner la carte dans le sens de votre doigt.
 - Les lettres roumaines, polonaises et hongroises s'affichent désormais dans la police WhoCards.

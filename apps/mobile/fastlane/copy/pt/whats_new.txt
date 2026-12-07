@@ -1,4 +1,4 @@
-- Carta seguinte: deslize para a esquerda ou para a direita em Definições, Jogo.
+- Escolha para que lado desliza para a carta seguinte: Definições e depois Jogo.
 - O hebraico lê-se da direita para a esquerda em toda a app, gestos e barra incluídos.
 - Virar roda a carta para o lado em que o seu dedo se move.
 - As letras romenas, polacas e húngaras aparecem agora no tipo de letra do WhoCards.

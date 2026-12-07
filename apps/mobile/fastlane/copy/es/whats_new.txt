@@ -1,4 +1,4 @@
-- Siguiente carta: desliza a la izquierda o a la derecha en Ajustes, Juego.
+- Elige hacia qué lado deslizar para la siguiente carta: Ajustes y luego Juego.
 - El hebreo se lee de derecha a izquierda en toda la app, gestos y barra incluidos.
 - Voltear gira la carta hacia donde se mueve tu dedo.
 - Las letras rumanas, polacas y húngaras ya se ven con la tipografía de WhoCards.

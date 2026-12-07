@@ -1,4 +1,4 @@
-- Következő kártya: húzd balra vagy jobbra a Beállítások, Játék alatt.
+- Válaszd ki, merre húzod a következő kártyához: Beállítások, majd Játék.
 - A héber mindenhol jobbról balra olvasható, a húzásokkal és az eszköztárral együtt.
 - A Megfordítás arra fordítja a kártyát, amerre az ujjad mozog.
 - A román, lengyel és magyar betűk mostantól a WhoCards betűtípusával jelennek meg.

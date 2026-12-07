@@ -1,4 +1,4 @@
-- Następna karta: przesuwaj w lewo lub w prawo w Ustawienia, Rozgrywka.
+- Wybierz, w którą stronę przesuwasz po następną kartę: Ustawienia, potem Rozgrywka.
 - Hebrajski czyta się wszędzie od prawej do lewej, łącznie z gestami i paskiem narzędzi.
 - Odwracanie obraca kartę w stronę ruchu palca.
 - Rumuńskie, polskie i węgierskie litery wyświetlają się teraz czcionką WhoCards.
