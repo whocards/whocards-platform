@@ -25,6 +25,10 @@ import {
   AppLaunchAnnouncementEmail,
   appLaunchAnnouncementText,
 } from '../src/templates/app-launch-announcement'
+import {
+  AppUpdateAnnouncementEmail,
+  appUpdateAnnouncementText,
+} from '../src/templates/app-update-announcement'
 import {BetaValidatedEmail, betaValidatedText} from '../src/templates/buildup-beta-validated'
 import {WaitlistLiveEmail, waitlistLiveText} from '../src/templates/buildup-waitlist-live'
 
@@ -87,6 +91,10 @@ const launchText = appLaunchAnnouncementText({
   greeting: 'Hi there,',
 })
 
+// --- App update announcement (1.1.2) ---
+const appUpdateHtml = await render(createElement(AppUpdateAnnouncementEmail))
+const appUpdateText = appUpdateAnnouncementText()
+
 // --- Pre-launch buildup (#96) ---
 const waitlistLiveHtml = await render(createElement(WaitlistLiveEmail, {greeting: 'Hi there,'}))
 const waitlistLiveTxt = waitlistLiveText({
@@ -132,6 +140,8 @@ await Promise.all([
     resolve(outputDirectory, 'app-launch-announcement.generated.txt'),
     toPlainText(launchHtml)
   ),
+  writeFile(resolve(outputDirectory, 'app-update-announcement.html'), appUpdateHtml),
+  writeFile(resolve(outputDirectory, 'app-update-announcement.txt'), appUpdateText),
   writeFile(resolve(outputDirectory, 'buildup-waitlist-live.html'), waitlistLiveHtml),
   writeFile(resolve(outputDirectory, 'buildup-waitlist-live.txt'), waitlistLiveTxt),
   writeFile(resolve(outputDirectory, 'buildup-beta-validated.html'), betaValidatedHtml),
