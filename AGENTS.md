@@ -44,3 +44,5 @@ The ADRs in [docs/adr](docs/adr) are settled; open a ticket before working again
 ## Checks
 
 `pnpm check` (oxfmt, oxlint, turbo typecheck and test) before every push. More in [docs/agents/testing.md](docs/agents/testing.md).
+
+Store copy (`apps/mobile/fastlane/copy/`) has hard per-store character limits ([fastlane README](apps/mobile/fastlane/README.md#copy-files)). Write every language within them from the first draft: `whats_new.txt` goes to both stores, so Play's 500 binds, and translations run up to 30% longer than English. The pre-commit hook refuses over-limit copy; `node apps/mobile/scripts/store-metadata.js --check` checks it without committing.

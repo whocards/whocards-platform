@@ -113,6 +113,8 @@ The app's `zh` is Traditional Chinese, so it maps to the Traditional locales. No
 - `description.txt`: App Store description and Play full description, 4000.
 - `play_short_description.txt`: Play short description, 80.
 
+The limits are hard. A commit touching this folder runs `node scripts/store-metadata.js --check` and fails over any of them; jest checks the committed copy in `pnpm check` and CI. Translations run up to 30% longer than English (1.1.2: en 387, de 491), so draft the long languages against the limit, not the English.
+
 ## Still manual
 
 - App Store Connect: attach the EAS build to the version, answer export compliance, submit for review, release. TestFlight "What to Test" is not set by this lane.

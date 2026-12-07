@@ -58,6 +58,9 @@
     "**/*.astro": [
       "oxfmt --write --no-error-on-unmatched-pattern"
     ],
+    "apps/mobile/fastlane/copy/**": [
+      "node apps/mobile/scripts/store-metadata.js --check"
+    ],
     "*.{json,md,yaml,yml}": [
       "oxfmt --write --no-error-on-unmatched-pattern"
     ]
