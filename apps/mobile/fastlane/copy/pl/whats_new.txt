@@ -1,8 +1,7 @@
-- Wyciągaj karty z talii w nowym widoku Karta.
-- Tryb stołowy: czytajcie kartę z obu stron stołu.
-- Udostępnij pytanie jako obraz karty albo wyślij je znajomym przez „Zapytaj kogoś”.
-- Pytanie dnia: jedno dziennie o wybranej godzinie, włączane i wyłączane w Ustawieniach.
-- Jasny motyw i cała aplikacja we wszystkich 14 językach.
-- Prostsze Ustawienia, płynniejsze animacje i lepszy rozmiar tekstu po chińsku i japońsku.
+- Wybierz, w którą stronę przesuwasz po następną kartę: Ustawienia, potem Rozgrywka.
+- Hebrajski czyta się wszędzie od prawej do lewej, łącznie z gestami i paskiem narzędzi.
+- Odwracanie obraca kartę w stronę ruchu palca.
+- Rumuńskie, polskie i węgierskie litery wyświetlają się teraz czcionką WhoCards.
+- Ustawienia mieszczą się na każdym ekranie Androida, a Wstecz na pierwszej karcie nie przeskakuje już między kartami.
 
 Masz uwagi? Ustawienia, potem Wyślij opinię.

@@ -1,8 +1,7 @@
-- Karten ziehen in der neuen Ansicht „Karte“.
-- Tischmodus: die Karte von beiden Seiten des Tischs lesen.
-- Frage als Kartenbild teilen oder mit „Jemanden fragen“ an Freunde schicken.
-- Tägliche Frage: eine pro Tag zur gewählten Uhrzeit, an oder aus in den Einstellungen.
-- Helles Design, und die ganze App in allen 14 Sprachen.
-- Klarere Einstellungen, flüssigere Animationen, bessere Textgrößen für Chinesisch und Japanisch.
+- Wähle, wohin du zur nächsten Karte wischst: Einstellungen, dann Spielweise.
+- Hebräisch liest sich überall von rechts nach links, auch Wischen und Werkzeugleiste.
+- Umdrehen dreht die Karte in die Richtung deines Fingers.
+- Rumänische, polnische und ungarische Buchstaben erscheinen jetzt in der WhoCards-Schrift.
+- Die Einstellungen passen auf jeden Android-Bildschirm, und „Zurück“ auf der ersten Karte springt nicht mehr hin und her.
 
 Feedback? Einstellungen, dann „Feedback senden“.

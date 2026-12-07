@@ -1,8 +1,7 @@
-- Tire une carte du jeu dans le nouvel affichage Carte.
-- Mode table : lis la carte des deux côtés de la table.
-- Partage une question en image de carte, ou envoie-la à un proche avec « Demander à quelqu'un ».
-- Question du jour : une par jour à l'heure choisie, à activer ou couper dans Réglages.
-- Thème clair, et toute l'app dans les 14 langues.
-- Réglages plus simples, animations plus fluides et texte mieux ajusté en chinois et japonais.
+- Choisissez le sens du glissement vers la carte suivante : Réglages, puis Jeu.
+- L'hébreu se lit de droite à gauche partout, gestes et barre d'outils compris.
+- Retourner fait tourner la carte dans le sens de votre doigt.
+- Les lettres roumaines, polonaises et hongroises s'affichent désormais dans la police WhoCards.
+- Les Réglages tiennent sur tous les écrans Android, et Retour sur la première carte ne saute plus d'une carte à l'autre.
 
 Un avis ? Réglages, puis Envoyer un avis.

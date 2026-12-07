@@ -1,8 +1,7 @@
-- Træk et kort i den nye Kort-visning.
-- Bordtilstand: læs kortet fra begge sider af bordet.
-- Del et spørgsmål som kortbillede, eller brug Spørg en anden til at sende et til en ven.
-- Dagens spørgsmål: ét om dagen, når du vælger det — til eller fra i Indstillinger.
-- Lyst tema, og hele appen nu på alle 14 sprog.
-- Enklere Indstillinger, blødere animationer og bedre tekststørrelse på kinesisk og japansk.
+- Vælg, hvilken vej du stryger for næste kort: Indstillinger, derefter Spil.
+- Hebraisk læses fra højre mod venstre overalt, også strygninger og værktøjslinje.
+- Vend drejer kortet den vej, fingeren bevæger sig.
+- Rumænske, polske og ungarske bogstaver vises nu i WhoCards' skrifttype.
+- Indstillinger passer på alle Android-skærme, og Tilbage på første kort hopper ikke længere mellem kort.
 
 Feedback? Indstillinger, derefter Send feedback.

@@ -1,8 +1,7 @@
-- Puxe uma carta do baralho na nova visualização Carta.
-- Modo mesa: leia a carta dos dois lados da mesa.
-- Compartilhe uma pergunta como imagem de carta, ou use Perguntar a alguém para enviar a um amigo.
-- Pergunta diária: uma por dia no horário que você escolher, ative ou desative nos Ajustes.
-- Tema claro, e o app inteiro agora nos 14 idiomas.
-- Ajustes mais simples, animações mais suaves e tamanho de texto melhor em chinês e japonês.
+- Escolha para que lado deslizar para a próxima carta: Ajustes e depois Jogo.
+- O hebraico é lido da direita para a esquerda em todo o app, gestos e barra incluídos.
+- Virar gira a carta para o lado em que seu dedo se move.
+- Letras em romeno, polonês e húngaro agora aparecem na fonte do WhoCards.
+- Ajustes cabem em qualquer tela Android, e Voltar na primeira carta não pula mais entre cartas.
 
 Tem feedback? Ajustes e depois Enviar feedback.

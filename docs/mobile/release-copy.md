@@ -7,13 +7,9 @@ The store copy lives in [`apps/mobile/fastlane/copy/`](../../apps/mobile/fastlan
 
 ## 1. What's New, English
 
-### App Store "What's New" (limit 4000)
+### App Store "What's New" and Google Play release notes
 
-[`en/whats_new.app_store.txt`](../../apps/mobile/fastlane/copy/en/whats_new.app_store.txt)
-
-### Google Play release notes (limit 500)
-
-[`en/whats_new.txt`](../../apps/mobile/fastlane/copy/en/whats_new.txt)
+[`en/whats_new.txt`](../../apps/mobile/fastlane/copy/en/whats_new.txt): both stores, so Play's 500 is the limit. For longer App Store notes (up to 4000), add `en/whats_new.app_store.txt`; Play keeps `whats_new.txt`.
 
 ### TestFlight "What to Test"
 
