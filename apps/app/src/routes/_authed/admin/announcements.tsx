@@ -67,7 +67,8 @@ function Announcements() {
     onSuccess: refresh,
   })
 
-  const [now] = useState(Date.now)
+  // The fetch time, so labels move on with each refetch (focus, create, delete).
+  const now = list.dataUpdatedAt
 
   return (
     <Page>
@@ -164,6 +165,7 @@ function Announcements() {
       <SectionTitle>Scheduled and past</SectionTitle>
       {list.isLoading ? <p className="text-gray-dark">Loading…</p> : null}
       {list.isError ? <ErrorText>{list.error.message}</ErrorText> : null}
+      {remove.isError ? <ErrorText className="mb-3">{remove.error.message}</ErrorText> : null}
       {list.data?.length === 0 ? <Empty>No announcements yet.</Empty> : null}
 
       <ul className="flex flex-col gap-2">

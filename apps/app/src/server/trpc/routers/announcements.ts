@@ -12,9 +12,12 @@ const TWO_WEEKS_MS = 14 * 24 * 60 * 60 * 1000
 const linkSchema = z
   .string()
   .trim()
-  .refine((url) => /^\/(?!\/)/.test(url) || /^https:\/\/[^/]/.test(url), {
-    message: 'Use a site path like /app or an https:// link.',
-  })
+  .refine(
+    (url) => /^\/(?!\/)/.test(url) || (URL.canParse(url) && new URL(url).protocol === 'https:'),
+    {
+      message: 'Use a site path like /app or an https:// link.',
+    }
+  )
 
 export const announcementInput = z
   .object({
