@@ -34,10 +34,15 @@ describe('announcementInput', () => {
     expect(announcementInput.parse({...base, url}).url).toBe(url)
   })
 
-  it.each(['javascript:alert(1)', '//evil.example', 'http://whocards.cc', 'app', 'https://?'])(
-    'refuses %s',
-    (url) => {
-      expect(() => announcementInput.parse({...base, url})).toThrow('Use a site path')
-    }
-  )
+  it.each([
+    'javascript:alert(1)',
+    '//evil.example',
+    'http://whocards.cc',
+    'app',
+    'https://?',
+    '/\\[',
+    '/\\evil.example',
+  ])('refuses %s', (url) => {
+    expect(() => announcementInput.parse({...base, url})).toThrow('Use a site path')
+  })
 })

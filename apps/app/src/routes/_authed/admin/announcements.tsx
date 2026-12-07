@@ -42,6 +42,7 @@ function Announcements() {
   const list = useQuery({
     queryKey: ['announcements.list'],
     queryFn: () => trpc.announcements.list.query(),
+    refetchInterval: 60_000,
   })
   const [form, setForm] = useState(empty)
   const field =

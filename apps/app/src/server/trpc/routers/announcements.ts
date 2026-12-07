@@ -8,12 +8,17 @@ import {announcement} from '../../../../../website/src/server/db/schema'
 
 const TWO_WEEKS_MS = 14 * 24 * 60 * 60 * 1000
 
-// A site path or an https link; anything else (javascript:, //host) never reaches the banner.
+const SITE = 'https://whocards.cc'
+
+// A site path or an https link; anything else (javascript:, //host, /\host) never reaches the banner.
 const linkSchema = z
   .string()
   .trim()
   .refine(
-    (url) => /^\/(?!\/)/.test(url) || (URL.canParse(url) && new URL(url).protocol === 'https:'),
+    (url) =>
+      url.startsWith('/')
+        ? URL.canParse(url, SITE) && new URL(url, SITE).origin === SITE
+        : URL.canParse(url) && new URL(url).protocol === 'https:',
     {
       message: 'Use a site path like /app or an https:// link.',
     }
