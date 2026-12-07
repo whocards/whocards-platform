@@ -106,7 +106,7 @@ The app's `zh` is Traditional Chinese, so it maps to the Traditional locales. No
 `fastlane/copy/<lang>/`:
 
 - `whats_new.txt`: release notes for both stores (Play limit 500, App Store 4000).
-- `whats_new.app_store.txt`: App Store notes when they differ (en only today).
+- `whats_new.app_store.txt`: App Store notes when they differ (none today).
 - `subtitle.txt`: App Store, 30.
 - `keywords.txt`: App Store, comma-separated, 100.
 - `promotional_text.txt`: App Store, 170.
