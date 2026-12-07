@@ -1,4 +1,4 @@
-- Cartea următoare: glisează la stânga sau la dreapta în Setări, Joc.
+- Alege în ce parte glisezi pentru cartea următoare: Setări, apoi Joc.
 - Ebraica se citește de la dreapta la stânga peste tot, inclusiv glisările și bara de instrumente.
 - Întoarcerea rotește cartea în direcția în care se mișcă degetul.
 - Literele românești, poloneze și maghiare apar acum în fontul WhoCards.

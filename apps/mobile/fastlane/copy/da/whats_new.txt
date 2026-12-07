@@ -1,4 +1,4 @@
-- Næste kort: stryg til venstre eller højre under Indstillinger, Spil.
+- Vælg, hvilken vej du stryger for næste kort: Indstillinger, derefter Spil.
 - Hebraisk læses fra højre mod venstre overalt, også strygninger og værktøjslinje.
 - Vend drejer kortet den vej, fingeren bevæger sig.
 - Rumænske, polske og ungarske bogstaver vises nu i WhoCards' skrifttype.

@@ -1,4 +1,4 @@
-- Nächste Karte: nach links oder rechts wischen unter Einstellungen, Spielweise.
+- Wähle, wohin du zur nächsten Karte wischst: Einstellungen, dann Spielweise.
 - Hebräisch liest sich überall von rechts nach links, auch Wischen und Werkzeugleiste.
 - Umdrehen dreht die Karte in die Richtung deines Fingers.
 - Rumänische, polnische und ungarische Buchstaben erscheinen jetzt in der WhoCards-Schrift.

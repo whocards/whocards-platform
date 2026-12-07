@@ -43,7 +43,7 @@ if [[ "$target" != ios ]]; then
   pnpm with-env expo prebuild -p android --pnpm
   # Release lint crashes in analysis, and KSP outgrows the generated gradle.properties' Metaspace.
   JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@17}" pnpm with-env android/gradlew -p android :app:assembleRelease \
-    -x lintVitalAnalyzeRelease "-Porg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+    -x lintVitalAnalyzeRelease "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
   adb="$(node -e 'import("./scripts/devices.mjs").then(({ADB}) => console.log(ADB))')"
   "$adb" -s "$(node scripts/devices.mjs prepare pixel)" install -r android/app/build/outputs/apk/release/app-release.apk
 fi

@@ -218,14 +218,15 @@ function findJdk17() {
   }
 }
 
-// Release lint crashes in analysis, and KSP outgrows the generated gradle.properties' Metaspace. Only
-// the emulator's ABI is built. With native unchanged, Gradle redoes just the JS bundle and the packaging.
+// Release lint crashes in analysis, and KSP outgrows the generated gradle.properties' Metaspace (only -D reaches
+// the daemon; -P is ignored). Only the emulator's ABI is built. With native unchanged, Gradle redoes just the JS
+// bundle and the packaging.
 function gradleRelease(label) {
   const javaHome = findJdk17()
   step(
     label,
     'pnpm with-env android/gradlew -p android :app:assembleRelease -x lintVitalAnalyzeRelease ' +
-      '-PreactNativeArchitectures=arm64-v8a "-Porg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"',
+      '-PreactNativeArchitectures=arm64-v8a "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"',
     {cwd: MOBILE_DIR, env: javaHome ? {JAVA_HOME: javaHome} : {}}
   )
   if (!existsSync(APK)) throw new Error('Android build finished but produced no app-release.apk')
