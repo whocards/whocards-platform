@@ -1,4 +1,4 @@
-- Próxima carta: deslize para a esquerda ou para a direita em Ajustes, Jogo.
+- Escolha para que lado deslizar para a próxima carta: Ajustes e depois Jogo.
 - O hebraico é lido da direita para a esquerda em todo o app, gestos e barra incluídos.
 - Virar gira a carta para o lado em que seu dedo se move.
 - Letras em romeno, polonês e húngaro agora aparecem na fonte do WhoCards.
