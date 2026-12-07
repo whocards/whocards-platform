@@ -481,3 +481,18 @@ export const statsSnapshot = pgTable('stats_snapshot', {
   createdAt: timestamp('created_at', {withTimezone: true, mode: 'string'}).defaultNow().notNull(),
   snapshot: jsonb('snapshot').$type<StatsSnapshot>().notNull(),
 })
+
+// Site-wide banner on the website, written from the app's Announcements page.
+export const announcement = pgTable('announcement', {
+  id: serial('id').primaryKey(),
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  ctaLabel: text('cta_label').notNull(),
+  url: text('url').notNull(),
+  // Added to the link as utm_campaign, with utm_source=whocards.cc and utm_medium=banner.
+  utmCampaign: text('utm_campaign'),
+  trackEvents: boolean('track_events').default(true).notNull(),
+  startsAt: timestamp('starts_at', {withTimezone: true}).notNull(),
+  endsAt: timestamp('ends_at', {withTimezone: true}).notNull(),
+  createdAt: timestamp('created_at', {withTimezone: true}).defaultNow().notNull(),
+})

@@ -14,6 +14,7 @@ import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AuthedReviewRouteImport } from './routes/_authed/review'
 import { Route as AuthedTranslateRouteImport } from './routes/_authed/translate'
+import { Route as AuthedAdminAnnouncementsRouteImport } from './routes/_authed/admin/announcements'
 import { Route as AuthedAdminPeopleRouteImport } from './routes/_authed/admin/people'
 import { Route as AuthedDecksIndexRouteImport } from './routes/_authed/decks/index'
 import { Route as AuthedDecksSlugRouteImport } from './routes/_authed/decks/$slug'
@@ -47,6 +48,12 @@ const AuthedTranslateRoute = AuthedTranslateRouteImport.update({
   path: '/translate',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedAdminAnnouncementsRoute =
+  AuthedAdminAnnouncementsRouteImport.update({
+    id: '/admin/announcements',
+    path: '/admin/announcements',
+    getParentRoute: () => AuthedRoute,
+  } as any)
 const AuthedAdminPeopleRoute = AuthedAdminPeopleRouteImport.update({
   id: '/admin/people',
   path: '/admin/people',
@@ -93,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/review': typeof AuthedReviewRoute
   '/translate': typeof AuthedTranslateRoute
+  '/admin/announcements': typeof AuthedAdminAnnouncementsRoute
   '/admin/people': typeof AuthedAdminPeopleRoute
   '/decks/$slug': typeof AuthedDecksSlugRoute
   '/host/$gameId': typeof AuthedHostGameIdRoute
@@ -107,6 +115,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/review': typeof AuthedReviewRoute
   '/translate': typeof AuthedTranslateRoute
+  '/admin/announcements': typeof AuthedAdminAnnouncementsRoute
   '/admin/people': typeof AuthedAdminPeopleRoute
   '/decks/$slug': typeof AuthedDecksSlugRoute
   '/host/$gameId': typeof AuthedHostGameIdRoute
@@ -123,6 +132,7 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/_authed/review': typeof AuthedReviewRoute
   '/_authed/translate': typeof AuthedTranslateRoute
+  '/_authed/admin/announcements': typeof AuthedAdminAnnouncementsRoute
   '/_authed/admin/people': typeof AuthedAdminPeopleRoute
   '/_authed/decks/$slug': typeof AuthedDecksSlugRoute
   '/_authed/host/$gameId': typeof AuthedHostGameIdRoute
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/review'
     | '/translate'
+    | '/admin/announcements'
     | '/admin/people'
     | '/decks/$slug'
     | '/host/$gameId'
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/review'
     | '/translate'
+    | '/admin/announcements'
     | '/admin/people'
     | '/decks/$slug'
     | '/host/$gameId'
@@ -168,6 +180,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/_authed/review'
     | '/_authed/translate'
+    | '/_authed/admin/announcements'
     | '/_authed/admin/people'
     | '/_authed/decks/$slug'
     | '/_authed/host/$gameId'
@@ -221,6 +234,13 @@ declare module '@tanstack/react-router' {
       path: '/translate'
       fullPath: '/translate'
       preLoaderRoute: typeof AuthedTranslateRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/admin/announcements': {
+      id: '/_authed/admin/announcements'
+      path: '/admin/announcements'
+      fullPath: '/admin/announcements'
+      preLoaderRoute: typeof AuthedAdminAnnouncementsRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/admin/people': {
@@ -285,6 +305,7 @@ declare module '@tanstack/react-router' {
 interface AuthedRouteChildren {
   AuthedReviewRoute: typeof AuthedReviewRoute
   AuthedTranslateRoute: typeof AuthedTranslateRoute
+  AuthedAdminAnnouncementsRoute: typeof AuthedAdminAnnouncementsRoute
   AuthedAdminPeopleRoute: typeof AuthedAdminPeopleRoute
   AuthedDecksSlugRoute: typeof AuthedDecksSlugRoute
   AuthedHostGameIdRoute: typeof AuthedHostGameIdRoute
@@ -296,6 +317,7 @@ interface AuthedRouteChildren {
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedReviewRoute: AuthedReviewRoute,
   AuthedTranslateRoute: AuthedTranslateRoute,
+  AuthedAdminAnnouncementsRoute: AuthedAdminAnnouncementsRoute,
   AuthedAdminPeopleRoute: AuthedAdminPeopleRoute,
   AuthedDecksSlugRoute: AuthedDecksSlugRoute,
   AuthedHostGameIdRoute: AuthedHostGameIdRoute,
