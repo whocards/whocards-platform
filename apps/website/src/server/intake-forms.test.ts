@@ -237,3 +237,19 @@ describe.each<{
     expect(send).toHaveBeenCalledOnce()
   })
 })
+
+describe('newsletter-subscribe source', () => {
+  it.each([
+    [{}, 'footer'],
+    [{source: 'play'}, 'play_email_ask'],
+  ])('records %o as consent source %s', async (extra, consentSource) => {
+    const response = await post('newsletter-subscribe', {email: 'tom@example.com', ...extra})
+    expect(response.status).toBe(200)
+    expect(mocks.insertConsent).toHaveBeenCalledWith(expect.objectContaining({consentSource}))
+  })
+
+  it('refuses a source outside the allow-list', async () => {
+    const response = await post('newsletter-subscribe', {email: 'tom@example.com', source: 'x'})
+    expect(response.status).toBe(400)
+  })
+})

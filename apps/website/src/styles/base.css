@@ -219,3 +219,11 @@ html {
     animation: none;
   }
 }
+
+/* Play's email ask slides up into place; EmailAsk.tsx applies it under motion-safe only. */
+@keyframes email-ask-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
