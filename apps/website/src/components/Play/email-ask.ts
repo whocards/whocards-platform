@@ -4,7 +4,7 @@ export const EMAIL_ASK_AFTER = 3
 export const EMAIL_ASK_MAX_DECLINES = 2
 export const EMAIL_ASK_STORAGE_KEY = 'play-email-ask'
 
-type AskStore = {declines: number; signedUp: boolean}
+type AskStore = {declines: number; done: boolean}
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>
 // a getter, because reading `window.localStorage` itself throws when site data is blocked
 type GetStorage = () => Storage
@@ -15,7 +15,7 @@ const read = (storage: Storage): AskStore => {
   const store = typeof parsed === 'object' && parsed !== null ? parsed : {}
   return {
     declines: 'declines' in store && typeof store.declines === 'number' ? store.declines : 0,
-    signedUp: 'signedUp' in store && store.signedUp === true,
+    done: 'done' in store && store.done === true,
   }
 }
 
@@ -24,10 +24,10 @@ export const shouldAskForEmail = (shownCount: number, getStorage = browserStorag
   if (shownCount < EMAIL_ASK_AFTER) return false
   try {
     const storage = getStorage()
-    const {declines, signedUp} = read(storage)
+    const {declines, done} = read(storage)
     // probe a write so a read-only storage doesn't re-ask every game
-    storage.setItem(EMAIL_ASK_STORAGE_KEY, JSON.stringify({declines, signedUp}))
-    return !signedUp && declines < EMAIL_ASK_MAX_DECLINES
+    storage.setItem(EMAIL_ASK_STORAGE_KEY, JSON.stringify({declines, done}))
+    return !done && declines < EMAIL_ASK_MAX_DECLINES
   } catch {
     return false
   }
@@ -46,4 +46,4 @@ export const recordEmailAskDecline = (getStorage = browserStorage) =>
   update(getStorage, (s) => ({...s, declines: s.declines + 1}))
 
 export const recordEmailAskSignup = (getStorage = browserStorage) =>
-  update(getStorage, (s) => ({...s, signedUp: true}))
+  update(getStorage, (s) => ({...s, done: true}))
