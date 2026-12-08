@@ -12,7 +12,11 @@ export type ContactMessageProps = Readonly<{
   /** The app's platform and version, when sent from the app's Send feedback link. */
   platform?: string
   version?: string
+  /** The page the form lives on. */
+  form?: string
 }>
+
+const DEFAULT_FORM = 'whocards.cc/contact'
 
 export const contactMessageSubject = (name: string, about?: string) =>
   about ? `Contact form (${about}): ${name}` : `Contact form: ${name}`
@@ -22,7 +26,7 @@ const sentFrom = ({platform, version}: ContactMessageProps) =>
 export const contactMessagePreview = (name: string) => `New contact message from ${name}`
 
 export function ContactMessageEmail(props: ContactMessageProps) {
-  const {name, email, message, about} = props
+  const {name, email, message, about, form = DEFAULT_FORM} = props
   const app = sentFrom(props)
   return (
     <EmailShell preview={contactMessagePreview(name)}>
@@ -54,7 +58,7 @@ export function ContactMessageEmail(props: ContactMessageProps) {
         </Text>
       ))}
       <Hr style={rule} />
-      <Text style={smallText}>Sent via the contact form at whocards.cc/contact</Text>
+      <Text style={smallText}>Sent via the form at {form}</Text>
     </EmailShell>
   )
 }
@@ -67,7 +71,7 @@ ContactMessageEmail.PreviewProps = {
 } satisfies ContactMessageProps
 
 export function contactMessageText(props: ContactMessageProps) {
-  const {name, email, message, about} = props
+  const {name, email, message, about, form = DEFAULT_FORM} = props
   const app = sentFrom(props)
   return `New contact message from ${name}
 
@@ -76,7 +80,7 @@ Email: ${email}${about ? `\nAbout: ${about}` : ''}${app ? `\nApp: ${app}` : ''}
 Message:
 ${message}
 
-— Sent via the contact form at whocards.cc/contact`
+— Sent via the form at ${form}`
 }
 
 const heading = {

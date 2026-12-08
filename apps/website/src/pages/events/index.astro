@@ -1,0 +1,256 @@
+---
+export const prerender = false
+
+import {logError} from '@whocards/observability'
+import {Icon} from 'astro-icon/components'
+import type {ZodIssue} from 'zod'
+import {FormSuccess} from '~components/thanks'
+import Button from '~components/ui/Button.astro'
+import Input from '~components/ui/Input.astro'
+import {env} from '~env'
+import {Layout} from '~layouts'
+import {submitEventRequest} from '~server/contact'
+import {TURNSTILE_ACTION, turnstileErrorFor, verifyTurnstile} from '~server/turnstile'
+import {eventRequestSchema} from '~utils/schemas'
+import {editions} from './hajnalig/_data/editions'
+
+const siteKey = env.PUBLIC_TURNSTILE_SITE_KEY
+
+let formData: Record<string, string> | undefined
+let errors: Record<string, ZodIssue> | undefined
+let confirmed = false
+let serverError: string | undefined
+
+if (Astro.request.method === 'POST') {
+  try {
+    formData = Object.fromEntries((await Astro.request.formData()).entries()) as Record<
+      string,
+      string
+    >
+    const result = await verifyTurnstile(
+      formData['cf-turnstile-response'] ?? '',
+      env.TURNSTILE_SECRET_KEY,
+      {
+        action: TURNSTILE_ACTION.eventRequest,
+        hostname: Astro.url.hostname,
+        remoteip: Astro.clientAddress,
+      }
+    )
+    if (!result.ok) errors = turnstileErrorFor(result.reason)
+
+    if (!errors) {
+      const parsed = eventRequestSchema.safeParse(formData)
+      if (!parsed.success) {
+        errors = Object.fromEntries(
+          parsed.error.issues.map((issue) => [String(issue.path[0]), issue])
+        )
+      } else {
+        const {error} = await submitEventRequest(parsed.data, Astro.locals)
+        if (error) {
+          logError('event request: resend error', error)
+          serverError =
+            "We couldn't send your request just now. Please try again or email us directly at hello@whocards.cc."
+        } else {
+          confirmed = true
+        }
+      }
+    }
+  } catch (error) {
+    logError('event request: unexpected error', error)
+    errors ??= {}
+  }
+}
+
+const offers = [
+  {
+    icon: 'cards',
+    title: 'A deck for your event',
+    text: 'Questions chosen for your theme and your crowd, under your event’s name, in the languages your guests speak.',
+  },
+  {
+    icon: 'group-chat',
+    title: 'A QR code on every table',
+    text: 'Put it on posters, tables and badges. Guests scan it and start playing on their own phones, nothing to install.',
+  },
+  {
+    icon: 'group',
+    title: 'A live board for the room',
+    text: 'Optional: run the game on the big screen and let the whole room play together, round by round.',
+  },
+]
+
+const steps = [
+  'Tell us about your event with the form below.',
+  'We put together your deck and QR code with you.',
+  'Your guests scan, draw a Card and start talking.',
+]
+
+const pastEvents = [
+  ...Object.values(editions)
+    .toReversed()
+    .map(({year, href, stats}) => ({
+      title: `Hajnalig ${year}`,
+      href,
+      text: `${stats.people} people answered ${stats.questions} questions through the night.`,
+    })),
+  {
+    title: 'SDD 2026',
+    href: undefined,
+    text: 'A workshop played live on the big screen, with every player on their own phone.',
+  },
+]
+
+const field = (name: string) => ({name, value: formData?.[name] ?? '', error: errors?.[name]})
+---
+
+<Layout
+  title='WhoCards for your event'
+  description='Bring WhoCards to your conference, festival or offsite: a deck made for your event, a QR code on every table and an optional live board for the room.'
+  class='pt-28 lg:pt-32'
+>
+  <div class='flex w-full flex-col gap-16 px-5 pb-14 md:px-[2vw] lg:max-w-7xl xl:px-0'>
+    <section class='flex flex-col items-center gap-5 text-center'>
+      <h1 class='font-title text-4xl leading-tight font-bold tracking-tight text-white lg:text-6xl'>
+        WhoCards for your event
+      </h1>
+      <p class='max-w-2xl text-lg text-gray-dark lg:text-xl'>
+        Conferences, festivals and offsites are full of people who never get past small talk. We
+        bring questions that get them talking for real.
+      </p>
+      <Button tag='a' href='#request'>
+        Request WhoCards
+      </Button>
+      {/* Image slot: placeholder until a photo of WhoCards at an event is supplied. */}
+      <div
+        class='mt-4 flex aspect-video w-full max-w-4xl items-center justify-center rounded-2xl border border-dashed border-gray text-gray-dark'
+        aria-hidden='true'
+      >
+        <Icon name='cards' class='h-16 w-16 opacity-40' />
+      </div>
+    </section>
+
+    <section class='grid grid-cols-1 gap-6 md:grid-cols-3'>
+      {offers.map(({icon, title, text}) => (
+        <div class='flex flex-col gap-3 rounded-2xl border border-dark p-6'>
+          <Icon name={icon} class='h-12 w-12' />
+          <h2 class='font-title text-2xl font-bold text-white'>{title}</h2>
+          <p class='text-gray-dark'>{text}</p>
+        </div>
+      ))}
+    </section>
+
+    <section class='flex flex-col items-center gap-8'>
+      <h2 class='text-gradient font-title text-3xl font-bold tracking-tight lg:text-5xl'>
+        How it works
+      </h2>
+      <ol class='grid w-full grid-cols-1 gap-6 md:grid-cols-3'>
+        {steps.map((step, index) => (
+          <li class='flex items-start gap-4 text-lg'>
+            <span class='flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray font-title font-bold text-white'>
+              {index + 1}
+            </span>
+            <span class='pt-1.5 text-gray-dark'>{step}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class='flex flex-col items-center gap-8'>
+      <h2 class='text-gradient font-title text-3xl font-bold tracking-tight lg:text-5xl'>
+        Where we've played
+      </h2>
+      <div class='grid w-full grid-cols-1 gap-6 md:grid-cols-3'>
+        {pastEvents.map(({title, href, text}) => (
+          <div class='flex flex-col gap-2 rounded-2xl border border-dark p-6'>
+            <h3 class='font-title text-xl font-bold text-white'>
+              {href ? (
+                <a href={href} class='underline-offset-4 hover:text-primary-light hover:underline'>
+                  {title}
+                </a>
+              ) : (
+                title
+              )}
+            </h3>
+            <p class='text-gray-dark'>{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id='request' class='flex scroll-mt-28 flex-col items-center gap-5'>
+      {confirmed ? (
+        <>
+          <FormSuccess
+            type='request'
+            href='/events#request'
+            title='Request sent!'
+            message="Thanks for thinking of WhoCards. We'll get back to you soon to plan your event."
+            buttonLabel='Send another request'
+          />
+          <script>
+            import {EVENTS, track} from '@whocards/observability/events'
+            track({name: EVENTS.EVENT_REQUEST_SUBMITTED})
+          </script>
+        </>
+      ) : (
+        <div class='flex w-full max-w-2xl flex-col items-center gap-4 text-center'>
+          <h2 class='text-gradient font-title text-3xl font-bold tracking-tight lg:text-5xl'>
+            Request WhoCards for your event
+          </h2>
+          <p class='text-gray-dark'>Tell us a little about it and we'll be in touch.</p>
+          {serverError && <p class='text-red-500 lg:text-base'>{serverError}</p>}
+          {errors && !serverError && (
+            <p class='text-red-500 lg:text-base'>Please check the form and try again.</p>
+          )}
+          <form method='POST' action='/events#request' class='flex w-full flex-col'>
+            <div class='grid grid-cols-1 gap-x-6 md:grid-cols-2'>
+              <Input {...field('name')} minlength={2} autocomplete='name' required />
+              <Input {...field('email')} type='email' autocomplete='email' required />
+              <Input {...field('organization')} title='organisation' autocomplete='organization' />
+              <Input {...field('event')} title='event name' minlength={2} required />
+              <Input {...field('date')} title='date' />
+              <Input {...field('attendance')} title='expected attendance' />
+            </div>
+            <label
+              for='event-message'
+              class='flex flex-col gap-2 pb-2.5 text-start text-base font-medium'
+            >
+              <div>Message</div>
+              <textarea
+                id='event-message'
+                name='message'
+                rows={5}
+                maxlength={2000}
+                class='w-full rounded-xl border bg-transparent px-4.5 py-3 placeholder:text-gray-dark'
+                class:list={[errors?.message ? 'border-red' : 'border-gray']}
+                placeholder='What is the event like, and what would you like WhoCards to do there?'
+                set:text={formData?.message ?? ''}
+              />
+              <p class='text-xs text-red'>{errors?.message?.message ?? <>&nbsp;</>}</p>
+            </label>
+
+            {siteKey ? (
+              <div
+                class='cf-turnstile mb-4'
+                data-sitekey={siteKey}
+                data-action={TURNSTILE_ACTION.eventRequest}
+                data-theme='dark'
+              />
+            ) : null}
+            {errors?.['cf-turnstile-response'] && (
+              <p class='mb-4 text-xs text-red'>{errors['cf-turnstile-response'].message}</p>
+            )}
+
+            <Button type='submit' class='mt-4 self-center lg:max-w-xs' full>
+              Send request
+            </Button>
+          </form>
+        </div>
+      )}
+    </section>
+  </div>
+</Layout>
+
+{siteKey && (
+  <script is:inline src='https://challenges.cloudflare.com/turnstile/v0/api.js' async defer />
+)}

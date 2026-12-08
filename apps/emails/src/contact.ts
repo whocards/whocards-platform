@@ -14,6 +14,7 @@ export type SendContactMessageInput = ContactMessageProps &
     from: string
     /** Inbox the contact form delivers to (e.g. hello@whocards.cc). */
     to: string
+    subject?: string
   }>
 
 /**
@@ -30,14 +31,16 @@ export async function sendContactMessage({
   about,
   platform,
   version,
+  form,
+  subject = contactMessageSubject(name, about),
 }: SendContactMessageInput) {
-  const props = {name, email, message, about, platform, version}
+  const props = {name, email, message, about, platform, version, form}
   return sendEmail({
     apiKey,
     from,
     to,
     replyTo: email,
-    subject: contactMessageSubject(name, about),
+    subject,
     html: createElement(ContactMessageEmail, props),
     text: contactMessageText(props),
   })

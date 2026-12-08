@@ -2,7 +2,13 @@ import {logError} from '@whocards/observability'
 import {Resend} from 'resend'
 import {env} from '~env'
 
-export type IntakeKind = 'contact' | 'card-request' | 'translator' | 'waitlist' | 'newsletter'
+export type IntakeKind =
+  | 'contact'
+  | 'card-request'
+  | 'translator'
+  | 'waitlist'
+  | 'newsletter'
+  | 'event-request'
 
 type FieldValue = string | number | boolean | null | undefined
 

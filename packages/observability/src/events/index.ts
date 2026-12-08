@@ -39,6 +39,7 @@ export const EVENTS = {
   PROMPT_SCHEDULED: 'prompt_scheduled',
   PROMPT_OPENED: 'prompt_opened',
   PROMPT_PLAYED: 'prompt_played',
+  EVENT_REQUEST_SUBMITTED: 'event_request_submitted',
 } as const
 
 /** Game ids used in event payloads — single source of truth for the `game` prop. */
