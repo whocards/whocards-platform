@@ -156,14 +156,30 @@ describe('card request', () => {
     expect(email.subject).toBe('[whocards] card-request: Dana Levi')
     expect(email.text).toMatch(/^name: Dana Levi\nemail: dana@example.com\n/)
     expect(email.text).toContain('\nquantity: 200\n')
+    expect(email.text).toContain('\nzone: world\ntotal: quote\n')
     expect(email.text).not.toContain('privacy')
     expect(email.text).toMatch(/\nmessage: For our wedding in March\.$/)
+  })
+
+  it('puts the server-side total for a priced bundle in the sheet and intake email', async () => {
+    const {submitCardRequest, cardRequestSchema} = await load()
+    const order = await submitCardRequest(
+      cardRequestSchema.parse({...form, quantity: '5', country: 'HU', total: '1'}),
+      locals
+    )
+    expect(order).toMatchObject({zone: 'eu', total: 118})
+    expect(mocks.createContactSheetRow).toHaveBeenCalledWith(
+      expect.objectContaining({quantity: 5, zone: 'eu', total: '118 EUR'})
+    )
+    const [email] = await intakeSends()
+    expect(email.text).toContain('\nquantity: 5\n')
+    expect(email.text).toContain('\nzone: eu\ntotal: 118 EUR\n')
   })
 
   it('still succeeds when the intake send fails', async () => {
     const {submitCardRequest, cardRequestSchema} = await load()
     failIntake()
-    await expect(submitCardRequest(cardRequestSchema.parse(form), locals)).resolves.toBeUndefined()
+    await expect(submitCardRequest(cardRequestSchema.parse(form), locals)).resolves.toBeDefined()
     expect(await intakeSends()).toHaveLength(1)
   })
 })
