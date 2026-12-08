@@ -130,7 +130,7 @@ describe('wireAndroidTesterFunnel', () => {
     const capture = vi.fn<CaptureMock>()
 
     wireAndroidTesterFunnel({
-      page: 'android-testers-birthday-present',
+      page: 'android-testers',
       root,
       storage,
       capture,
@@ -141,7 +141,7 @@ describe('wireAndroidTesterFunnel', () => {
     elements['[data-android-tester-action="opt-in"]'].click()
 
     expect(capture).toHaveBeenCalledWith('android_tester_opt_in_clicked', {
-      page: 'android-testers-birthday-present',
+      page: 'android-testers',
       platform: 'android',
       group_clicked_first: false,
       click_count: 1,

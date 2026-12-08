@@ -95,12 +95,7 @@ test('unknown route serves the 404 page', async ({request}) => {
 })
 
 test('production HTML aligns robots metadata with temporary route policy', async ({page}) => {
-  for (const route of [
-    '/android-testers',
-    '/android-testers-birthday-present',
-    '/events/hajnalig/play',
-    '/events/hajnalig/2025/play',
-  ]) {
+  for (const route of ['/android-testers', '/events/hajnalig/play', '/events/hajnalig/2025/play']) {
     await page.goto(route)
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow')
   }

@@ -1,4 +1,4 @@
-export type AndroidTesterPage = 'android-testers' | 'android-testers-birthday-present'
+export type AndroidTesterPage = 'android-testers'
 export type TesterPlatform = 'android' | 'ios' | 'desktop'
 
 export const GROUP_CLICKED_STORAGE_KEY = 'whocards:android_tester_group_clicked'
@@ -76,8 +76,7 @@ function applyStepState(root: FunnelRoot, groupClicked: boolean): void {
 }
 
 /**
- * Wires the two-step Android tester CTA flow and PostHog funnel events on
- * /android-testers and /android-testers-birthday-present.
+ * Wires the two-step Android tester CTA flow and PostHog funnel events on /android-testers.
  */
 export function wireAndroidTesterFunnel(deps: FunnelDeps): void {
   const root: FunnelRoot = deps.root ?? {
