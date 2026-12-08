@@ -35,6 +35,14 @@ export function getTrafficSource(search: string): string {
   return params.get('utm_source') ?? 'direct'
 }
 
+function getDefaultStorage(): Pick<Storage, 'getItem' | 'setItem'> | null {
+  try {
+    return window.sessionStorage
+  } catch {
+    return null
+  }
+}
+
 function readGroupClicked(storage: Pick<Storage, 'getItem'> | null | undefined): boolean {
   try {
     return storage?.getItem(GROUP_CLICKED_STORAGE_KEY) === '1'
@@ -82,7 +90,7 @@ export function wireAndroidTesterFunnel(deps: FunnelDeps): void {
   const root: FunnelRoot = deps.root ?? {
     querySelector: (selector) => document.querySelector<HTMLElement>(selector),
   }
-  const storage = deps.storage !== undefined ? deps.storage : window.sessionStorage
+  const storage = deps.storage !== undefined ? deps.storage : getDefaultStorage()
   const capture: CaptureFn =
     deps.capture ?? ((event, props) => window.posthog?.capture(event, props))
   const platform = detectTesterPlatform(deps.userAgent ?? navigator.userAgent)
