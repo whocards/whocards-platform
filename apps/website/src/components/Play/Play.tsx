@@ -9,7 +9,9 @@ import {sendAnswer} from '~lib/answer-transport'
 import {cn} from '~utils'
 import {ShareSheet} from './ShareSheet'
 import {EmailAsk} from './EmailAsk'
-import {shouldAskForEmail} from './email-ask'
+import {AppAsk} from './AppAsk'
+import {appAsk, appAskTarget, emailAsk} from './asks'
+import type {AppAskLinks, AppAskTarget} from './asks'
 
 export type {QuestionSet, TrackingConfig}
 
@@ -39,6 +41,8 @@ export type PlayProps = {
   isPoolBacked?: boolean
   /** Turnstile site key; when set, Play asks for an email mid-game (issue #431). */
   emailAskSiteKey?: string
+  /** Store links; when set, Play offers the app mid-game on phones (issue #435). */
+  appAskLinks?: AppAskLinks
 }
 
 /** One queue per island, recording each serve to the Answer record via tRPC. */
@@ -87,6 +91,7 @@ export const Play = ({
   questionClassName = 'text-darkest',
   isPoolBacked = false,
   emailAskSiteKey,
+  appAskLinks,
 }: PlayProps) => {
   const questionIds = useMemo(() => Object.keys(questions), [questions])
   const defaultLanguage = languages[0]
@@ -124,6 +129,8 @@ export const Play = ({
   const shownIdsRef = useRef(new Set<string>())
   const [emailAskAt, setEmailAskAt] = useState<number | null>(null)
   const emailAskedRef = useRef(false)
+  const [appAskOpen, setAppAskOpen] = useState<{target: AppAskTarget; at: number} | null>(null)
+  const appAskedRef = useRef(false)
 
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const controlsRef = useRef<HTMLDivElement>(null)
@@ -290,13 +297,24 @@ export const Play = ({
 
     shownIdsRef.current.add(questionId)
     const shownCount = shownIdsRef.current.size
-    if (emailAskSiteKey && !emailAskedRef.current && shouldAskForEmail(shownCount)) {
+    if (emailAskSiteKey && !emailAskedRef.current && emailAsk.shouldAsk(shownCount)) {
       emailAskedRef.current = true
       setEmailAskAt(shownCount)
       track({
         name: EVENTS.EMAIL_ASK_SHOWN,
         props: {deck_id: deckSlug ?? '', question_count: shownCount},
       })
+    } else if (appAskLinks && !appAskedRef.current && emailAskAt === null) {
+      // waits while the email ask is open, then shows on the next new Question
+      const target = appAskTarget(navigator, appAskLinks)
+      if (target && appAsk.shouldAsk(shownCount)) {
+        appAskedRef.current = true
+        setAppAskOpen({target, at: shownCount})
+        track({
+          name: EVENTS.APP_ASK_SHOWN,
+          props: {deck_id: deckSlug ?? '', platform: target.platform, question_count: shownCount},
+        })
+      }
     }
 
     prevNavRef.current = {ids, idx}
@@ -350,6 +368,7 @@ export const Play = ({
   // down and re-wire its `close`/backdrop-click listeners on every Play render.
   const handleCloseShare = useCallback(() => setShareOpen(false), [])
   const handleCloseEmailAsk = useCallback(() => setEmailAskAt(null), [])
+  const handleCloseAppAsk = useCallback(() => setAppAskOpen(null), [])
 
   const changeLanguage = useCallback(
     (next: string) => {
@@ -485,6 +504,15 @@ export const Play = ({
           questionCount={emailAskAt}
           turnstileSiteKey={emailAskSiteKey}
           onClose={handleCloseEmailAsk}
+        />
+      )}
+
+      {appAskOpen && (
+        <AppAsk
+          deckId={deckSlug ?? ''}
+          questionCount={appAskOpen.at}
+          target={appAskOpen.target}
+          onClose={handleCloseAppAsk}
         />
       )}
     </>

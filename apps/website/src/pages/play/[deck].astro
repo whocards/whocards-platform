@@ -9,6 +9,7 @@ import {DEFAULT_DECK_SLUG, getDeck} from '~data/decks'
 import {LANG_KEYS} from '~utils'
 import Layout from '~layouts/Layout.astro'
 import {env} from '~env'
+import {playAppAskLinks} from '~constants/app'
 
 // `/play/[deck]` — a deck served at its own stable, SEO-friendly path. SSR
 // (prerender=false) so crawlers still get per-question OG without running JS.
@@ -58,5 +59,6 @@ const askText =
     questionClassName={deck.questionClassName}
     isPoolBacked={supportsShareImages(deck.source)}
     emailAskSiteKey={env.PUBLIC_TURNSTILE_SITE_KEY}
+    appAskLinks={playAppAskLinks()}
   />
 </Layout>

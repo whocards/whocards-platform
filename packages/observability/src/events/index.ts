@@ -43,6 +43,9 @@ export const EVENTS = {
   EMAIL_ASK_SHOWN: 'email_ask_shown',
   EMAIL_ASK_DECLINED: 'email_ask_declined',
   EMAIL_ASK_SUBMITTED: 'email_ask_submitted',
+  APP_ASK_SHOWN: 'app_ask_shown',
+  APP_ASK_DECLINED: 'app_ask_declined',
+  APP_ASK_CLICKED: 'app_ask_clicked',
 } as const
 
 /** Game ids used in event payloads — single source of truth for the `game` prop. */
@@ -156,6 +159,8 @@ export type PromptOpenedProps = {question_id: string; language: string}
 export type PromptPlayedProps = {deck_id: string; question_id: string; language: string}
 /** Web Play's email ask (issue #431); the email itself never goes in an event. */
 export type EmailAskProps = {deck_id: string; question_count: number}
+/** Web Play's get-the-app ask (issue #435). */
+export type AppAskProps = {deck_id: string; platform: 'ios' | 'android'; question_count: number}
 
 // ---------------------------------------------------------------------------
 // Typed track wrapper

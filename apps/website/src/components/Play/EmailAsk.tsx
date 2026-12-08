@@ -1,6 +1,6 @@
 import {useRef, useState} from 'react'
 import {EVENTS, track} from '@whocards/observability/events'
-import {recordEmailAskDecline, recordEmailAskSignup} from './email-ask'
+import {emailAsk} from './asks'
 
 type Status = {message: string; ok: boolean} | null
 
@@ -65,7 +65,7 @@ export const EmailAsk = ({deckId, questionCount, turnstileSiteKey, onClose}: Ema
 
   const close = () => {
     if (!done) {
-      recordEmailAskDecline()
+      emailAsk.recordDecline()
       track({name: EVENTS.EMAIL_ASK_DECLINED, props})
     }
     onClose()
@@ -89,7 +89,7 @@ export const EmailAsk = ({deckId, questionCount, turnstileSiteKey, onClose}: Ema
       })
       const message = messageOf(await res.json().catch(() => null))
       if (res.ok) {
-        recordEmailAskSignup()
+        emailAsk.recordDone()
         track({name: EVENTS.EMAIL_ASK_SUBMITTED, props})
         setDone(true)
         setStatus({message: message ?? 'Check your inbox to confirm.', ok: true})
@@ -108,7 +108,7 @@ export const EmailAsk = ({deckId, questionCount, turnstileSiteKey, onClose}: Ema
   return (
     <aside
       aria-labelledby='email-ask-title'
-      className='fixed inset-x-4 bottom-20 z-10 mx-auto flex max-w-sm flex-col gap-3 rounded-2xl border border-white/10 bg-darker p-4 text-white shadow-xl motion-safe:animate-[email-ask-in_300ms_ease-out]'
+      className='fixed inset-x-4 bottom-20 z-10 mx-auto flex max-w-sm flex-col gap-3 rounded-2xl border border-white/10 bg-darker p-4 text-white shadow-xl motion-safe:animate-[ask-in_300ms_ease-out]'
     >
       <h2 id='email-ask-title' className='font-semibold'>
         Want new questions and decks by email?
