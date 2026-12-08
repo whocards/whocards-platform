@@ -39,7 +39,7 @@ export const submitEventRequest = (
     to: INBOX,
     ...contact,
     about: 'Event request',
-    subject: `Event request: ${event}`,
+    subject: `Event request: ${event.replaceAll(/\s+/g, ' ')}`,
     form: 'whocards.cc/events',
     message: [...details, '', message].join('\n').trim(),
   })
