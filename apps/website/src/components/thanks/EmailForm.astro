@@ -5,7 +5,7 @@ import Checkbox from '~components/ui/Checkbox.astro'
 import Input from '~components/ui/Input.astro'
 import type {UserSelect} from '~server/db'
 import {TURNSTILE_ACTION} from '~server/turnstile'
-import {DECK_PRICES, QUOTE_FROM, SHIPPING, ZONE_NAMES, orderSummary} from '~constants/card-order'
+import {SHIPPING, ZONE_NAMES, orderSummary} from '~constants/card-order'
 import countries from '~data/countries.json'
 
 export type Props = {
@@ -21,15 +21,6 @@ const {formData, errors, user, submitted = false, mode = 'newsletter', siteKey} 
 const isRequest = mode === 'request'
 const heading = isRequest ? 'Your order' : 'Would you like to\nhear from us?'
 const subheading = isRequest ? 'Pick your decks and where to send them.' : undefined
-const bundle = formData?.bundle ?? '1'
-const bulk = bundle === 'bulk'
-const bundles = [
-  ...Object.entries(DECK_PRICES).map(([decks, price]) => ({
-    value: decks,
-    label: `${decks} ${decks === '1' ? 'deck' : 'decks'}: ${price} EUR`,
-  })),
-  {value: 'bulk', label: `${QUOTE_FROM} or more: we will quote`},
-]
 const newsletterChecked =
   formData?.newsletter === 'on' || formData?.newsletter === true || user?.newsletter === true
 ---
@@ -68,33 +59,15 @@ const newsletterChecked =
     />
     {isRequest && (
       <>
-        <fieldset class='flex flex-col gap-2 pb-2.5 text-start text-base font-medium'>
-          <legend class='pb-2'>Decks *</legend>
-          {bundles.map(({value, label}) => (
-            <label class='flex items-center gap-3 font-normal'>
-              <input
-                type='radio'
-                name='bundle'
-                value={value}
-                checked={value === bundle}
-                class='accent-primary-light'
-              />
-              {label}
-            </label>
-          ))}
-        </fieldset>
-        <div id='bulk-quantity' class:list={[!bulk && 'hidden']}>
-          <Input
-            name='quantity'
-            title='Number of decks'
-            type='number'
-            min={QUOTE_FROM}
-            required
-            disabled={!bulk}
-            value={bulk ? (formData?.quantity ?? '') : ''}
-            error={errors?.quantity}
-          />
-        </div>
+        <Input
+          name='quantity'
+          title='Number of decks'
+          type='number'
+          min={1}
+          required
+          value={formData?.quantity ?? '1'}
+          error={errors?.quantity}
+        />
         <Input
           name='organization'
           title='Organization (optional)'
@@ -180,10 +153,7 @@ const newsletterChecked =
             ))}
           </ul>
           <p id='order-summary' aria-live='polite' class='pt-3 text-base font-semibold text-white'>
-            {orderSummary(
-              bulk ? Number(formData?.quantity) || QUOTE_FROM : Number(bundle),
-              formData?.country ?? ''
-            )}
+            {orderSummary(Number(formData?.quantity ?? 1), formData?.country ?? '')}
           </p>
         </div>
         <label
@@ -232,7 +202,7 @@ const newsletterChecked =
 </div>
 
 <script>
-  import {QUOTE_FROM, orderSummary} from '~constants/card-order'
+  import {orderSummary} from '~constants/card-order'
 
   const form = document.getElementById('email-form') as HTMLFormElement
   const submit = form?.querySelector('button[type="submit"]')
@@ -248,16 +218,15 @@ const newsletterChecked =
   setIsValid()
 
   const summary = document.getElementById('order-summary')
-  const bulkQuantity = document.getElementById('bulk-quantity')
   const updateOrder = () => {
-    if (!form || !summary || !bulkQuantity) return
+    if (!form || !summary) return
     const data = new FormData(form)
-    const bulk = data.get('bundle') === 'bulk'
-    bulkQuantity.classList.toggle('hidden', !bulk)
-    bulkQuantity.querySelector('input')?.toggleAttribute('disabled', !bulk)
-    const quantity = bulk ? Number(data.get('quantity')) || QUOTE_FROM : Number(data.get('bundle'))
-    summary.textContent = orderSummary(quantity, String(data.get('country') ?? ''))
+    summary.textContent = orderSummary(
+      Number(data.get('quantity')),
+      String(data.get('country') ?? '')
+    )
   }
+  form?.addEventListener('input', updateOrder)
 
   form?.addEventListener('change', () => {
     updateOrder()

@@ -1,5 +1,4 @@
 import {z} from 'zod'
-import {isDeckQuantity} from '~constants/card-order'
 import {CONTACT_ABOUT_KEYS, contactPlatformFrom, contactVersionFrom} from '~constants/contact'
 import countries from '~data/countries.json'
 
@@ -52,10 +51,7 @@ export const contactMessageSchema = z.object({
 export const cardRequestSchema = thankYouFormSchema.extend({
   name: z.string().min(2, {message: 'Field is required'}),
   email: z.string().email({message: 'A valid email is required'}),
-  quantity: z.coerce
-    .number()
-    .int()
-    .refine(isDeckQuantity, {message: 'Choose 1 deck, 5 decks, or 10 or more'}),
+  quantity: z.coerce.number().int().min(1, {message: 'At least 1 deck is required'}),
   organization: z.string().optional().default(''),
   phone: z.string().regex(/^[\d\s()+-.]+$/, {message: 'Invalid phone number'}),
   address: z.string().min(1, {message: 'Field is required'}),

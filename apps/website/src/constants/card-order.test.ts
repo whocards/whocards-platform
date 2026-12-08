@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {isDeckQuantity, orderSummary, orderTotal, shippingZone} from './card-order'
+import {orderSummary, orderTotal, shippingZone} from './card-order'
 
 describe('orderTotal', () => {
   it.each([
@@ -12,8 +12,13 @@ describe('orderTotal', () => {
     expect(orderTotal(1, country)).toMatchObject({zone, decks: 29, total})
   })
 
-  it('prices the five-deck bundle', () => {
-    expect(orderTotal(5, 'FR')).toEqual({zone: 'eu', decks: 110, shipping: 8, total: 118})
+  it.each([
+    [3, 'US', 87, 15, 102],
+    [4, 'HU', 116, 8, 124],
+    [5, 'FR', 110, 8, 118],
+    [9, 'GB', 198, 12, 210],
+  ])('prices %i decks to %s per deck', (quantity, country, decks, shipping, total) => {
+    expect(orderTotal(quantity, country)).toMatchObject({decks, shipping, total})
   })
 
   it('quotes ten or more decks', () => {
@@ -28,29 +33,22 @@ describe('shippingZone', () => {
   })
 })
 
-describe('isDeckQuantity', () => {
-  it('takes 1, 5, or 10 and up', () => {
-    expect([1, 2, 5, 9, 10, 200].map(isDeckQuantity)).toEqual([
-      true,
-      false,
-      true,
-      false,
-      true,
-      true,
-    ])
-  })
-})
-
 describe('orderSummary', () => {
   it('waits for a country before showing a total', () => {
-    expect(orderSummary(1, '')).toBe('Decks: 29 EUR. Choose a country to see your total.')
+    expect(orderSummary(1, '')).toBe('1 deck: 29 EUR. Choose a country to see your total.')
   })
 
   it('adds shipping for the chosen country', () => {
-    expect(orderSummary(5, 'GB')).toBe('Total: 122 EUR (110 EUR decks, 12 EUR shipping to the UK)')
+    expect(orderSummary(3, 'US')).toBe(
+      'Total: 102 EUR (87 EUR for 3 decks, 15 EUR shipping to the US)'
+    )
   })
 
   it('quotes ten or more', () => {
     expect(orderSummary(12, 'GB')).toBe('12 decks: we will email you a quote.')
+  })
+
+  it('asks for a quantity when the field is empty', () => {
+    expect(orderSummary(0, 'GB')).toBe('Enter how many decks you need.')
   })
 })

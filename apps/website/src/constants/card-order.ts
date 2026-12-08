@@ -1,7 +1,8 @@
 // The only place a Card deck price or shipping cost lives. Amounts in EUR.
 // Draft values: the owner confirms them on the PR.
-export const DECK_PRICES: Readonly<Record<number, number>> = {1: 29, 5: 110}
-
+export const DECK_PRICE = 29
+export const VOLUME_DECK_PRICE = 22
+export const VOLUME_FROM = 5
 // From this many decks the price is quoted by email.
 export const QUOTE_FROM = 10
 
@@ -29,21 +30,22 @@ export const shippingZone = (country: string): ShippingZone => {
   return 'world'
 }
 
-export const isDeckQuantity = (quantity: number) =>
-  quantity in DECK_PRICES || quantity >= QUOTE_FROM
-
-// `country` is an ISO code; a quantity without a set price gets a quote, so no total.
+// `country` is an ISO code; from QUOTE_FROM decks the price is quoted, so no total.
 export const orderTotal = (quantity: number, country: string) => {
   const zone = shippingZone(country)
-  const decks = DECK_PRICES[quantity]
-  if (decks === undefined) return {zone, total: null}
+  if (quantity >= QUOTE_FROM) return {zone, total: null}
+  const decks = quantity * (quantity >= VOLUME_FROM ? VOLUME_DECK_PRICE : DECK_PRICE)
   const shipping = SHIPPING[zone]
   return {zone, decks, shipping, total: decks + shipping}
 }
 
+const deckCount = (quantity: number) => (quantity === 1 ? '1 deck' : `${quantity} decks`)
+
 export const orderSummary = (quantity: number, country: string) => {
+  if (!Number.isInteger(quantity) || quantity < 1) return 'Enter how many decks you need.'
   const order = orderTotal(quantity, country)
-  if (order.total === null) return `${quantity} decks: we will email you a quote.`
-  if (!country) return `Decks: ${order.decks} EUR. Choose a country to see your total.`
-  return `Total: ${order.total} EUR (${order.decks} EUR decks, ${order.shipping} EUR shipping to ${ZONE_NAMES[order.zone]})`
+  if (order.total === null) return `${deckCount(quantity)}: we will email you a quote.`
+  if (!country)
+    return `${deckCount(quantity)}: ${order.decks} EUR. Choose a country to see your total.`
+  return `Total: ${order.total} EUR (${order.decks} EUR for ${deckCount(quantity)}, ${order.shipping} EUR shipping to ${ZONE_NAMES[order.zone]})`
 }

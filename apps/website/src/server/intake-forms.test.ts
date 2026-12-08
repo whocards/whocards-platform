@@ -161,7 +161,7 @@ describe('card request', () => {
     expect(email.text).toMatch(/\nmessage: For our wedding in March\.$/)
   })
 
-  it('puts the server-side total for a priced bundle in the sheet and intake email', async () => {
+  it('puts the server-side total for a priced order in the sheet and intake email', async () => {
     const {submitCardRequest, cardRequestSchema} = await load()
     const order = await submitCardRequest(
       cardRequestSchema.parse({...form, quantity: '5', country: 'HU', total: '1'}),

@@ -7,6 +7,7 @@ import type {Icon as IconName} from 'virtual:astro-icon'
 import type {ZodIssue} from 'zod'
 import {FormSuccess} from '~components/thanks'
 import EmailForm from '~components/thanks/EmailForm.astro'
+import {DECK_PRICE, QUOTE_FROM, VOLUME_DECK_PRICE, VOLUME_FROM} from '~constants/card-order'
 import {contactLinks} from '~constants/navigation'
 import {env} from '~env'
 import {Layout} from '~layouts'
@@ -26,8 +27,6 @@ if (Astro.request.method === 'POST') {
   try {
     const rawFormData = await Astro.request.formData()
     formData = Object.fromEntries(rawFormData.entries()) as Record<string, string>
-    // A bundle radio carries its own deck count; only "bulk" uses the typed quantity.
-    if (formData.bundle !== 'bulk') formData.quantity = formData.bundle ?? ''
 
     // Bot protection: verify the Turnstile token server-side, replacing the old
     // honeypot. The secret is a required env var, so this always runs.
@@ -72,6 +71,10 @@ if (Astro.request.method === 'POST') {
       <p class='font-semibold md:text-lg'>
         Printed decks are paid. We print them in small runs and post them from Hungary, so the price
         covers the cards as well as delivery.
+      </p>
+      <p class='md:text-lg'>
+        {DECK_PRICE} EUR a deck, {VOLUME_DECK_PRICE} EUR a deck from {VOLUME_FROM} decks, and a
+        quote by email from {QUOTE_FROM} decks. Shipping is a flat rate for your country's zone.
       </p>
       <p class='md:text-lg'>
         Send your order and we will email you a payment link. Your decks ship once it is paid.
