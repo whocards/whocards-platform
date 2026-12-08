@@ -1,13 +1,8 @@
 ---
 import {Icon} from 'astro-icon/components'
 
-import Button from '~components/ui/Button.astro'
-import {
-  ANDROID_TESTER_FEEDBACK_URL,
-  ANDROID_TESTER_GROUP_URL,
-  ANDROID_TESTER_LINKS_READY,
-  ANDROID_TESTER_OPT_IN_URL,
-} from '~constants/android-testers'
+import AndroidTesterActions from '~components/App/AndroidTesterActions.astro'
+import {ANDROID_TESTER_FEEDBACK_URL} from '~constants/android-testers'
 import Layout from '~layouts/Layout.astro'
 
 const steps = [
@@ -53,42 +48,10 @@ const steps = [
           play one tiny round, and send us one note.
         </p>
 
-        {ANDROID_TESTER_LINKS_READY ? (
-          <div class='mt-8 grid w-full max-w-xl gap-3 sm:grid-cols-2'>
-            <Button
-              tag='a'
-              href={ANDROID_TESTER_GROUP_URL}
-              target='_blank'
-              rel='noopener noreferrer'
-              class='min-h-14'
-            >
-              Join the group
-            </Button>
-            <Button
-              tag='a'
-              href={ANDROID_TESTER_OPT_IN_URL}
-              target='_blank'
-              rel='noopener noreferrer'
-              variant='secondary'
-              light
-              class='min-h-14'
-            >
-              Open Play test
-            </Button>
-          </div>
-        ) : (
-          <div class='mt-8 max-w-xl rounded-2xl border border-white/15 bg-white/5 p-5'>
-            <p class='text-base font-semibold text-primary-light'>Testing links open soon.</p>
-            <p class='mt-2 leading-7 text-gray-lighter'>
-              We are preparing the Google Group and Play testing link. Check back here before
-              installing.
-            </p>
-          </div>
-        )}
-
-        <p class='mt-4 max-w-xl text-sm leading-6 text-gray-dark'>
-          Same Google account for both links. Leave the app installed for now.
-        </p>
+        <AndroidTesterActions
+          page='android-testers'
+          note='Leave the app installed for now so Google counts you as an active tester.'
+        />
       </div>
 
       <div class='relative min-h-[35rem] w-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-dark p-6 shadow-2xl shadow-black/30 sm:p-8 lg:min-h-[39rem]'>
@@ -140,6 +103,7 @@ const steps = [
             </p>
             <a
               href={ANDROID_TESTER_FEEDBACK_URL}
+              data-android-tester-action='feedback'
               class='mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary-light underline decoration-primary-light/50 underline-offset-4 hover:text-yellow-300'
             >
               Send feedback

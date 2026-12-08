@@ -1,0 +1,123 @@
+---
+import {Icon} from 'astro-icon/components'
+
+import {
+  ANDROID_TESTER_GROUP_URL,
+  ANDROID_TESTER_LINKS_READY,
+  ANDROID_TESTER_OPT_IN_URL,
+} from '~constants/android-testers'
+import type {AndroidTesterPage} from '~lib/android-testers-funnel'
+
+type Props = {
+  page: AndroidTesterPage
+  pendingCopy?: string
+  note?: string
+}
+
+const {
+  page,
+  pendingCopy = 'We are preparing the Google Group and Play testing link. Check back here before installing.',
+  note,
+} = Astro.props
+---
+
+<div data-android-tester-page={page}>
+  {ANDROID_TESTER_LINKS_READY ? (
+    <div class='group/steps mt-8 max-w-xl space-y-3' data-android-tester-steps data-step='group'>
+      <a
+        href={ANDROID_TESTER_GROUP_URL}
+        target='_blank'
+        rel='noopener noreferrer'
+        data-android-tester-action='group'
+        class='flex w-full items-center justify-between gap-4 rounded-2xl border px-5 py-4 text-left transition duration-300 group-data-[step=group]/steps:border-primary-light group-data-[step=group]/steps:bg-primary-light group-data-[step=group]/steps:text-dark group-data-[step=opt-in]/steps:border-white/25 group-data-[step=opt-in]/steps:bg-white/5 group-data-[step=opt-in]/steps:text-white group-data-[step=group]/steps:hover:bg-yellow-500 group-data-[step=opt-in]/steps:hover:border-white/50 group-data-[step=opt-in]/steps:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-light'
+      >
+        <span class='flex items-start gap-3.5'>
+          <span class='flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold group-data-[step=group]/steps:bg-dark/15 group-data-[step=group]/steps:text-dark group-data-[step=opt-in]/steps:bg-primary-light/20 group-data-[step=opt-in]/steps:text-primary-light'>
+            1
+          </span>
+          <span>
+            <span
+              data-step-badge='group'
+              class='block text-[0.7rem] font-semibold tracking-[0.14em] uppercase opacity-75'
+            >
+              Step 1
+            </span>
+            <span class='mt-0.5 block text-lg font-bold'>Join the Google Group</span>
+            <span class='mt-1 block text-xs leading-5 opacity-80'>
+              Tap “Join group” using the Google account on your Android phone.
+            </span>
+          </span>
+        </span>
+        <Icon name='fa-solid:external-link-alt' class='size-3.5 shrink-0 opacity-75' />
+      </a>
+
+      <a
+        href={ANDROID_TESTER_OPT_IN_URL}
+        target='_blank'
+        rel='noopener noreferrer'
+        data-android-tester-action='opt-in'
+        class='flex w-full items-center justify-between gap-4 rounded-2xl border px-5 py-4 text-left transition duration-300 group-data-[step=group]/steps:border-white/20 group-data-[step=group]/steps:bg-white/[0.04] group-data-[step=group]/steps:text-white/80 group-data-[step=opt-in]/steps:border-primary-light group-data-[step=opt-in]/steps:bg-primary-light group-data-[step=opt-in]/steps:text-dark group-data-[step=group]/steps:hover:border-white/40 group-data-[step=group]/steps:hover:bg-white/10 group-data-[step=group]/steps:hover:text-white group-data-[step=opt-in]/steps:hover:bg-yellow-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-light'
+      >
+        <span class='flex items-start gap-3.5'>
+          <span class='flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold group-data-[step=group]/steps:bg-white/10 group-data-[step=group]/steps:text-white group-data-[step=opt-in]/steps:bg-dark/15 group-data-[step=opt-in]/steps:text-dark'>
+            2
+          </span>
+          <span>
+            <span
+              data-step-badge='opt-in'
+              class='block text-[0.7rem] font-semibold tracking-[0.14em] uppercase opacity-75'
+            >
+              Step 2 · after Step 1
+            </span>
+            <span class='mt-0.5 block text-lg font-bold'>Open Play test</span>
+            <span class='mt-1 block text-xs leading-5 opacity-80'>
+              Tap “Become a tester”, then install WhoCards from Google Play.
+            </span>
+          </span>
+        </span>
+        <Icon name='fa-solid:external-link-alt' class='size-3.5 shrink-0 opacity-75' />
+      </a>
+
+      <p data-android-tester-hint class='pt-1 text-sm leading-6 text-gray-lighter'>
+        Start with Step 1, then come back here for Step 2. Use the same Google account for both.
+      </p>
+
+      <details class='rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs leading-5 text-gray-lighter'>
+        <summary class='cursor-pointer font-semibold text-white/90 select-none'>
+          Seeing “App not available” or a permission error?
+        </summary>
+        <ul class='mt-2.5 list-disc space-y-1.5 pl-4 text-gray-lighter'>
+          <li>
+            Make sure you tapped <strong>Join group</strong> in Step 1 before opening Step 2.
+          </li>
+          <li>
+            Open this page in <strong>Chrome</strong> (not inside WhatsApp, Instagram, or another
+            in-app browser) signed into the same Google account as your Play Store.
+          </li>
+          <li>
+            If you have multiple Google accounts on your phone, switch to your Play Store account at
+            the top right of the Google page.
+          </li>
+        </ul>
+      </details>
+
+      {note && <p class='text-sm leading-6 text-gray-dark'>{note}</p>}
+    </div>
+  ) : (
+    <div class='mt-8 max-w-xl rounded-2xl border border-white/15 bg-white/5 p-5'>
+      <p class='text-base font-semibold text-primary-light'>Testing links open soon.</p>
+      <p class='mt-2 leading-7 text-gray-lighter'>{pendingCopy}</p>
+    </div>
+  )}
+</div>
+
+<script>
+  import {wireAndroidTesterFunnel} from '~lib/android-testers-funnel'
+  import type {AndroidTesterPage} from '~lib/android-testers-funnel'
+
+  const container = document.querySelector<HTMLElement>('[data-android-tester-page]')
+  const page =
+    (container?.dataset.androidTesterPage as AndroidTesterPage | undefined) ?? 'android-testers'
+
+  wireAndroidTesterFunnel({page})
+</script>
