@@ -7,9 +7,18 @@ export type CardOrderPaymentProps = Readonly<{
   /** Total in EUR, shipping included. */
   total: number
   paymentUrl: string
+  /** A personal line or two; separate paragraphs with a blank line. */
+  note?: string
 }>
 
-const deckCount = (decks: number) => (decks === 1 ? '1 deck' : `${decks} decks`)
+export const deckCount = (decks: number) => (decks === 1 ? '1 deck' : `${decks} decks`)
+
+/** A hand-written note as paragraphs, empty when there is none. */
+export const noteParagraphs = (note?: string) =>
+  (note ?? '')
+    .split(/\n\s*\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
 
 export const cardOrderPaymentSubject = 'Your WhoCards order: payment link'
 export const cardOrderPaymentPreview = (props: CardOrderPaymentProps) =>
@@ -18,10 +27,11 @@ export const cardOrderPaymentPreview = (props: CardOrderPaymentProps) =>
 const action = 'Pay for my order'
 const closing = 'Thanks,'
 
-const body = ({name, decks, total}: CardOrderPaymentProps) => [
+const body = ({name, decks, total, note}: CardOrderPaymentProps) => [
   `Hi ${name},`,
   `Thanks for ordering WhoCards. Your order is ${deckCount(decks)}, and the total is ${total} EUR, shipping included.`,
   'Pay with the link below. We post your decks from Hungary as soon as the payment comes in.',
+  ...noteParagraphs(note),
 ]
 
 export function CardOrderPaymentEmail(props: CardOrderPaymentProps) {
@@ -46,8 +56,12 @@ Avi`
 }
 
 CardOrderPaymentEmail.PreviewProps = {
-  name: 'Dana',
+  name: 'Sam',
   decks: 5,
   total: 118,
-  paymentUrl: 'https://example.com/pay',
+  paymentUrl: 'https://example.test/pay',
+  note: 'Sorry for the slow reply, the last few weeks got away from me.',
 } satisfies CardOrderPaymentProps
+
+// oxlint-disable-next-line import/no-default-export -- required by React Email template discovery
+export default CardOrderPaymentEmail

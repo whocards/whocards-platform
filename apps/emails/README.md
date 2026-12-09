@@ -16,6 +16,16 @@ pnpm email:export
 onboarding, day-7, and completion emails as HTML plus authored plain text under
 `apps/emails/dist/`. `email:export` exports every template through the React Email CLI.
 
+For a hand-sent email (the Card order templates), render one template with its props:
+
+```bash
+pnpm email:render card-order-shipped --props '{"name":"Sam","decks":3,"note":"Sorry for the wait."}' --out dist
+```
+
+It writes `<template>.html` and `<template>.txt` to `--out` (default `apps/emails/dist`) and prints
+the subject. Separate note paragraphs with a blank line (`\n\n`). Each template's props are its
+`PreviewProps`, minus the optional ones.
+
 Set `ANDROID_TESTER_SIGNUP_URL` to the signup form, tester group, or landing page you want the CTA
 to open. Preview/render use a non-production placeholder if it is absent; sending requires it.
 Set `ANDROID_TESTER_GROUP_URL` to the tester Google Group, `ANDROID_TESTER_OPT_IN_URL` to the
