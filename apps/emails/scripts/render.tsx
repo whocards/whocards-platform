@@ -1,5 +1,6 @@
 import {mkdir, writeFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
+import {parseArgs} from 'node:util'
 
 import {render, toPlainText} from '@react-email/render'
 import {buildPlayStoreUrl} from '@whocards/app-store'
@@ -27,6 +28,37 @@ import {
 } from '../src/templates/app-launch-announcement'
 import {BetaValidatedEmail, betaValidatedText} from '../src/templates/buildup-beta-validated'
 import {WaitlistLiveEmail, waitlistLiveText} from '../src/templates/buildup-waitlist-live'
+
+// `pnpm email:render <template> --props '<json>' [--out <dir>]` renders one template for a hand-sent email.
+const cli = parseArgs({
+  allowPositionals: true,
+  options: {props: {type: 'string'}, out: {type: 'string', default: 'dist'}},
+})
+const [template] = cli.positionals
+const isComponent = (value: unknown): value is (props: object) => React.ReactNode =>
+  typeof value === 'function'
+if (template) {
+  const module: Record<string, unknown> = await import(`../src/templates/${template}.tsx`)
+  const Email = module.default
+  if (!isComponent(Email)) throw new Error(`src/templates/${template}.tsx has no default export`)
+  const base = Email.name.replace(/Email$/, '').replace(/^./, (c) => c.toLowerCase())
+  const text = module[`${base}Text`]
+  if (typeof text !== 'function')
+    throw new Error(`src/templates/${template}.tsx has no ${base}Text`)
+  const props: object = JSON.parse(cli.values.props ?? '{}')
+  const html = await render(createElement(Email, props))
+  const plain = String(text(props))
+  // A missing prop renders as "undefined" rather than failing, so refuse to write it.
+  if (plain.includes('undefined')) throw new Error(`Missing props:\n${plain}`)
+  const subject = module[`${base}Subject`]
+  const out = resolve(cli.values.out)
+  await mkdir(out, {recursive: true})
+  await writeFile(resolve(out, `${template}.html`), html)
+  await writeFile(resolve(out, `${template}.txt`), plain)
+  console.log(`Subject: ${typeof subject === 'function' ? subject(props) : subject}`)
+  console.log(`Wrote ${out}/${template}.html and .txt`)
+  process.exit(0)
+}
 
 // Non-production placeholders so a preview rendered without env never embeds a
 // real (or real-looking, not-yet-live) tester link. Set the ANDROID_TESTER_*
