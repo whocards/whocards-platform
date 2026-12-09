@@ -42,3 +42,16 @@ export const getCurrentMember = createServerFn({method: 'GET'}).handler(
     }
   }
 )
+
+const MEMBER_FRESH_MS = 60_000
+let recent: {at: number; member: CurrentMember} | undefined
+
+/** For route guards: in the browser a signed-in member is reused for a minute, so moving between
+ *  pages doesn't wait on the server. Every tRPC call still checks the session itself. */
+export const getRecentMember = async (now = Date.now()): Promise<CurrentMember | null> => {
+  if (typeof window === 'undefined') return getCurrentMember()
+  if (recent && now - recent.at < MEMBER_FRESH_MS) return recent.member
+  const member = await getCurrentMember()
+  recent = member ? {at: now, member} : undefined
+  return member
+}
