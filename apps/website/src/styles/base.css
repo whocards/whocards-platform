@@ -220,8 +220,8 @@ html {
   }
 }
 
-/* Play's email ask slides up into place; EmailAsk.tsx applies it under motion-safe only. */
-@keyframes email-ask-in {
+/* Play's asks slide up into place; EmailAsk and AppAsk apply it under motion-safe only. */
+@keyframes ask-in {
   from {
     opacity: 0;
     transform: translateY(1rem);
