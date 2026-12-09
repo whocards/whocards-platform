@@ -303,6 +303,8 @@ export const Play = ({
     if (
       emailAskSiteKey &&
       !emailAskedRef.current &&
+      // waits while the app ask is open: both sit in the same spot
+      appAskOpen === null &&
       emailAsk.shouldAsk(shownCount, askAfter.email)
     ) {
       emailAskedRef.current = true

@@ -140,7 +140,7 @@ function SettingForm({setting}: {setting: Setting}) {
           </Button>
           <Button
             type="button"
-            disabled={setting.value === null || reset.isPending}
+            disabled={setting.updatedAt === null || reset.isPending}
             onClick={() => {
               if (confirm(`Reset "${setting.label}" to its default?`)) reset.mutate()
             }}
