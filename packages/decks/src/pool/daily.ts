@@ -26,3 +26,15 @@ export const questionOfTheDay = (dateKey: string): QuestionId => {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a non-negative remainder of the Pool's length always indexes it.
   return order[day - cycle * poolQuestionIds.length] as QuestionId
 }
+
+/**
+ * The weekly-email Question for the UTC week holding `date`: weeks run Monday to Sunday and walk the
+ * Pool in order, so no question repeats until the Pool runs out. `week` is that Monday, `YYYY-MM-DD`.
+ */
+export const questionOfTheWeek = (date: Date): {id: QuestionId; week: string} => {
+  // 1970-01-01 was a Thursday, so +3 puts week boundaries on Mondays.
+  const weekIndex = Math.floor((Math.floor(date.getTime() / DAY_MS) + 3) / 7)
+  const week = new Date((weekIndex * 7 - 3) * DAY_MS).toISOString().slice(0, 10)
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a non-negative remainder of the Pool's length always indexes it.
+  return {id: poolQuestionIds[weekIndex % poolQuestionIds.length] as QuestionId, week}
+}

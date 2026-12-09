@@ -1,0 +1,36 @@
+---
+import Button from '~components/ui/Button.astro'
+import {eventPath, eventPaths} from '~data/events'
+import type {Event} from '~data/events'
+import Layout from '~layouts/Event.astro'
+import {SddPlayer} from '../sdd-2026/_components/player'
+
+export const getStaticPaths = eventPaths
+
+const {event} = Astro.props as {event: Event}
+const date = (iso: string) =>
+  new Date(iso).toLocaleDateString('en', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+const dates =
+  event.dates && [event.dates.start, ...(event.dates.end ? [event.dates.end] : [])].map(date)
+---
+
+<Layout event={event}>
+  {event.deck === 'hosted' ? (
+    <SddPlayer client:only='react' />
+  ) : (
+    <div class='flex flex-1 flex-col items-center justify-center gap-6 py-12 text-center'>
+      <img src={event.logo} alt='' class='h-24 w-auto' />
+      <h1 class='font-title text-4xl font-bold'>{event.name}</h1>
+      {dates && <p class='text-gray-dark'>{dates.join(' – ')}</p>}
+      <p class='text-lg'>{event.copy.description}</p>
+      <Button tag='a' href={`${eventPath(event.slug)}/play`}>
+        Play
+      </Button>
+    </div>
+  )}
+</Layout>
