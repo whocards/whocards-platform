@@ -13,12 +13,14 @@ import {sendRecapsWithResend, sendRevisitsWithResend} from './routers/games-mail
 import {createDrizzleHostStore} from './routers/games-store'
 import {peopleRouter} from './routers/people'
 import {questionReviewRouter} from './routers/question-review'
+import {siteSettingsRouter} from './routers/site-settings'
 import {createTranslationRouter} from './routers/translation'
 import {createTRPCRouter} from './trpc'
 
 export const appRouter = createTRPCRouter({
   people: peopleRouter,
   announcements: announcementsRouter,
+  siteSettings: siteSettingsRouter,
   decks: decksRouter,
   questionReview: questionReviewRouter,
   discussionAgent: discussionAgentRouter,

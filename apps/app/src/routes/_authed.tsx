@@ -34,7 +34,7 @@ const signOut = () => {
 }
 
 const navLink =
-  'flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-gray-lighter transition-colors hover:bg-white/5 hover:text-white md:min-h-9'
+  'flex min-h-11 items-center rounded-xl px-3 text-sm whitespace-nowrap font-semibold text-gray-lighter transition-colors hover:bg-white/5 hover:text-white md:min-h-9'
 const navActive = {
   className: 'bg-yellow-400/10 text-yellow-400 hover:bg-yellow-400/10 hover:text-yellow-400',
 }
@@ -76,6 +76,14 @@ function AuthedLayout() {
               className={navLink}
             >
               Announcements
+            </Link>
+            <Link
+              to="/admin/site-settings"
+              onClick={close}
+              activeProps={navActive}
+              className={navLink}
+            >
+              Site settings
             </Link>
             <Link to="/translate" onClick={close} activeProps={navActive} className={navLink}>
               Translate

@@ -43,6 +43,8 @@ export type PlayProps = {
   emailAskSiteKey?: string
   /** Store links; when set, Play offers the app mid-game on phones (issue #435). */
   appAskLinks?: AppAskLinks
+  /** Distinct Questions shown before each ask (site settings); without it Play never asks. */
+  askAfter?: {email: number; app: number}
 }
 
 /** One queue per island, recording each serve to the Answer record via tRPC. */
@@ -92,6 +94,7 @@ export const Play = ({
   isPoolBacked = false,
   emailAskSiteKey,
   appAskLinks,
+  askAfter = {email: Infinity, app: Infinity},
 }: PlayProps) => {
   const questionIds = useMemo(() => Object.keys(questions), [questions])
   const defaultLanguage = languages[0]
@@ -297,7 +300,11 @@ export const Play = ({
 
     shownIdsRef.current.add(questionId)
     const shownCount = shownIdsRef.current.size
-    if (emailAskSiteKey && !emailAskedRef.current && emailAsk.shouldAsk(shownCount)) {
+    if (
+      emailAskSiteKey &&
+      !emailAskedRef.current &&
+      emailAsk.shouldAsk(shownCount, askAfter.email)
+    ) {
       emailAskedRef.current = true
       setEmailAskAt(shownCount)
       track({
@@ -307,7 +314,7 @@ export const Play = ({
     } else if (appAskLinks && !appAskedRef.current && emailAskAt === null) {
       // waits while the email ask is open, then shows on the next new Question
       const target = appAskTarget(navigator, appAskLinks)
-      if (target && appAsk.shouldAsk(shownCount)) {
+      if (target && appAsk.shouldAsk(shownCount, askAfter.app)) {
         appAskedRef.current = true
         setAppAskOpen({target, at: shownCount})
         track({
