@@ -1,10 +1,13 @@
 import {getContainerRenderer} from '@astrojs/react'
 import {experimental_AstroContainer as AstroContainer} from 'astro/container'
 import {loadRenderers} from 'astro:container'
-import {describe, expect, it} from 'vitest'
+import {describe, expect, it, vi} from 'vitest'
 import {events, parseEvents} from '~data/events'
 import Index from './index.astro'
 import Play from './play.astro'
+
+// The pages import ~env, which validates server vars CI doesn't set.
+vi.mock('~env', () => ({env: {}}))
 
 const fixture = parseEvents([
   {
