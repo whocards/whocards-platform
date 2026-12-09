@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react'
 import {logWarn} from '@whocards/observability'
 import {EVENTS, track} from '@whocards/observability/events'
+import type {ShareEventName} from '@whocards/observability/events'
 import type {ShareImageFormat} from './share-ui'
 import {
   ASKER_NAME_MAX,
@@ -120,9 +121,9 @@ export const ShareSheet = ({
     }
   }, [onClose])
 
-  const emitShareCompleted = (
+  const emitShare = (
     format: 'link' | ShareImageFormat | 'ask',
-    name: typeof EVENTS.SHARE_COMPLETED | typeof EVENTS.ASK_SENT = EVENTS.SHARE_COMPLETED
+    name: ShareEventName = EVENTS.SHARE_COMPLETED
   ) => {
     track({
       name,
@@ -136,8 +137,9 @@ export const ShareSheet = ({
 
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
+        emitShare('link', EVENTS.SHARE_SHEET_OPENED)
         await navigator.share({title: 'WhoCards', text: questionText, url})
-        emitShareCompleted('link')
+        emitShare('link')
       } catch (error) {
         // AbortError = the player closed the OS sheet without picking a target —
         // not a failure, and not a completed share (CONTEXT.md: share is never a
@@ -152,7 +154,7 @@ export const ShareSheet = ({
     try {
       await navigator.clipboard.writeText(url)
       setLinkCopied(true)
-      emitShareCompleted('link')
+      emitShare('link')
     } catch (error) {
       logWarn('share-sheet: clipboard copy failed', error)
       setLinkError(true)
@@ -166,8 +168,9 @@ export const ShareSheet = ({
 
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
+        emitShare('ask', EVENTS.SHARE_SHEET_OPENED)
         await navigator.share({title: 'WhoCards', text, url})
-        emitShareCompleted('ask', EVENTS.ASK_SENT)
+        emitShare('ask', EVENTS.ASK_SENT)
       } catch (error) {
         if (!(error instanceof Error) || error.name !== 'AbortError') {
           logWarn('share-sheet: ask share failed', error)
@@ -179,7 +182,7 @@ export const ShareSheet = ({
     try {
       await navigator.clipboard.writeText(`${text}\n\n${url}`)
       setAskCopied(true)
-      emitShareCompleted('ask', EVENTS.ASK_SENT)
+      emitShare('ask', EVENTS.ASK_SENT)
     } catch (error) {
       logWarn('share-sheet: ask copy failed', error)
     }
@@ -195,6 +198,7 @@ export const ShareSheet = ({
 
       if (canShareFiles) {
         const file = new File([blob], filename, {type: 'image/png'})
+        emitShare(format, EVENTS.SHARE_SHEET_OPENED)
         await navigator.share({files: [file]})
       } else {
         const objectUrl = URL.createObjectURL(blob)
@@ -210,7 +214,7 @@ export const ShareSheet = ({
       }
 
       setImageState((state) => ({...state, [format]: 'idle'}))
-      emitShareCompleted(format)
+      emitShare(format)
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') {
         // player closed the OS sheet without picking a target — not a failure

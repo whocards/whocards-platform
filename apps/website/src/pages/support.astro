@@ -1,0 +1,102 @@
+---
+export const prerender = false
+
+import {Icon} from 'astro-icon/components'
+import Button from '~components/ui/Button.astro'
+import {env} from '~env'
+import {Layout} from '~layouts'
+
+// Hidden until PUBLIC_SUPPORT_URL is set, like /app before a store is live.
+const supportUrl = env.PUBLIC_SUPPORT_URL
+if (!supportUrl) return Astro.redirect('/', 302)
+
+const pays = [
+  'Hosting the website and the app.',
+  "Printing decks for people and groups who can't pay for them.",
+  'Translations, so more people can play in their own language.',
+  'Time to write new Questions and keep building WhoCards.',
+]
+
+const ways = [
+  {
+    icon: 'cards',
+    title: 'Order a deck',
+    text: 'Printed Cards for your table, your team or a friend.',
+    href: '/request-cards',
+  },
+  {
+    icon: 'group',
+    title: 'Bring WhoCards to an event',
+    text: 'A deck made for your conference, festival or offsite.',
+    href: '/events',
+  },
+  {
+    icon: 'group-chat',
+    title: 'Translate',
+    text: "Help bring the Questions to a language they aren't in yet. Write to us and we'll get you started.",
+    href: '/contact',
+  },
+  {
+    icon: 'chat',
+    title: 'Share',
+    text: 'Send a Question to someone you want to know better.',
+    href: '/play',
+  },
+]
+---
+
+<Layout
+  title='Support WhoCards'
+  description='WhoCards Questions are free for everyone, in 14 languages. Support the work that keeps them that way.'
+  class='pt-28 lg:pt-32'
+>
+  <div class='flex w-full flex-col gap-16 px-5 pb-14 md:px-[2vw] lg:max-w-4xl xl:px-0'>
+    <section class='flex flex-col items-center gap-5 text-center'>
+      <h1 class='font-title text-4xl leading-tight font-bold tracking-tight text-white lg:text-6xl'>
+        Support WhoCards
+      </h1>
+      <p class='max-w-2xl text-lg text-gray-dark lg:text-xl'>
+        WhoCards Questions help people get past "What do you do?" to "Who are you?". They are free
+        and open, for everyone, in 14 languages, and they stay that way.
+      </p>
+      <p class='max-w-2xl text-lg text-gray-dark lg:text-xl'>
+        If WhoCards has given you a good conversation, you can help keep it going.
+      </p>
+    </section>
+
+    <section class='flex flex-col items-center gap-6'>
+      <h2 class='text-gradient font-title text-3xl font-bold tracking-tight lg:text-5xl'>
+        What your support pays for
+      </h2>
+      <ul class='flex w-full max-w-2xl flex-col gap-3 text-lg text-gray-dark'>
+        {pays.map((item) => (
+          <li class='flex items-start gap-3'>
+            <Icon name='check-round' class='mt-1 h-5 w-5 shrink-0' />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+      <Button tag='a' href={supportUrl} target='_blank' rel='noopener noreferrer'>
+        Support WhoCards
+      </Button>
+    </section>
+
+    <section class='flex flex-col items-center gap-8'>
+      <h2 class='text-gradient font-title text-3xl font-bold tracking-tight lg:text-5xl'>
+        Other ways to help
+      </h2>
+      <div class='grid w-full grid-cols-1 gap-6 md:grid-cols-2'>
+        {ways.map(({icon, title, text, href}) => (
+          <a
+            href={href}
+            class='flex flex-col gap-3 rounded-2xl border border-dark p-6 hover:border-primary-light'
+          >
+            <Icon name={icon} class='h-12 w-12' />
+            <h3 class='font-title text-2xl font-bold text-white'>{title}</h3>
+            <p class='text-gray-dark'>{text}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>

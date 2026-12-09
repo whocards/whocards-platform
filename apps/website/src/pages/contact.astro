@@ -86,14 +86,22 @@ if (Astro.request.method === 'POST') {
 
     <div class='md:col-start-2 md:row-span-2 md:row-start-1'>
       {confirmed ? (
-        <FormSuccess
-          class='h-full'
-          type='message'
-          href='/contact'
-          title='Message sent!'
-          message="Thanks for reaching out. We'll get back to you soon."
-          buttonLabel='Send another message'
-        />
+        <>
+          <FormSuccess
+            class='h-full'
+            type='message'
+            href='/contact'
+            title='Message sent!'
+            message="Thanks for reaching out. We'll get back to you soon."
+            buttonLabel='Send another message'
+          />
+          <div id='contact-event' hidden data-about={contactAboutFrom(formData?.about)} />
+          <script>
+            import {EVENTS, track} from '@whocards/observability/events'
+            const about = document.getElementById('contact-event')?.dataset.about ?? ''
+            track({name: EVENTS.CONTACT_SUBMITTED, props: {about}})
+          </script>
+        </>
       ) : (
         <ContactForm
           formData={formData}

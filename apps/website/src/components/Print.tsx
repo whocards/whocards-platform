@@ -1,6 +1,7 @@
 import {Icon as _Icon} from '@iconify-icon/react'
 import type {IconifyIconProps} from '@iconify-icon/react'
 import {useStore} from '@nanostores/react'
+import {EVENTS, track} from '@whocards/observability/events'
 import {useState} from 'react'
 import type {ComponentType} from 'react'
 import {
@@ -52,6 +53,10 @@ export function Print() {
     ? buildPrintDownloadUrl('library', store.lang, preset, offsetX, offsetY)
     : undefined
   const testPrintUrl = preset ? buildCalibrationDownloadUrl(preset, offsetX, offsetY) : undefined
+
+  const trackDownload = (kind: 'deck' | 'test') => {
+    if (preset) track({name: EVENTS.PRINT_DOWNLOADED, props: {kind, preset, language: store.lang}})
+  }
 
   const updateOffset = (axis: 'offsetX' | 'offsetY', value: number) => {
     if (!preset) return
@@ -132,6 +137,7 @@ export function Print() {
               })}
               aria-disabled={!canDownload}
               href={downloadUrl}
+              onClick={() => trackDownload('deck')}
             >
               Download
             </a>
@@ -141,6 +147,7 @@ export function Print() {
               })}
               aria-disabled={!preset}
               href={testPrintUrl}
+              onClick={() => trackDownload('test')}
             >
               Test print
             </a>

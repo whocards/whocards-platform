@@ -1,4 +1,7 @@
+import {env} from '~env'
+
 import {APP_VISIBLE} from './app'
+import {supportLinks} from './support'
 import {websiteNextUrl} from './urls'
 
 export type Link = {
@@ -19,7 +22,6 @@ export const mainLinks: Link[] = [
   // Only surface the /app entry when the funnel is visible (a store is live).
   // `pop` gives it a tasteful on-brand glow in the nav.
   ...(APP_VISIBLE ? [{href: '/app', title: 'Get the App', pop: true} as Link] : []),
-  // {href: donationUrl, title: 'Donate', external: true},
   {href: '/request-cards', title: 'Request Cards', button: true},
 ]
 
@@ -32,7 +34,6 @@ export const eventLinks: Link[] = [
 ]
 
 export const eventMainLinks: Link[] = [
-  // {href: donationUrl, title: 'Donate', external: true},
   {href: '/request-cards', title: 'Request Cards', button: true},
 ]
 
@@ -52,6 +53,7 @@ export const contactLinks: Link[] = [
 export const footerLinks: Link[] = [
   ...mainLinks.filter((link) => !link.button),
   {href: '/en/conversation-starters', title: 'Conversation Starters'},
+  ...supportLinks(env.PUBLIC_SUPPORT_URL),
 ]
 
 export const legalLinks: Link[] = [
