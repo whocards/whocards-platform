@@ -1,6 +1,7 @@
 import {drizzleAdapter} from '@better-auth/drizzle-adapter'
 import {betterAuth} from 'better-auth'
 import {magicLink, organization} from 'better-auth/plugins'
+import {tanstackStartCookies} from 'better-auth/tanstack-start'
 import {MagicLinkEmail, magicLinkSubject, magicLinkText} from '@whocards/emails'
 import {sendEmail} from '@whocards/emails/resend'
 
@@ -43,7 +44,9 @@ export const auth = betterAuth({
   emailAndPassword: {enabled: false},
   ...(googleProvider ? {socialProviders: {google: googleProvider}} : {}),
   user: {modelName: 'app_user'},
-  session: {modelName: 'app_session'},
+  // The signed cookie carries the session for five minutes, so most requests skip the session query;
+  // a revoked session or changed name shows after at most that long.
+  session: {modelName: 'app_session', cookieCache: {enabled: true, maxAge: 5 * 60}},
   account: {modelName: 'app_account'},
   verification: {modelName: 'app_verification'},
   hooks: {before: translatorsOffOrganizationEndpoints},
@@ -80,5 +83,7 @@ export const auth = betterAuth({
       // server-side bootstrap (see server/auth/bootstrap.ts), not by end users.
       allowUserToCreateOrganization: false,
     }),
+    // Must stay last: lets getSession in a server function refresh the session cookie cache.
+    tanstackStartCookies(),
   ],
 })

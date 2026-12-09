@@ -6,7 +6,7 @@ import {Page, PageHeader} from '~/components/page'
 import {Button} from '~/components/ui/button'
 import {authClient} from '~/lib/auth-client'
 import {roleAtLeast} from '~/server/auth/permissions'
-import {getCurrentMember} from '~/server/auth/session'
+import {getRecentMember} from '~/server/auth/session'
 import type {CurrentMember} from '~/server/auth/session'
 
 declare module '@tanstack/react-router' {
@@ -19,7 +19,7 @@ declare module '@tanstack/react-router' {
 
 export const Route = createFileRoute('/_authed')({
   beforeLoad: async ({location}): Promise<CurrentMember> => {
-    const member = await getCurrentMember()
+    const member = await getRecentMember()
     if (!member) throw redirect({to: '/sign-in'})
     if (member.membership?.role === 'translator' && location.pathname !== '/translate') {
       throw redirect({to: '/translate'})
