@@ -7,7 +7,7 @@ import {eq} from 'drizzle-orm'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 import type {PgDatabase, PgQueryResultHKT} from 'drizzle-orm/pg-core'
 import * as schema from './db/schema'
-import {confirmConsent, upsertConsent, upsertUser} from './db/upsert'
+import {confirmConsent, unsubscribeByEmailAndType, upsertConsent, upsertUser} from './db/upsert'
 import {resetTestDb} from './db/test-helpers'
 import type {TestDb} from './db/test-helpers'
 import {
@@ -300,6 +300,30 @@ describe('double opt-in', () => {
     const summaries = await syncEmailConsents(db, 'optin@example.com', deps)
     expect(summaries.map((s) => s.result.status)).toEqual(['synced'])
     expect(fakeContacts.createCalls[0].segments).toEqual([{id: 'nl-seg-1'}])
+  })
+
+  it('an unsubscribed newsletter consent never reaches the segment the weekly email goes to', async () => {
+    const fakeContacts = makeFakeContacts()
+    const deps: SyncDeps = {
+      resendContacts: fakeContacts,
+      segmentIdFor: makeSegmentIdResolver('nl-seg-1', 'wl-seg-2'),
+      logger: silentLogger,
+    }
+    await upsertConsent(db, {
+      email: 'gone@example.com',
+      consentType: 'newsletter',
+      consentSource: 'footer',
+      confirmed: true,
+    })
+    await unsubscribeByEmailAndType(db, {
+      email: 'gone@example.com',
+      consentType: 'newsletter',
+      source: 'resend_contact_unsubscribe',
+    })
+
+    expect(await syncEmailConsents(db, 'gone@example.com', deps)).toEqual([])
+    expect(await db.select().from(schema.emailConsent).where(buildNeedsSyncWhere())).toEqual([])
+    expect(fakeContacts.createCalls).toHaveLength(0)
   })
 })
 
