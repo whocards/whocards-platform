@@ -54,6 +54,8 @@ Each time a Device answers a Question, the app records one Answer entry containi
 - Which language was active at the time.
 - The time we received the answer (recorded on our server, not sent by the app).
 
+Playing, in the app or on our website, also collects non-identifying data, such as approximate location (the country, derived from your network connection and stored with each Answer), device and app details, and how Questions are played.
+
 This Answer record is the single source of truth for the shared Global Game: it tracks which Questions have been answered across all Devices and determines what the next Question will be. It does not contain the content of any conversation.
 
 Answers are queued on the device when there is no network connection and flushed to the server once connectivity is restored (offline play). The Answer record is durable and append-only.
