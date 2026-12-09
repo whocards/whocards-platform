@@ -1,6 +1,7 @@
 import {z} from 'zod'
 import {CONTACT_ABOUT_KEYS, contactPlatformFrom, contactVersionFrom} from '~constants/contact'
 import countries from '~data/countries.json'
+import {OFFER_IDS} from '~constants/offers'
 
 export const thankYouFormSchema = z.object({
   privacy: z.literal('on', {error: 'Field is required'}).transform((val) => val === 'on'),
@@ -64,6 +65,13 @@ export const cardRequestSchema = thankYouFormSchema.extend({
 })
 
 const optionalText = (max: number) => z.string().trim().max(max).optional().default('')
+
+export const offerInterestSchema = z.object({
+  offer: z.enum(OFFER_IDS),
+  email: contactMessageSchema.shape.email,
+  note: optionalText(1000),
+  turnstileToken: z.string().default(''),
+})
 
 export const eventRequestSchema = contactMessageSchema.pick({name: true, email: true}).extend({
   organization: optionalText(200),

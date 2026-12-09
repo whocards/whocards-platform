@@ -31,6 +31,10 @@ vi.mock('~server/db', () => ({insertUser: mocks.insertUser, insertConsent: mocks
 vi.mock('~server/gsheet', () => ({createContactSheetRow: mocks.createContactSheetRow}))
 vi.mock('~server/consent-sync', () => ({syncConsentsBestEffort: async () => {}}))
 vi.mock('@whocards/emails/contact', () => ({sendContactMessage: mocks.sendContactMessage}))
+const offerSettings = vi.hoisted(() => ({enabled: true, price: 129}))
+vi.mock('~server/site-settings', () => ({
+  getSiteSettings: async () => ({offerPractitionerPack: offerSettings}),
+}))
 vi.mock('~server/turnstile', async (importOriginal) => ({
   ...(await importOriginal<typeof Turnstile>()),
   verifyTurnstile: async () => ({ok: true}),
@@ -52,6 +56,7 @@ const routes = {
   'translator-signup': () => import('../pages/api/translator-signup'),
   'app-launch-subscribe': () => import('../pages/api/app-launch-subscribe'),
   'newsletter-subscribe': () => import('../pages/api/newsletter-subscribe'),
+  'offer-interest': () => import('../pages/api/offer-interest'),
 }
 
 const post = async (route: keyof typeof routes, body: Record<string, unknown>) => {
@@ -86,6 +91,7 @@ const failIntake = () =>
 
 beforeEach(() => {
   pending = []
+  offerSettings.enabled = true
   envMock.INTAKE_EMAIL = INTAKE
   send.mockReset()
   send.mockResolvedValue({error: null})
@@ -255,5 +261,30 @@ describe('newsletter-subscribe source', () => {
   it('refuses a source outside the allow-list', async () => {
     const response = await post('newsletter-subscribe', {email: 'tom@example.com', source: 'x'})
     expect(response.status).toBe(400)
+  })
+})
+
+describe('offer-interest', () => {
+  const body = {offer: 'practitioner-pack', email: 'tom@example.com', note: 'For my group.'}
+
+  it('sends the copy to avi@ and one intake email with the offer and its live price', async () => {
+    const response = await post('offer-interest', body)
+    expect(response.status).toBe(200)
+    expect(mocks.sendContactMessage).toHaveBeenCalledWith(
+      expect.objectContaining({to: 'avi@whocards.cc', subject: 'Offer interest: For practitioners'})
+    )
+    expect(await intakeSends()).toEqual([
+      expect.objectContaining({
+        subject: '[whocards] offer-interest: tom@example.com',
+        text: 'email: tom@example.com\noffer: practitioner-pack\nprice: 129 EUR\nmessage: For my group.',
+      }),
+    ])
+  })
+
+  it('refuses an offer that is switched off or unknown', async () => {
+    offerSettings.enabled = false
+    expect((await post('offer-interest', body)).status).toBe(404)
+    expect((await post('offer-interest', {...body, offer: 'x'})).status).toBe(400)
+    expect(mocks.sendContactMessage).not.toHaveBeenCalled()
   })
 })

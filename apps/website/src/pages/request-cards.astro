@@ -7,6 +7,8 @@ import type {Icon as IconName} from 'virtual:astro-icon'
 import type {ZodIssue} from 'zod'
 import {FormSuccess} from '~components/thanks'
 import EmailForm from '~components/thanks/EmailForm.astro'
+import Offers from '~components/Offers.astro'
+import {offersFor} from '~constants/offers'
 import {contactLinks} from '~constants/navigation'
 import {env} from '~env'
 import {Layout} from '~layouts'
@@ -16,7 +18,9 @@ import {TURNSTILE_ACTION, turnstileErrorFor, verifyTurnstile} from '~server/turn
 import {cardRequestSchema} from '~utils/schemas'
 
 const siteKey = env.PUBLIC_TURNSTILE_SITE_KEY
-const prices = (await getSiteSettings()).cardOrderPrices
+const settings = await getSiteSettings()
+const prices = settings.cardOrderPrices
+const offers = offersFor('request-cards', settings)
 
 let formData: Record<string, string> | undefined
 let errors: Record<string, ZodIssue> | undefined
@@ -143,4 +147,9 @@ if (Astro.request.method === 'POST') {
       />
     )}
   </div>
+  {offers.length > 0 && (
+    <div class='w-full px-5 md:px-[2vw] lg:max-w-7xl xl:px-0'>
+      <Offers offers={offers} />
+    </div>
+  )}
 </Layout>

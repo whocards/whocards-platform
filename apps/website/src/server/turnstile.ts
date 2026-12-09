@@ -27,6 +27,7 @@ export const TURNSTILE_ACTION = {
   newsletter: 'newsletter',
   translator: 'translator',
   eventRequest: 'event-request',
+  offerInterest: 'offer-interest',
 } as const
 
 export type TurnstileAction = (typeof TURNSTILE_ACTION)[keyof typeof TURNSTILE_ACTION]

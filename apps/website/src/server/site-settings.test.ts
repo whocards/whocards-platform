@@ -13,6 +13,9 @@ const defaults = {
   playEmailAsk: {enabled: true, after: 3},
   playAppAsk: {enabled: true, after: 8},
   cardOrderPrices: CARD_ORDER_PRICES,
+  offerPractitionerPack: {enabled: false, price: 129},
+  offerEventGame: {enabled: false, price: 390},
+  offerCustomDeck: {enabled: false, price: 1400},
 }
 
 describe('readSiteSettings', () => {

@@ -49,6 +49,9 @@ export const EVENTS = {
   REQUEST_CARDS_SUBMITTED: 'request_cards_submitted',
   PRINT_DOWNLOADED: 'print_downloaded',
   CONTACT_SUBMITTED: 'contact_submitted',
+  OFFER_VIEWED: 'offer_viewed',
+  OFFER_CLICKED: 'offer_clicked',
+  OFFER_INTEREST_SUBMITTED: 'offer_interest_submitted',
 } as const
 
 /** Game ids used in event payloads — single source of truth for the `game` prop. */
@@ -174,6 +177,8 @@ export type RequestCardsSubmittedProps = {quantity: number; zone: string; total:
 export type PrintDownloadedProps = {kind: 'deck' | 'test'; preset: string; language: string}
 /** A /contact message the server sent; `about` is the form's topic, never the message. */
 export type ContactSubmittedProps = {about: string}
+/** A priced offer on the website seen, its button clicked, or its "tell me when" form sent; never the email. */
+export type OfferProps = {offer_id: string}
 
 // ---------------------------------------------------------------------------
 // Typed track wrapper

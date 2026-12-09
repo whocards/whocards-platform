@@ -37,7 +37,7 @@ describe('siteSettings', () => {
       caller('member').set({key: 'playAppAsk', value: {enabled: false, after: 8}})
     ).rejects.toThrow('Requires admin')
     await expect(caller('member').reset({key: 'playAppAsk'})).rejects.toThrow('Requires admin')
-    await expect(caller('owner').list()).resolves.toHaveLength(3)
+    await expect(caller('owner').list()).resolves.toHaveLength(6)
   })
 
   it('saves, lists and resets a setting', async () => {
