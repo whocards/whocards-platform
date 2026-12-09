@@ -26,6 +26,13 @@ const isInternal = isInternalDeployContext(env.CONTEXT)
   // key, so without this check any `astro dev` run would autocapture real
   // events from localhost.
   if (env.PUBLIC_POSTHOG_KEY && !import.meta.env.DEV) {
+    // Netlify deploy-preview / branch-deploy builds (issue #178) — flagged
+    // server-side; see the <meta> tag + isInternalDeployContext above.
+    const isInternal =
+      document.querySelector('meta[name="whocards-internal"]')?.getAttribute('content') === 'true'
+    // Team devices on production (issue #433): `?internal=1` flags this browser, `?internal=0` clears it.
+    const marker = new URLSearchParams(window.location.search).get('internal')
+
     posthog.init(env.PUBLIC_POSTHOG_KEY, {
       api_host: env.PUBLIC_POSTHOG_HOST,
       ui_host: env.PUBLIC_POSTHOG_UI_HOST,
@@ -36,20 +43,14 @@ const isInternal = isInternalDeployContext(env.CONTEXT)
       disable_session_recording: true,
       persistence: 'localStorage+cookie',
       before_send: dropAskerName,
+      // `loaded` runs before posthog-js captures the first pageview, so that pageview carries the flag.
+      loaded: (ph) => {
+        if (isInternal || marker === '1') ph.register({is_internal: true})
+        else if (marker === '0') ph.unregister('is_internal')
+      },
     })
 
     window.posthog = posthog
-
-    // Netlify deploy-preview / branch-deploy builds (issue #178) — flagged
-    // server-side; see the <meta> tag + isInternalDeployContext above.
-    const isInternal =
-      document.querySelector('meta[name="whocards-internal"]')?.getAttribute('content') === 'true'
-    if (isInternal) posthog.register({is_internal: true})
-
-    // Team devices on production (issue #433): `?internal=1` flags this browser, `?internal=0` clears it; the flag persists as a super property.
-    const marker = new URLSearchParams(window.location.search).get('internal')
-    if (marker === '1') posthog.register({is_internal: true})
-    if (marker === '0' && !isInternal) posthog.unregister('is_internal')
   }
 
   initObservability()
