@@ -26,6 +26,7 @@ export const mainLinks: Link[] = [
 // Rendered as the "Events" dropdown. One entry per edition; the landing page is
 // the same shape, distinguished by year.
 export const eventLinks: Link[] = [
+  {href: '/events', title: 'For your event'},
   {href: '/events/hajnalig', title: 'Hajnalig 2026'},
   {href: '/events/hajnalig/2025', title: 'Hajnalig 2025'},
 ]

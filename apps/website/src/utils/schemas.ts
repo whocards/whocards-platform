@@ -62,3 +62,17 @@ export const cardRequestSchema = thankYouFormSchema.extend({
   country: countryString,
   message: z.string().optional().default(''),
 })
+
+const optionalText = (max: number) => z.string().trim().max(max).optional().default('')
+
+export const eventRequestSchema = contactMessageSchema.pick({name: true, email: true}).extend({
+  organization: optionalText(200),
+  event: z
+    .string()
+    .trim()
+    .min(2, {message: 'Event name is required'})
+    .max(200, {message: 'Event name must be 200 characters or fewer'}),
+  date: optionalText(100),
+  attendance: optionalText(100),
+  message: optionalText(2000),
+})
