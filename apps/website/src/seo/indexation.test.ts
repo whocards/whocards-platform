@@ -30,6 +30,7 @@ describe('search indexation policy', () => {
     '/mission',
     '/print',
     '/request-cards',
+    '/events',
     '/legal/pp',
     '/play',
     '/events/hajnalig',
