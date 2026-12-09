@@ -4,6 +4,9 @@ import {z} from 'zod'
 import {dbSchema} from './core'
 import {resendConsentSchema, resendSchema} from './resend'
 
+/** WEEKLY_QUESTION_SEND, shared with the scheduled function so both read the flag the same way. */
+export const weeklyQuestionSendSchema = z.stringbool().default(false)
+
 type RuntimeEnv = Record<string, string | boolean | number | undefined>
 
 /** apps/website. Takes Astro's `import.meta.env`, which only the app's own Vite build can supply. */
@@ -41,7 +44,7 @@ export function createWebsiteEnv(runtimeEnv: RuntimeEnv) {
       // Bearer token the scheduled functions present to /api/stats/refresh and /api/newsletter/weekly-question.
       STATS_REFRESH_SECRET: z.string().optional(),
       // The weekly Question email to the newsletter segment; off unless set, and production only.
-      WEEKLY_QUESTION_SEND: z.stringbool().default(false),
+      WEEKLY_QUESTION_SEND: weeklyQuestionSendSchema,
     },
     clientPrefix: 'PUBLIC_',
     client: {

@@ -17,6 +17,7 @@ describe('WeeklyQuestionEmail', () => {
     const text = weeklyQuestionText(props)
     expect(text).toContain(props.question)
     expect(text).toContain(`Play it: ${props.playUrl}`)
-    expect(text).toContain(`Unsubscribe: ${RESEND_UNSUBSCRIBE_URL}`)
+    expect(text).toContain('reply with "unsubscribe"')
+    expect(text).not.toContain('{{{')
   })
 })

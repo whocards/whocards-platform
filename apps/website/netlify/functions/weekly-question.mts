@@ -1,8 +1,11 @@
 import type {Config} from '@netlify/functions'
+import {weeklyQuestionSendSchema} from '@whocards/env/website'
 
 // Only the schedule lives here; /api/newsletter/weekly-question does the work and re-checks the flag and context.
 export default async () => {
-  if (process.env.WEEKLY_QUESTION_SEND !== 'true') {
+  // `|| undefined` matches the site env's emptyStringAsUndefined; an unparseable value counts as off.
+  const enabled = weeklyQuestionSendSchema.safeParse(process.env.WEEKLY_QUESTION_SEND || undefined)
+  if (!enabled.data) {
     console.log('weekly-question: WEEKLY_QUESTION_SEND is off, skipping')
     return
   }

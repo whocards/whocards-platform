@@ -15,7 +15,7 @@ import {
 
 export type WeeklyQuestionProps = Readonly<{question: string; playUrl: string}>
 
-/** Resend fills this per recipient in a Broadcast, with a one-click unsubscribe for the segment. */
+/** Resend fills this per recipient in a Broadcast's HTML; its docs promise nothing for the text part. */
 export const RESEND_UNSUBSCRIBE_URL = '{{{RESEND_UNSUBSCRIBE_URL}}}'
 
 export const weeklyQuestionSubject = 'This week’s question'
@@ -56,7 +56,7 @@ Avi & Tamas
 
 ---
 You get this because you signed up for WhoCards emails.
-Unsubscribe: ${RESEND_UNSUBSCRIBE_URL}`
+To stop them, reply with "unsubscribe".`
 }
 
 const questionText = {
