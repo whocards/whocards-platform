@@ -16,6 +16,15 @@ const ask = (after: number) => ({
 
 const eur = whole(1, 500)
 
+const offer = (label: string, price: number) => ({
+  label: `Offer: ${label}`,
+  description:
+    'A priced "tell me when" button; nothing is charged. Title and pitch are in the code.',
+  schema: z.object({enabled: z.boolean(), price: whole(1, 100_000)}),
+  default: {enabled: false, price},
+  fields: {enabled: 'Show it', price: 'Price (EUR)'},
+})
+
 export const SITE_SETTINGS = {
   playEmailAsk: {
     label: 'Play: email ask',
@@ -58,6 +67,9 @@ export const SITE_SETTINGS = {
       'shipping.world': 'Shipping to the rest of the world',
     },
   },
+  offerPractitionerPack: offer('practitioner pack', 129),
+  offerEventGame: offer('Hosted Game for an event', 390),
+  offerCustomDeck: offer('custom deck run (from)', 1400),
 } satisfies Record<
   string,
   {

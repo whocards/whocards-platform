@@ -4,17 +4,21 @@ export const prerender = false
 import {logError} from '@whocards/observability'
 import {Icon} from 'astro-icon/components'
 import type {ZodIssue} from 'zod'
+import Offers from '~components/Offers.astro'
 import {FormSuccess} from '~components/thanks'
+import {offersFor} from '~constants/offers'
 import Button from '~components/ui/Button.astro'
 import Input from '~components/ui/Input.astro'
 import {env} from '~env'
 import {Layout} from '~layouts'
 import {submitEventRequest} from '~server/contact'
+import {getSiteSettings} from '~server/site-settings'
 import {TURNSTILE_ACTION, turnstileErrorFor, verifyTurnstile} from '~server/turnstile'
 import {eventRequestSchema} from '~utils/schemas'
 import {editions} from './hajnalig/_data/editions'
 
 const siteKey = env.PUBLIC_TURNSTILE_SITE_KEY
+const shownOffers = offersFor('events', await getSiteSettings())
 
 let formData: Record<string, string> | undefined
 let errors: Record<string, ZodIssue> | undefined
@@ -176,6 +180,8 @@ const field = (name: string) => ({name, value: formData?.[name] ?? '', error: er
         ))}
       </div>
     </section>
+
+    {shownOffers.length > 0 && <Offers offers={shownOffers} />}
 
     <section id='request' class='flex scroll-mt-28 flex-col items-center gap-5'>
       {confirmed ? (

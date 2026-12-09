@@ -12,4 +12,6 @@ test('the events page shows the pitch and a request form with its required field
     await expect(form.locator(`input[name="${name}"]`)).toHaveAttribute('required', '')
   }
   await expect(form.locator('input[name="organization"]')).not.toHaveAttribute('required', '')
+  // Offers are off by default (no database in CI), so the page shows none.
+  await expect(page.locator('#offers')).toHaveCount(0)
 })

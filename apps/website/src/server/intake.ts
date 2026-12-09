@@ -9,6 +9,7 @@ export type IntakeKind =
   | 'waitlist'
   | 'newsletter'
   | 'event-request'
+  | 'offer-interest'
 
 type FieldValue = string | number | boolean | null | undefined
 
