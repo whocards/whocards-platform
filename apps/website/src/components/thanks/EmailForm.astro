@@ -5,6 +5,8 @@ import Checkbox from '~components/ui/Checkbox.astro'
 import Input from '~components/ui/Input.astro'
 import type {UserSelect} from '~server/db'
 import {TURNSTILE_ACTION} from '~server/turnstile'
+import {SHIPPING, ZONE_NAMES, orderSummary} from '~constants/card-order'
+import countries from '~data/countries.json'
 
 export type Props = {
   formData?: Record<string, any>
@@ -17,8 +19,8 @@ export type Props = {
 
 const {formData, errors, user, submitted = false, mode = 'newsletter', siteKey} = Astro.props
 const isRequest = mode === 'request'
-const heading = isRequest ? 'Request WhoCards' : 'Would you like to\nhear from us?'
-const subheading = isRequest ? 'Tell us how many decks you need and where to send them.' : undefined
+const heading = isRequest ? 'Your order' : 'Would you like to\nhear from us?'
+const subheading = isRequest ? 'Pick your decks and where to send them.' : undefined
 const newsletterChecked =
   formData?.newsletter === 'on' || formData?.newsletter === true || user?.newsletter === true
 ---
@@ -63,7 +65,7 @@ const newsletterChecked =
           type='number'
           min={1}
           required
-          value={formData?.quantity ?? ''}
+          value={formData?.quantity ?? '1'}
           error={errors?.quantity}
         />
         <Input
@@ -117,14 +119,43 @@ const newsletterChecked =
           value={formData?.region ?? ''}
           error={errors?.region}
         />
-        <Input
-          name='country'
-          title='Country'
-          autocomplete='country'
-          required
-          value={formData?.country ?? ''}
-          error={errors?.country}
-        />
+        <label
+          for='request-country'
+          class='flex flex-col gap-2 pb-2.5 text-start text-base font-medium'
+        >
+          <div>Country *</div>
+          <select
+            id='request-country'
+            name='country'
+            autocomplete='country'
+            required
+            class='w-full rounded-xl border bg-transparent px-4.5 py-3'
+            class:list={[errors?.country ? 'border-red' : 'border-gray']}
+          >
+            <option value='' disabled selected={!formData?.country}>
+              Choose a country
+            </option>
+            {countries.map(({name, code}) => (
+              <option value={code} selected={code === formData?.country}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <p class='text-xs text-red'>{errors?.country?.message ?? <>&nbsp;</>}</p>
+        </label>
+        <div class='mb-4 rounded-2xl border border-dark p-4 text-start text-sm text-gray-dark'>
+          <p class='pb-2 font-semibold text-white'>Flat shipping from Hungary</p>
+          <ul class='grid grid-cols-2 gap-x-4 gap-y-1'>
+            {Object.entries(SHIPPING).map(([zone, price]) => (
+              <li>
+                To {ZONE_NAMES[zone as keyof typeof SHIPPING]}: {price} EUR
+              </li>
+            ))}
+          </ul>
+          <p id='order-summary' aria-live='polite' class='pt-3 text-base font-semibold text-white'>
+            {orderSummary(Number(formData?.quantity ?? 1), formData?.country ?? '')}
+          </p>
+        </div>
         <label
           for='request-message'
           class='flex flex-col gap-2 pb-2.5 text-start text-base font-medium'
@@ -165,12 +196,14 @@ const newsletterChecked =
       <p class='mb-4 text-xs text-red'>{errors['cf-turnstile-response'].message}</p>
     )}
     <Button type='submit' class='mt-4 capitalize lg:max-w-xs' full>
-      {submitted ? 'update' : isRequest ? 'request cards' : 'submit'}
+      {submitted ? 'update' : isRequest ? 'send order' : 'submit'}
     </Button>
   </form>
 </div>
 
 <script>
+  import {orderSummary} from '~constants/card-order'
+
   const form = document.getElementById('email-form') as HTMLFormElement
   const submit = form?.querySelector('button[type="submit"]')
 
@@ -184,7 +217,19 @@ const newsletterChecked =
 
   setIsValid()
 
-  form?.addEventListener('change', (e) => {
+  const summary = document.getElementById('order-summary')
+  const updateOrder = () => {
+    if (!form || !summary) return
+    const data = new FormData(form)
+    summary.textContent = orderSummary(
+      Number(data.get('quantity')),
+      String(data.get('country') ?? '')
+    )
+  }
+  form?.addEventListener('input', updateOrder)
+
+  form?.addEventListener('change', () => {
+    updateOrder()
     setIsValid()
   })
 </script>
