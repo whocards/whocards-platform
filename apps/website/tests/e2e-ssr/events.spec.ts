@@ -5,7 +5,7 @@ test('the events page shows the pitch and a request form with its required field
   page,
 }) => {
   await page.goto('/events')
-  await expect(page.getByRole('heading', {level: 1})).toHaveText('WhoCards for your event')
+  await expect(page.getByRole('heading', {level: 1, name: 'WhoCards for your event'})).toBeVisible()
 
   const form = page.locator('form[action="/events#request"]')
   for (const name of ['name', 'email', 'event']) {
