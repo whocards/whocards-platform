@@ -23,9 +23,10 @@ describe('offers', () => {
   it('shows a switched-on offer on its pages only, at the stored price', () => {
     const settings = parseSiteSettings([
       {key: 'offerCustomDeck', value: {enabled: true, price: 1500}},
-      {key: 'offerEventGame', value: {enabled: true, price: 0}},
+      {key: 'offerEventGame', value: {enabled: true, price: 400}},
     ])
     expect(offersFor('events', settings)).toEqual([
+      expect.objectContaining({id: 'event-game', price: 400}),
       expect.objectContaining({id: 'custom-deck', price: 1500}),
     ])
     expect(offersFor('request-cards', settings).map(({id}) => id)).toEqual(['custom-deck'])

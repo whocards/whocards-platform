@@ -164,9 +164,13 @@ const input =
   })
   document.querySelectorAll<HTMLElement>('[data-offer]').forEach((card) => seen.observe(card))
 
+  // Counts dialog openings, so a slow reply never writes into a form opened after it was sent.
+  let opened = 0
+
   document.querySelectorAll<HTMLElement>('[data-offer-button]').forEach((button) =>
     button.addEventListener('click', () => {
       const offer = button.dataset.offerButton ?? ''
+      opened += 1
       track({name: EVENTS.OFFER_CLICKED, props: {offer_id: offer}})
       if (!dialog || !form) return
       document.getElementById('offer-id')?.setAttribute('value', offer)
@@ -181,6 +185,8 @@ const input =
     event.preventDefault()
     const data = Object.fromEntries(new FormData(form))
     const turnstileToken = (widgetId && turnstile()?.getResponse(widgetId)) || ''
+    const sentFrom = opened
+    const current = () => sentFrom === opened
     if (submit) submit.disabled = true
     setStatus('Sending…', true)
     try {
@@ -192,13 +198,14 @@ const input =
       const json = (await res.json().catch(() => ({}))) as {message?: string}
       if (res.ok) {
         track({name: EVENTS.OFFER_INTEREST_SUBMITTED, props: {offer_id: String(data.offer)}})
+        if (!current()) return
         form.reset()
         setStatus(json.message || 'Thanks.', true)
-      } else {
+      } else if (current()) {
         setStatus(json.message || 'Something went wrong. Please try again.', false)
       }
     } catch {
-      setStatus('Something went wrong. Please try again.', false)
+      if (current()) setStatus('Something went wrong. Please try again.', false)
     } finally {
       if (widgetId) turnstile()?.reset(widgetId)
     }
