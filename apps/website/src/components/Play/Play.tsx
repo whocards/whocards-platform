@@ -4,6 +4,7 @@ import {getDirection, getInitialNav, navReducer} from '@whocards/decks/engine'
 import {trackEvent} from '@whocards/observability'
 import {EVENTS, GAMES, eventsFor, createViewTracker, track} from '@whocards/observability/events'
 import {getDeviceId} from '~lib/device-id'
+import {recordVisit} from '~lib/visits'
 import {createOfflineQueue} from '~lib/offline-queue'
 import {sendAnswer} from '~lib/answer-transport'
 import {cn} from '~utils'
@@ -216,7 +217,12 @@ export const Play = ({
       })
       track({
         name: EVENTS.GAME_STARTED,
-        props: {deck_id: deckSlug, game: GAMES.WH, language: language ?? defaultLanguage ?? ''},
+        props: {
+          deck_id: deckSlug,
+          game: GAMES.WH,
+          language: language ?? defaultLanguage ?? '',
+          ...recordVisit(),
+        },
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
