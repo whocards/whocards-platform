@@ -8,6 +8,7 @@ import type {QuestionSet} from '~components/Play'
 import {DEFAULT_DECK_SLUG, getDeck} from '~data/decks'
 import {LANG_KEYS} from '~utils'
 import Layout from '~layouts/Layout.astro'
+import {env} from '~env'
 
 // the default /play screen is the full library deck. Everything (questions,
 // languages, presentation) now resolves through the deck registry rather than
@@ -56,6 +57,7 @@ const description =
       languageStorageKey={deck.languageStorageKey}
       questionClassName={deck.questionClassName}
       isPoolBacked={supportsShareImages(deck.source)}
+      emailAskSiteKey={env.PUBLIC_TURNSTILE_SITE_KEY}
     />
   </section>
   <details class='w-full px-4 pt-6 pb-24 text-right text-xs text-gray-lighter'>

@@ -40,6 +40,9 @@ export const EVENTS = {
   PROMPT_OPENED: 'prompt_opened',
   PROMPT_PLAYED: 'prompt_played',
   EVENT_REQUEST_SUBMITTED: 'event_request_submitted',
+  EMAIL_ASK_SHOWN: 'email_ask_shown',
+  EMAIL_ASK_DECLINED: 'email_ask_declined',
+  EMAIL_ASK_SUBMITTED: 'email_ask_submitted',
 } as const
 
 /** Game ids used in event payloads — single source of truth for the `game` prop. */
@@ -151,6 +154,8 @@ export type PromptScheduledProps = {count: number}
 export type PromptOpenedProps = {question_id: string; language: string}
 /** The player showed the Question a tapped notification asked for (issue #363). */
 export type PromptPlayedProps = {deck_id: string; question_id: string; language: string}
+/** Web Play's email ask (issue #431); the email itself never goes in an event. */
+export type EmailAskProps = {deck_id: string; question_count: number}
 
 // ---------------------------------------------------------------------------
 // Typed track wrapper

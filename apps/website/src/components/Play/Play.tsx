@@ -8,6 +8,8 @@ import {createOfflineQueue} from '~lib/offline-queue'
 import {sendAnswer} from '~lib/answer-transport'
 import {cn} from '~utils'
 import {ShareSheet} from './ShareSheet'
+import {EmailAsk} from './EmailAsk'
+import {shouldAskForEmail} from './email-ask'
 
 export type {QuestionSet, TrackingConfig}
 
@@ -35,6 +37,8 @@ export type PlayProps = {
    * forgets to pass this stays safe rather than silently wrong.
    */
   isPoolBacked?: boolean
+  /** Turnstile site key; when set, Play asks for an email mid-game (issue #431). */
+  emailAskSiteKey?: string
 }
 
 /** One queue per island, recording each serve to the Answer record via tRPC. */
@@ -82,6 +86,7 @@ export const Play = ({
   languageStorageKey = 'play-language',
   questionClassName = 'text-darkest',
   isPoolBacked = false,
+  emailAskSiteKey,
 }: PlayProps) => {
   const questionIds = useMemo(() => Object.keys(questions), [questions])
   const defaultLanguage = languages[0]
@@ -115,6 +120,10 @@ export const Play = ({
   const [language, setLanguageState] = useState<string>(getStoredLanguage)
   const [showControls, setShowControls] = useState(true)
   const [shareOpen, setShareOpen] = useState(false)
+  // distinct Questions shown this game: going back or switching language doesn't add one
+  const shownIdsRef = useRef(new Set<string>())
+  const [emailAskAt, setEmailAskAt] = useState<number | null>(null)
+  const emailAskedRef = useRef(false)
 
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const controlsRef = useRef<HTMLDivElement>(null)
@@ -279,6 +288,17 @@ export const Play = ({
       })
     }
 
+    shownIdsRef.current.add(questionId)
+    const shownCount = shownIdsRef.current.size
+    if (emailAskSiteKey && !emailAskedRef.current && shouldAskForEmail(shownCount)) {
+      emailAskedRef.current = true
+      setEmailAskAt(shownCount)
+      track({
+        name: EVENTS.EMAIL_ASK_SHOWN,
+        props: {deck_id: deckSlug ?? '', question_count: shownCount},
+      })
+    }
+
     prevNavRef.current = {ids, idx}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idx, ids])
@@ -329,6 +349,7 @@ export const Play = ({
   // Stable identity so ShareSheet's dialog-event-listener effect doesn't tear
   // down and re-wire its `close`/backdrop-click listeners on every Play render.
   const handleCloseShare = useCallback(() => setShareOpen(false), [])
+  const handleCloseEmailAsk = useCallback(() => setEmailAskAt(null), [])
 
   const changeLanguage = useCallback(
     (next: string) => {
@@ -457,6 +478,15 @@ export const Play = ({
         questionText={questionText}
         supportsShareImages={isPoolBacked}
       />
+
+      {emailAskSiteKey && emailAskAt !== null && (
+        <EmailAsk
+          deckId={deckSlug ?? ''}
+          questionCount={emailAskAt}
+          turnstileSiteKey={emailAskSiteKey}
+          onClose={handleCloseEmailAsk}
+        />
+      )}
     </>
   )
 }
