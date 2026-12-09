@@ -35,6 +35,7 @@ describe('search indexation policy', () => {
     '/play',
     '/events/hajnalig',
     '/events/hajnalig/2025',
+    '/events/some-fest-2027',
     '/en/question/42',
   ])('keeps evergreen route %s indexable and in the sitemap', (pathname) => {
     expect(isNoindexRoute(pathname)).toBe(false)

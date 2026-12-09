@@ -48,8 +48,13 @@ describe('event config', () => {
     ['a named color', {brand: {...valid.brand, primary: 'purple'}}, '#rrggbb'],
     ['an unknown deck', {deck: 'no-such-deck'}, 'a deck slug'],
     ['a remote logo', {logo: 'https://example.com/logo.png'}, 'data:image/'],
+    ['a hosted game on another event', {slug: 'other-2027'}, "deck 'hosted' renders the sdd-2026"],
   ])('refuses %s', (_, change, message) => {
     expect(() => parseEvents([{...valid, ...change}])).toThrow(message)
+  })
+
+  it('refuses a duplicate slug', () => {
+    expect(() => parseEvents([valid, valid])).toThrow('duplicate event slug: sdd-2026')
   })
 })
 
