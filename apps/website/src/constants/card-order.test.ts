@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {orderSummary, orderTotal, shippingZone} from './card-order'
+import {CARD_ORDER_PRICES, orderSummary, orderTotal, shippingZone} from './card-order'
 
 describe('orderTotal', () => {
   it.each([
@@ -23,6 +23,13 @@ describe('orderTotal', () => {
 
   it('quotes ten or more decks', () => {
     expect(orderTotal(10, 'US')).toEqual({zone: 'us', total: null})
+  })
+
+  it('prices from the given site setting', () => {
+    const prices = {...CARD_ORDER_PRICES, deckPrice: 30, volumeFrom: 3, quoteFrom: 20}
+    expect(orderTotal(2, 'HU', prices)).toMatchObject({decks: 60, total: 68})
+    expect(orderTotal(3, 'HU', prices)).toMatchObject({decks: 72, total: 80})
+    expect(orderTotal(12, 'HU', prices).total).toBe(296)
   })
 })
 

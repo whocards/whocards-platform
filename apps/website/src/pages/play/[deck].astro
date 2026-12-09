@@ -10,6 +10,7 @@ import {LANG_KEYS} from '~utils'
 import Layout from '~layouts/Layout.astro'
 import {env} from '~env'
 import {playAppAskLinks} from '~constants/app'
+import {getSiteSettings} from '~server/site-settings'
 
 // `/play/[deck]` — a deck served at its own stable, SEO-friendly path. SSR
 // (prerender=false) so crawlers still get per-question OG without running JS.
@@ -35,6 +36,7 @@ const askText =
   questionId && Astro.url.searchParams.get('ask') === '1'
     ? (deck.questions[questionId]?.[lang] ?? deck.questions[questionId]?.[deck.languages[0] ?? ''])
     : undefined
+const {playEmailAsk, playAppAsk} = await getSiteSettings()
 ---
 
 <Layout
@@ -58,7 +60,8 @@ const askText =
     languageStorageKey={deck.languageStorageKey}
     questionClassName={deck.questionClassName}
     isPoolBacked={supportsShareImages(deck.source)}
-    emailAskSiteKey={env.PUBLIC_TURNSTILE_SITE_KEY}
-    appAskLinks={playAppAskLinks()}
+    emailAskSiteKey={playEmailAsk.enabled ? env.PUBLIC_TURNSTILE_SITE_KEY : undefined}
+    appAskLinks={playAppAsk.enabled ? playAppAskLinks() : undefined}
+    askAfter={{email: playEmailAsk.after, app: playAppAsk.after}}
   />
 </Layout>
