@@ -38,8 +38,10 @@ export function createWebsiteEnv(runtimeEnv: RuntimeEnv) {
       APP_STORE_CONNECT_VENDOR_NUMBER: z.string().optional(),
       GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: z.string().optional(),
       GOOGLE_PLAY_REPORTS_BUCKET: z.string().optional(),
-      // Bearer token the scheduled refresh presents to POST /api/stats/refresh.
+      // Bearer token the scheduled functions present to /api/stats/refresh and /api/newsletter/weekly-question.
       STATS_REFRESH_SECRET: z.string().optional(),
+      // The weekly Question email to the newsletter segment; off unless set, and production only.
+      WEEKLY_QUESTION_SEND: z.stringbool().default(false),
     },
     clientPrefix: 'PUBLIC_',
     client: {
