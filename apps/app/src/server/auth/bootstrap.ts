@@ -56,16 +56,18 @@ export async function ensureMembership(user: {
   id: string
   email: string
 }): Promise<Membership | null> {
-  const org = await ensureDefaultOrganization()
-
-  const [existing] = await db
-    .select()
+  // Runs on every request: one round trip for the common case, an existing member.
+  const [member] = await db
+    .select({organizationId: appMember.organizationId, role: appMember.role})
     .from(appMember)
-    .where(and(eq(appMember.organizationId, org.id), eq(appMember.userId, user.id)))
+    .innerJoin(appOrganization, eq(appOrganization.id, appMember.organizationId))
+    .where(and(eq(appOrganization.slug, DEFAULT_ORG_SLUG), eq(appMember.userId, user.id)))
     .limit(1)
-  if (existing) return {organizationId: existing.organizationId, role: existing.role}
+  if (member) return member
 
   if (user.email.toLowerCase() !== env.OWNER_EMAIL.toLowerCase()) return null
+
+  const org = await ensureDefaultOrganization()
 
   const [seeded] = await db
     .insert(appMember)
