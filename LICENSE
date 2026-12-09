@@ -1,3 +1,13 @@
+Code in this repository is under the MIT License below.
+
+Question content (the Question text and its translations in
+packages/decks/src/pool/questions.json and
+packages/decks/src/decks/*.questions.json) is under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0), in
+packages/decks/LICENSE-QUESTIONS. Credit: "Questions by WhoCards, whocards.cc".
+
+---
+
 MIT License
 
 Copyright (c) 2023-2026 WhoCards
