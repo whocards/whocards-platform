@@ -98,18 +98,39 @@ if (Astro.request.method === 'POST') {
       </div>
     </div>
     {order ? (
-      <FormSuccess
-        class='h-full'
-        type='order'
-        href='/request-cards'
-        title='Your order is in'
-        message={
-          order.total === null
-            ? `We will email you a quote for ${quantity} decks with a payment link. Your decks ship once it is paid.`
-            : `Your total is ${order.total} EUR, shipping included. A payment link comes by email, and your decks ship once it is paid.`
-        }
-        buttonLabel='Send another order'
-      />
+      <>
+        <FormSuccess
+          class='h-full'
+          type='order'
+          href='/request-cards'
+          title='Your order is in'
+          message={
+            order.total === null
+              ? `We will email you a quote for ${quantity} decks with a payment link. Your decks ship once it is paid.`
+              : `Your total is ${order.total} EUR, shipping included. A payment link comes by email, and your decks ship once it is paid.`
+          }
+          buttonLabel='Send another order'
+        />
+        <div
+          id='order-event'
+          hidden
+          data-quantity={quantity}
+          data-zone={order.zone}
+          data-total={order.total ?? 'quote'}
+        />
+        <script>
+          import {EVENTS, track} from '@whocards/observability/events'
+          const {quantity, zone, total} = document.getElementById('order-event')?.dataset ?? {}
+          track({
+            name: EVENTS.REQUEST_CARDS_SUBMITTED,
+            props: {
+              quantity: Number(quantity),
+              zone: zone ?? '',
+              total: total === 'quote' ? 'quote' : Number(total),
+            },
+          })
+        </script>
+      </>
     ) : (
       <EmailForm mode='request' formData={formData} errors={errors} siteKey={siteKey} />
     )}

@@ -45,6 +45,11 @@ const isInternal = isInternalDeployContext(env.CONTEXT)
     const isInternal =
       document.querySelector('meta[name="whocards-internal"]')?.getAttribute('content') === 'true'
     if (isInternal) posthog.register({is_internal: true})
+
+    // Team devices on production (issue #433): `?internal=1` flags this browser, `?internal=0` clears it; the flag persists as a super property.
+    const marker = new URLSearchParams(window.location.search).get('internal')
+    if (marker === '1') posthog.register({is_internal: true})
+    if (marker === '0' && !isInternal) posthog.unregister('is_internal')
   }
 
   initObservability()
