@@ -57,6 +57,8 @@ export function createWebsiteEnv(runtimeEnv: RuntimeEnv) {
       PUBLIC_APP_ANDROID_LAUNCHED: z.stringbool().default(false),
       // Use Cloudflare's always-pass test keys locally.
       PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1),
+      // The support platform's page. Unset hides /support and every link to it.
+      PUBLIC_SUPPORT_URL: z.url({protocol: /^https$/}).optional(),
     },
     runtimeEnv,
     emptyStringAsUndefined: true,
