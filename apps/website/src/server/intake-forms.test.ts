@@ -156,14 +156,30 @@ describe('card request', () => {
     expect(email.subject).toBe('[whocards] card-request: Dana Levi')
     expect(email.text).toMatch(/^name: Dana Levi\nemail: dana@example.com\n/)
     expect(email.text).toContain('\nquantity: 200\n')
+    expect(email.text).toContain('\nzone: world\ntotal: quote\n')
     expect(email.text).not.toContain('privacy')
     expect(email.text).toMatch(/\nmessage: For our wedding in March\.$/)
+  })
+
+  it('puts the server-side total for a priced order in the sheet and intake email', async () => {
+    const {submitCardRequest, cardRequestSchema} = await load()
+    const order = await submitCardRequest(
+      cardRequestSchema.parse({...form, quantity: '5', country: 'HU', total: '1'}),
+      locals
+    )
+    expect(order).toMatchObject({zone: 'eu', total: 128})
+    expect(mocks.createContactSheetRow).toHaveBeenCalledWith(
+      expect.objectContaining({quantity: 5, zone: 'eu', total: '128 EUR'})
+    )
+    const [email] = await intakeSends()
+    expect(email.text).toContain('\nquantity: 5\n')
+    expect(email.text).toContain('\nzone: eu\ntotal: 128 EUR\n')
   })
 
   it('still succeeds when the intake send fails', async () => {
     const {submitCardRequest, cardRequestSchema} = await load()
     failIntake()
-    await expect(submitCardRequest(cardRequestSchema.parse(form), locals)).resolves.toBeUndefined()
+    await expect(submitCardRequest(cardRequestSchema.parse(form), locals)).resolves.toBeDefined()
     expect(await intakeSends()).toHaveLength(1)
   })
 })
@@ -219,5 +235,21 @@ describe.each<{
     expect(response.status).toBe(200)
     expect(await intakeSends()).toEqual([])
     expect(send).toHaveBeenCalledOnce()
+  })
+})
+
+describe('newsletter-subscribe source', () => {
+  it.each([
+    [{}, 'footer'],
+    [{source: 'play'}, 'play_email_ask'],
+  ])('records %o as consent source %s', async (extra, consentSource) => {
+    const response = await post('newsletter-subscribe', {email: 'tom@example.com', ...extra})
+    expect(response.status).toBe(200)
+    expect(mocks.insertConsent).toHaveBeenCalledWith(expect.objectContaining({consentSource}))
+  })
+
+  it('refuses a source outside the allow-list', async () => {
+    const response = await post('newsletter-subscribe', {email: 'tom@example.com', source: 'x'})
+    expect(response.status).toBe(400)
   })
 })

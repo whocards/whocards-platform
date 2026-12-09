@@ -1,8 +1,9 @@
 ---
-import Layout from './_components/layout.astro'
+import Layout from '~layouts/Event.astro'
+import {events} from '~data/events'
 import {SddScreen} from './_components/screen'
 ---
 
-<Layout title='SDD 2026 · Join' wide>
+<Layout event={events['sdd-2026']!} title='SDD 2026 · Join' wide>
   <SddScreen client:only='react' />
 </Layout>

@@ -1,4 +1,5 @@
 import type {z} from 'zod'
+import {orderTotal} from '~constants/card-order'
 import {insertUser} from '~server/db'
 import {createContactSheetRow} from '~server/gsheet'
 import {notifyIntake} from '~server/intake'
@@ -9,7 +10,15 @@ export const submitCardRequest = async (
   locals?: App.Locals
 ) => {
   const newsletter = request.newsletter ?? false
+  const order = orderTotal(request.quantity, request.country)
+  const fields = {
+    ...request,
+    newsletter,
+    zone: order.zone,
+    total: order.total === null ? 'quote' : `${order.total} EUR`,
+  }
   await insertUser({name: request.name, email: request.email, newsletter})
-  await createContactSheetRow({...request, newsletter, requestType: 'cards'})
-  void notifyIntake('card-request', {...request, newsletter}, locals)
+  await createContactSheetRow({...fields, requestType: 'cards'})
+  void notifyIntake('card-request', fields, locals)
+  return order
 }

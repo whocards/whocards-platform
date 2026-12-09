@@ -19,6 +19,7 @@ export const normalizeEmail = (email: string) => email.trim().toLowerCase()
 export const CONSENT_SOURCE = {
   appPage: 'app_page',
   footer: 'footer',
+  playEmailAsk: 'play_email_ask',
   translatePrompt: 'translate_prompt',
 } as const
 
