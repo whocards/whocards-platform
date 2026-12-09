@@ -6,7 +6,7 @@ test('the order form shows deck prices and the total with shipping before submit
 }) => {
   await page.goto('/request-cards')
   await expect(page.getByRole('heading', {level: 1})).toHaveText('Order WhoCards')
-  await expect(page.getByText('29 EUR a deck, 22 EUR a deck from 5 decks')).toBeVisible()
+  await expect(page.getByText('29 EUR a deck, 24 EUR a deck from 5 decks')).toBeVisible()
 
   const summary = page.locator('#order-summary')
   await expect(summary).toHaveText('1 deck: 29 EUR. Choose a country to see your total.')

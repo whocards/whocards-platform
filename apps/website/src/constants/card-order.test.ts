@@ -15,8 +15,8 @@ describe('orderTotal', () => {
   it.each([
     [3, 'US', 87, 15, 102],
     [4, 'HU', 116, 8, 124],
-    [5, 'FR', 110, 8, 118],
-    [9, 'GB', 198, 12, 210],
+    [5, 'FR', 120, 8, 128],
+    [9, 'GB', 216, 12, 228],
   ])('prices %i decks to %s per deck', (quantity, country, decks, shipping, total) => {
     expect(orderTotal(quantity, country)).toMatchObject({decks, shipping, total})
   })

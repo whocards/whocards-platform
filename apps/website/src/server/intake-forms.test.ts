@@ -167,13 +167,13 @@ describe('card request', () => {
       cardRequestSchema.parse({...form, quantity: '5', country: 'HU', total: '1'}),
       locals
     )
-    expect(order).toMatchObject({zone: 'eu', total: 118})
+    expect(order).toMatchObject({zone: 'eu', total: 128})
     expect(mocks.createContactSheetRow).toHaveBeenCalledWith(
-      expect.objectContaining({quantity: 5, zone: 'eu', total: '118 EUR'})
+      expect.objectContaining({quantity: 5, zone: 'eu', total: '128 EUR'})
     )
     const [email] = await intakeSends()
     expect(email.text).toContain('\nquantity: 5\n')
-    expect(email.text).toContain('\nzone: eu\ntotal: 118 EUR\n')
+    expect(email.text).toContain('\nzone: eu\ntotal: 128 EUR\n')
   })
 
   it('still succeeds when the intake send fails', async () => {

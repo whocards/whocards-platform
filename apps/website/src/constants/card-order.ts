@@ -1,7 +1,7 @@
 // The only place a Card deck price or shipping cost lives. Amounts in EUR.
 // Draft values: the owner confirms them on the PR.
 export const DECK_PRICE = 29
-export const VOLUME_DECK_PRICE = 22
+export const VOLUME_DECK_PRICE = 24
 export const VOLUME_FROM = 5
 // From this many decks the price is quoted by email.
 export const QUOTE_FROM = 10
