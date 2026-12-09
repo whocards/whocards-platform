@@ -12,6 +12,7 @@ describe('search indexation policy', () => {
     '/dev/image-playground',
     '/events/hajnalig/play',
     '/events/hajnalig/2025/play',
+    '/events/some-fest-2027/play',
     '/events/sdd-2026',
     '/events/sdd-2026/me',
     '/events/sdd-2026/screen',

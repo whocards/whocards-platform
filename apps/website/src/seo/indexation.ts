@@ -16,8 +16,7 @@ export function isNoindexRoute(pathname: string): boolean {
     route === '/404' ||
     route === '/android-testers' ||
     route.endsWith('/images') ||
-    route === '/events/hajnalig/play' ||
-    /^\/events\/hajnalig\/[^/]+\/play$/.test(route) ||
+    /^\/events\/.+\/play$/.test(route) ||
     route === '/events/sdd-2026' ||
     route.startsWith('/events/sdd-2026/') ||
     route === '/dev' ||
