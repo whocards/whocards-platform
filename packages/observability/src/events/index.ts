@@ -46,6 +46,9 @@ export const EVENTS = {
   APP_ASK_SHOWN: 'app_ask_shown',
   APP_ASK_DECLINED: 'app_ask_declined',
   APP_ASK_CLICKED: 'app_ask_clicked',
+  REQUEST_CARDS_SUBMITTED: 'request_cards_submitted',
+  PRINT_DOWNLOADED: 'print_downloaded',
+  CONTACT_SUBMITTED: 'contact_submitted',
 } as const
 
 /** Game ids used in event payloads — single source of truth for the `game` prop. */
@@ -60,6 +63,10 @@ export type GameStartedProps = {
   game: string
   language: string
   secondary_languages?: string[]
+  /** Web only: the device's nth calendar day of play (issue #433); 1 when storage is unavailable. */
+  visit_number?: number
+  /** Web only: days since the device's previous visit; absent on a first visit. */
+  days_since_last_visit?: number
 }
 export type QuestionShownProps = {
   deck_id: string
@@ -161,6 +168,12 @@ export type PromptPlayedProps = {deck_id: string; question_id: string; language:
 export type EmailAskProps = {deck_id: string; question_count: number}
 /** Web Play's get-the-app ask (issue #435). */
 export type AppAskProps = {deck_id: string; platform: 'ios' | 'android'; question_count: number}
+/** A server-confirmed /request-cards order; never the name, email or address. */
+export type RequestCardsSubmittedProps = {quantity: number; zone: string; total: number | 'quote'}
+/** A PDF download from /print: the full deck, or the one-page test print. */
+export type PrintDownloadedProps = {kind: 'deck' | 'test'; preset: string; language: string}
+/** A /contact message the server sent; `about` is the form's topic, never the message. */
+export type ContactSubmittedProps = {about: string}
 
 // ---------------------------------------------------------------------------
 // Typed track wrapper

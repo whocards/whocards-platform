@@ -1,6 +1,6 @@
 import {isIos} from '~lib/store-links'
 
-// Web Play's mid-game asks: each shows once N distinct Questions were shown,
+// Web Play's mid-game asks: each shows once `after` distinct Questions were shown (a site setting),
 // never after 2 declines or once it was taken up (signup, app link) on this device.
 export const ASK_MAX_DECLINES = 2
 
@@ -10,7 +10,7 @@ type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>
 type GetStorage = () => Storage
 const browserStorage: GetStorage = () => localStorage
 
-const createAsk = (storageKey: string, after: number) => {
+const createAsk = (storageKey: string) => {
   const read = (storage: Storage): AskStore => {
     const parsed: unknown = JSON.parse(storage.getItem(storageKey) ?? '{}')
     const store = typeof parsed === 'object' && parsed !== null ? parsed : {}
@@ -31,9 +31,8 @@ const createAsk = (storageKey: string, after: number) => {
 
   return {
     storageKey,
-    after,
     /** Blocked or broken storage (private mode) means never ask: a decline couldn't be remembered. */
-    shouldAsk: (shownCount: number, getStorage = browserStorage): boolean => {
+    shouldAsk: (shownCount: number, after: number, getStorage = browserStorage): boolean => {
       if (shownCount < after) return false
       try {
         const storage = getStorage()
@@ -51,10 +50,10 @@ const createAsk = (storageKey: string, after: number) => {
   }
 }
 
-/** Issue #431: email ask after the 3rd Question. */
-export const emailAsk = createAsk('play-email-ask', 3)
-/** Issue #435: get-the-app ask after the 8th Question. */
-export const appAsk = createAsk('play-app-ask', 8)
+/** Issue #431: email ask, `playEmailAsk` site setting. */
+export const emailAsk = createAsk('play-email-ask')
+/** Issue #435: get-the-app ask, `playAppAsk` site setting. */
+export const appAsk = createAsk('play-app-ask')
 
 /** Store links for the app ask, built server-side; `ios` only once the App Store listing is live. */
 export type AppAskLinks = {ios?: string; android: string; androidInTesting: boolean}

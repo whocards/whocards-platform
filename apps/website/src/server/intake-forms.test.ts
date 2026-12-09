@@ -1,6 +1,7 @@
 import type {APIContext} from 'astro'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 import type * as Turnstile from '~server/turnstile'
+import {CARD_ORDER_PRICES} from '~constants/card-order'
 
 const INTAKE = 'intake@example.com'
 const envMock: Record<string, string | undefined> = {
@@ -149,7 +150,7 @@ describe('card request', () => {
 
   it('writes the user and sheet rows, then sends one intake email', async () => {
     const {submitCardRequest, cardRequestSchema} = await load()
-    await submitCardRequest(cardRequestSchema.parse(form), locals)
+    await submitCardRequest(cardRequestSchema.parse(form), CARD_ORDER_PRICES, locals)
     expect(mocks.insertUser).toHaveBeenCalledOnce()
     expect(mocks.createContactSheetRow).toHaveBeenCalledOnce()
     const [email] = await intakeSends()
@@ -165,6 +166,7 @@ describe('card request', () => {
     const {submitCardRequest, cardRequestSchema} = await load()
     const order = await submitCardRequest(
       cardRequestSchema.parse({...form, quantity: '5', country: 'HU', total: '1'}),
+      CARD_ORDER_PRICES,
       locals
     )
     expect(order).toMatchObject({zone: 'eu', total: 128})
@@ -179,7 +181,9 @@ describe('card request', () => {
   it('still succeeds when the intake send fails', async () => {
     const {submitCardRequest, cardRequestSchema} = await load()
     failIntake()
-    await expect(submitCardRequest(cardRequestSchema.parse(form), locals)).resolves.toBeDefined()
+    await expect(
+      submitCardRequest(cardRequestSchema.parse(form), CARD_ORDER_PRICES, locals)
+    ).resolves.toBeDefined()
     expect(await intakeSends()).toHaveLength(1)
   })
 })

@@ -1,0 +1,29 @@
+---
+import {Play, supportsShareImages} from '~components/Play'
+import type {QuestionSet} from '~components/Play'
+import {getDeck} from '~data/decks'
+import {eventPaths} from '~data/events'
+import type {Event} from '~data/events'
+import Layout from '~layouts/Event.astro'
+
+export const getStaticPaths = () => eventPaths().filter(({props}) => props.event.deck !== 'hosted')
+
+const {event} = Astro.props as {event: Event}
+const deck = getDeck(event.deck)
+if (!deck) throw new Error(`${event.slug}: no deck ${event.deck}`)
+---
+
+<Layout event={event} wide>
+  <div class='flex w-full flex-1 flex-col items-center justify-center'>
+    <Play
+      client:only='react'
+      questions={deck.questions as QuestionSet}
+      languages={deck.languages}
+      deckSlug={deck.slug}
+      tracking={deck.tracking}
+      languageStorageKey={deck.languageStorageKey}
+      questionClassName={deck.questionClassName}
+      isPoolBacked={supportsShareImages(deck.source)}
+    />
+  </div>
+</Layout>

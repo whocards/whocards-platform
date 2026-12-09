@@ -496,3 +496,12 @@ export const announcement = pgTable('announcement', {
   endsAt: timestamp('ends_at', {withTimezone: true}).notNull(),
   createdAt: timestamp('created_at', {withTimezone: true}).defaultNow().notNull(),
 })
+
+// Website switches written from the app's Site settings page; keys and shapes in ~constants/site-settings.
+export const siteSetting = pgTable('site_setting', {
+  key: text('key').primaryKey(),
+  value: jsonb('value').notNull(),
+  updatedAt: timestamp('updated_at', {withTimezone: true}).defaultNow().notNull(),
+  // The app user's email; the app's user table lives in the app schema.
+  updatedBy: text('updated_by').notNull(),
+})

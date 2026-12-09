@@ -25,41 +25,41 @@ describe.each([
 ])('%s', (_, ask, after) => {
   it(`waits for distinct question ${after}`, () => {
     const storage = memoryStorage()
-    expect(ask.shouldAsk(1, () => storage)).toBe(false)
-    expect(ask.shouldAsk(after - 1, () => storage)).toBe(false)
-    expect(ask.shouldAsk(after, () => storage)).toBe(true)
+    expect(ask.shouldAsk(1, after, () => storage)).toBe(false)
+    expect(ask.shouldAsk(after - 1, after, () => storage)).toBe(false)
+    expect(ask.shouldAsk(after, after, () => storage)).toBe(true)
   })
 
   it('asks again after one decline, never after two', () => {
     const storage = memoryStorage()
     ask.recordDecline(() => storage)
-    expect(ask.shouldAsk(after, () => storage)).toBe(true)
+    expect(ask.shouldAsk(after, after, () => storage)).toBe(true)
     ask.recordDecline(() => storage)
-    expect(ask.shouldAsk(after, () => storage)).toBe(false)
-    expect(ask.shouldAsk(50, () => storage)).toBe(false)
+    expect(ask.shouldAsk(after, after, () => storage)).toBe(false)
+    expect(ask.shouldAsk(50, after, () => storage)).toBe(false)
   })
 
   it('never asks a device that took it up', () => {
     const storage = memoryStorage()
     ask.recordDone(() => storage)
-    expect(ask.shouldAsk(after, () => storage)).toBe(false)
+    expect(ask.shouldAsk(after, after, () => storage)).toBe(false)
   })
 
   it('never asks when storage is blocked', () => {
-    expect(ask.shouldAsk(after, blocked.getItem)).toBe(false)
-    expect(ask.shouldAsk(after, () => blocked)).toBe(false)
+    expect(ask.shouldAsk(after, after, blocked.getItem)).toBe(false)
+    expect(ask.shouldAsk(after, after, () => blocked)).toBe(false)
     expect(() => ask.recordDecline(() => blocked)).not.toThrow()
   })
 
   it('never asks when storage is read-only', () => {
     const readOnly = {...memoryStorage(), setItem: blocked.setItem}
-    expect(ask.shouldAsk(after, () => readOnly)).toBe(false)
+    expect(ask.shouldAsk(after, after, () => readOnly)).toBe(false)
   })
 
   it('treats a corrupt stored value as blocked', () => {
     const storage = memoryStorage()
     storage.setItem(ask.storageKey, '{not json')
-    expect(ask.shouldAsk(after, () => storage)).toBe(false)
+    expect(ask.shouldAsk(after, after, () => storage)).toBe(false)
   })
 })
 
@@ -67,8 +67,8 @@ it('keeps each ask’s declines apart', () => {
   const storage = memoryStorage()
   emailAsk.recordDecline(() => storage)
   emailAsk.recordDecline(() => storage)
-  expect(emailAsk.shouldAsk(8, () => storage)).toBe(false)
-  expect(appAsk.shouldAsk(8, () => storage)).toBe(true)
+  expect(emailAsk.shouldAsk(8, 3, () => storage)).toBe(false)
+  expect(appAsk.shouldAsk(8, 8, () => storage)).toBe(true)
 })
 
 const device = (userAgent: string, maxTouchPoints = 5) => ({userAgent, maxTouchPoints})

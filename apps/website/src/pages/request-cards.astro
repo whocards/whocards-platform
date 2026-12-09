@@ -7,15 +7,16 @@ import type {Icon as IconName} from 'virtual:astro-icon'
 import type {ZodIssue} from 'zod'
 import {FormSuccess} from '~components/thanks'
 import EmailForm from '~components/thanks/EmailForm.astro'
-import {DECK_PRICE, QUOTE_FROM, VOLUME_DECK_PRICE, VOLUME_FROM} from '~constants/card-order'
 import {contactLinks} from '~constants/navigation'
 import {env} from '~env'
 import {Layout} from '~layouts'
 import {submitCardRequest} from '~server/card-request'
+import {getSiteSettings} from '~server/site-settings'
 import {TURNSTILE_ACTION, turnstileErrorFor, verifyTurnstile} from '~server/turnstile'
 import {cardRequestSchema} from '~utils/schemas'
 
 const siteKey = env.PUBLIC_TURNSTILE_SITE_KEY
+const prices = (await getSiteSettings()).cardOrderPrices
 
 let formData: Record<string, string> | undefined
 let errors: Record<string, ZodIssue> | undefined
@@ -47,7 +48,7 @@ if (Astro.request.method === 'POST') {
         parsed.error.issues.map((issue) => [String(issue.path[0]), issue])
       )
     } else if (parsed?.success) {
-      order = await submitCardRequest(parsed.data, Astro.locals)
+      order = await submitCardRequest(parsed.data, prices, Astro.locals)
       quantity = parsed.data.quantity
     }
   } catch (error) {
@@ -73,8 +74,9 @@ if (Astro.request.method === 'POST') {
         covers the cards as well as delivery.
       </p>
       <p class='md:text-lg'>
-        {DECK_PRICE} EUR a deck, {VOLUME_DECK_PRICE} EUR a deck from {VOLUME_FROM} decks, and a
-        quote by email from {QUOTE_FROM} decks. Shipping is a flat rate for your country's zone.
+        {prices.deckPrice} EUR a deck, {prices.volumeDeckPrice} EUR a deck from {prices.volumeFrom}{' '}
+        decks, and a quote by email from {prices.quoteFrom} decks. Shipping is a flat rate for your
+        country's zone.
       </p>
       <p class='md:text-lg'>
         Send your order and we will email you a payment link. Your decks ship once it is paid.
@@ -98,20 +100,47 @@ if (Astro.request.method === 'POST') {
       </div>
     </div>
     {order ? (
-      <FormSuccess
-        class='h-full'
-        type='order'
-        href='/request-cards'
-        title='Your order is in'
-        message={
-          order.total === null
-            ? `We will email you a quote for ${quantity} decks with a payment link. Your decks ship once it is paid.`
-            : `Your total is ${order.total} EUR, shipping included. A payment link comes by email, and your decks ship once it is paid.`
-        }
-        buttonLabel='Send another order'
-      />
+      <>
+        <FormSuccess
+          class='h-full'
+          type='order'
+          href='/request-cards'
+          title='Your order is in'
+          message={
+            order.total === null
+              ? `We will email you a quote for ${quantity} decks with a payment link. Your decks ship once it is paid.`
+              : `Your total is ${order.total} EUR, shipping included. A payment link comes by email, and your decks ship once it is paid.`
+          }
+          buttonLabel='Send another order'
+        />
+        <div
+          id='order-event'
+          hidden
+          data-quantity={quantity}
+          data-zone={order.zone}
+          data-total={order.total ?? 'quote'}
+        />
+        <script>
+          import {EVENTS, track} from '@whocards/observability/events'
+          const {quantity, zone, total} = document.getElementById('order-event')?.dataset ?? {}
+          track({
+            name: EVENTS.REQUEST_CARDS_SUBMITTED,
+            props: {
+              quantity: Number(quantity),
+              zone: zone ?? '',
+              total: total === 'quote' ? 'quote' : Number(total),
+            },
+          })
+        </script>
+      </>
     ) : (
-      <EmailForm mode='request' formData={formData} errors={errors} siteKey={siteKey} />
+      <EmailForm
+        mode='request'
+        formData={formData}
+        errors={errors}
+        siteKey={siteKey}
+        prices={prices}
+      />
     )}
   </div>
 </Layout>
