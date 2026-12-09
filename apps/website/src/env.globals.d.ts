@@ -14,6 +14,12 @@ interface ImportMetaEnv {
 interface Window {
   langsModal: HTMLDialogElement
   posthog?: import('posthog-js').PostHog
+  // Cloudflare Turnstile, loaded on demand by the forms that need it.
+  turnstile?: {
+    render: (el: HTMLElement, opts: Record<string, string | (() => void)>) => string
+    reset: (id: string) => void
+    getResponse: (id: string) => string | undefined
+  }
 }
 
 // No @types packages exist for these modules (both used by src/server/card-image.ts);

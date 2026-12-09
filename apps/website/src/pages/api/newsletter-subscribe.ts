@@ -12,7 +12,10 @@ export const prerender = false
 const schema = z.object({
   email: z.string().trim().max(254).email(),
   turnstileToken: z.string().default(''),
+  source: z.enum(['footer', 'play']).default('footer'),
 })
+
+const SOURCES = {footer: CONSENT_SOURCE.footer, play: CONSENT_SOURCE.playEmailAsk} as const
 
 const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), {status, headers: {'Content-Type': 'application/json'}})
@@ -34,7 +37,7 @@ export const POST: APIRoute = async ({request, clientAddress, url, locals}) => {
 
   const email = normalizeEmail(parsed.data.email)
   const response = await startDoubleOptIn({
-    consent: {email, consentType: 'newsletter', consentSource: CONSENT_SOURCE.footer},
+    consent: {email, consentType: 'newsletter', consentSource: SOURCES[parsed.data.source]},
     origin: url.origin,
     confirmationEmail: newsletterConfirmationEmail,
     caller: 'newsletter-subscribe',

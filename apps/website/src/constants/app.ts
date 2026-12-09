@@ -17,6 +17,7 @@
 import {APP_STORE_APP_ID, buildAppStoreUrl, buildPlayStoreUrl} from '@whocards/app-store'
 import {env} from '~env'
 
+import {ANDROID_TESTER_SIGNUP_URL} from './android-testers'
 import {computeAppVisible} from './app-visibility'
 
 /** True once the iOS App Store listing is public. Flip via PUBLIC_APP_IOS_LAUNCHED. */
@@ -49,3 +50,14 @@ export const appStoreUrl = (medium: string): string =>
 
 export const playStoreUrl = (medium: string): string =>
   buildPlayStoreUrl({source: 'website', medium, campaign: 'app'})
+
+const testerUtm = 'utm_source=website&utm_medium=play&utm_campaign=app'
+
+/** Web Play's get-the-app ask (#435): Google Play once Android is live, the Closed Test until then. */
+export const playAppAskLinks = () => ({
+  ios: APP_IOS_LAUNCHED ? appStoreUrl('play') : undefined,
+  androidInTesting: !APP_ANDROID_LAUNCHED,
+  android: APP_ANDROID_LAUNCHED
+    ? playStoreUrl('play')
+    : `${ANDROID_TESTER_SIGNUP_URL}${ANDROID_TESTER_SIGNUP_URL.includes('?') ? '&' : '?'}${testerUtm}`,
+})
