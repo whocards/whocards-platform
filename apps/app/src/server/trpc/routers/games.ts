@@ -344,19 +344,17 @@ export const createGamesRouter = ({
     return snapshot
   }
 
-  const detail = async (gameId: string, ctx: {canManageHosts: boolean}) => {
-    const [snapshot, saved, hosts] = await Promise.all([
+  /** `ctx.hosts` is the gameProcedure's read from this same request, so the poll doesn't read them twice. */
+  const detail = async (gameId: string, ctx: {hosts: GameHosts; canManageHosts: boolean}) => {
+    const {hosts} = ctx
+    const [snapshot, saved, users] = await Promise.all([
       load(gameId),
       store.savedResponses(gameId),
-      store.hostsOf(gameId),
-    ])
-    const users = await store.usersByIds([
-      ...(hosts?.createdBy ? [hosts.createdBy] : []),
-      ...(hosts?.facilitators ?? []),
+      store.usersByIds([...(hosts.createdBy ? [hosts.createdBy] : []), ...hosts.facilitators]),
     ])
     const hosting = {
-      createdBy: users.find((u) => u.id === hosts?.createdBy)?.label ?? null,
-      facilitators: users.filter((u) => hosts?.facilitators.includes(u.id)),
+      createdBy: users.find((u) => u.id === hosts.createdBy)?.label ?? null,
+      facilitators: users.filter((u) => hosts.facilitators.includes(u.id)),
       canManageHosts: ctx.canManageHosts,
     }
     return detailOf(snapshot, saved, hosting, store.now())
@@ -440,7 +438,10 @@ export const createGamesRouter = ({
           }
         }
         if (input.userId !== ctx.hosts.createdBy) await store.setFacilitator(input)
-        return detail(input.gameId, ctx)
+        return detail(input.gameId, {
+          ...ctx,
+          hosts: (await store.hostsOf(input.gameId)) ?? ctx.hosts,
+        })
       }),
 
     updateGame: gameProcedure
