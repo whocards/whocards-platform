@@ -2,7 +2,7 @@ import {logError} from '@whocards/observability'
 import type {APIRoute} from 'astro'
 import {Resend} from 'resend'
 import {z} from 'zod'
-import questions from '~data/decks/ai-at-work.questions.json'
+import {aiAtWorkDeck, resolveDeck} from '@whocards/decks'
 import {env} from '~env'
 import {insertUser} from '~server/db'
 import {TURNSTILE_ACTION, turnstileMessageFor, verifyTurnstile} from '~server/turnstile'
@@ -23,19 +23,20 @@ const schema = z.object({
 const STARTER_IDS = [
   'ai-1',
   'ai-4',
-  'ai-7',
   'ai-10',
-  'ai-11',
-  'ai-16',
+  'ai-18',
   'ai-19',
-  'ai-24',
-  'ai-28',
-  'ai-37',
+  'ai-21',
+  'ai-35',
+  'ai-38',
+  'ai-54',
+  'ai-66',
 ] as const
 
-const starterQuestions = STARTER_IDS.map(
-  (id) => (questions as Record<string, {en: string}>)[id]?.en
-).filter((q): q is string => Boolean(q))
+const {questions} = resolveDeck(aiAtWorkDeck)
+const starterQuestions = STARTER_IDS.map((id) => questions[id]?.en).filter((q): q is string =>
+  Boolean(q)
+)
 
 const DECK_URL = 'https://whocards.cc/play/ai-at-work'
 

@@ -8,27 +8,27 @@ import {
 } from './question-review-logic'
 
 describe('QUESTION_IDS', () => {
-  it('is exactly ai-1..ai-37, in order', () => {
-    expect(QUESTION_IDS).toHaveLength(37)
+  it('is exactly ai-1..ai-66, in order', () => {
+    expect(QUESTION_IDS).toHaveLength(66)
     expect(QUESTION_IDS[0]).toBe('ai-1')
-    expect(QUESTION_IDS[36]).toBe('ai-37')
+    expect(QUESTION_IDS[65]).toBe('ai-66')
   })
 })
 
 describe('actLabelFor', () => {
   it('maps each act boundary to the right label', () => {
     expect(actLabelFor('ai-1')).toBe('Act 1 — Name the fear')
-    expect(actLabelFor('ai-9')).toBe('Act 1 — Name the fear')
-    expect(actLabelFor('ai-10')).toBe('Act 2 — Map the work')
+    expect(actLabelFor('ai-17')).toBe('Act 1 — Name the fear')
     expect(actLabelFor('ai-18')).toBe('Act 2 — Map the work')
-    expect(actLabelFor('ai-19')).toBe('Act 3 — Redesign the role')
-    expect(actLabelFor('ai-27')).toBe('Act 3 — Redesign the role')
-    expect(actLabelFor('ai-28')).toBe('Act 4 — Team norms')
-    expect(actLabelFor('ai-37')).toBe('Act 4 — Team norms')
+    expect(actLabelFor('ai-34')).toBe('Act 2 — Map the work')
+    expect(actLabelFor('ai-35')).toBe('Act 3 — Redesign the role')
+    expect(actLabelFor('ai-49')).toBe('Act 3 — Redesign the role')
+    expect(actLabelFor('ai-50')).toBe('Act 4 — Team norms')
+    expect(actLabelFor('ai-66')).toBe('Act 4 — Team norms')
   })
 
   it('returns an empty string for an out-of-range id', () => {
-    expect(actLabelFor('ai-38')).toBe('')
+    expect(actLabelFor('ai-67')).toBe('')
     expect(actLabelFor('ai-0')).toBe('')
   })
 })
@@ -79,6 +79,6 @@ describe('assembleDeck', () => {
 
   it('covers every requested question id, approved or not', () => {
     const deck = assembleDeck(shippedText, new Map(), QUESTION_IDS)
-    expect(Object.keys(deck)).toHaveLength(37)
+    expect(Object.keys(deck)).toHaveLength(66)
   })
 })

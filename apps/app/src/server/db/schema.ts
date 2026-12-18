@@ -245,7 +245,7 @@ export const questionVote = pgTable(
     voterId: text('voter_id')
       .notNull()
       .references(() => appUser.id),
-    // Which variant file this vote endorses for this question, e.g. 'ai-at-work-human'.
+    // Which wording this vote endorses for this question; every question has one, 'current'.
     variant: text('variant').notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),

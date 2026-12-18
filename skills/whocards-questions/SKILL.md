@@ -13,7 +13,7 @@ Invite honest self-expression, active listening, and connection. A good question
 
 ## Ground the request
 
-Read [references/mission.md](references/mission.md) for what the questions serve, then [references/editorial-calibration.md](references/editorial-calibration.md) for worked examples and the maintainer's editorial taste.
+Read [references/mission.md](references/mission.md) for what the questions serve, then [references/editorial-calibration.md](references/editorial-calibration.md) for worked examples and the maintainer's editorial taste. When asked to make questions punchier, or to review a set with several models, read [references/council-ai-check-in-2026-12.md](references/council-ai-check-in-2026-12.md): a four-model council's full drafts, objections and rulings on the AI Check-In deck.
 
 Check candidates against the existing deck in [assets/pool-en.json](assets/pool-en.json), the English pool that ships with this skill. If the working directory contains `packages/decks/src/pool/questions.json`, that file is authoritative and may be newer; extract just the language you are working in rather than reading the whole multilingual file. For English: `node -e "const p=require('./packages/decks/src/pool/questions.json'); for (const [id, q] of Object.entries(p)) console.log(id, JSON.stringify(q.en))"`. For a named deck, another language, or a list the user supplies, use that content too.
 

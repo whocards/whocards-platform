@@ -1,113 +1,200 @@
 {
   "ai-1": {
-    "en": "What are you quietly worried AI might mean for your role?"
+    "en": "Worried, curious, or sick of hearing about it: where are you on AI?"
   },
   "ai-2": {
-    "en": "When you imagine your job five years from now, what feeling comes up first?"
+    "en": "What scares you about AI and your job?"
   },
   "ai-3": {
-    "en": "What part of your work do you most hope a machine never touches?"
+    "en": "Picture your job in five years. What do you feel first?"
   },
   "ai-4": {
-    "en": "Is there something about AI at work you've been afraid to say out loud here?"
+    "en": "What does nobody here say out loud about AI?"
   },
   "ai-5": {
-    "en": "What were you proud to be good at that you wonder might matter less now?"
+    "en": "Which skill are you proud of that AI could copy?"
   },
   "ai-6": {
-    "en": "Where does the talk about AI leave you feeling excited rather than anxious?"
+    "en": "Does anything about AI excite you?"
   },
   "ai-7": {
-    "en": "What would it take for you to feel safe, not threatened, by these changes?"
+    "en": "What do you need to hear from leadership about AI?"
   },
   "ai-8": {
-    "en": "When you feel behind on all of this, who or what do you turn to?"
+    "en": "Do you feel behind on AI, or ahead of it?"
   },
   "ai-9": {
-    "en": "What's a rumour or assumption about AI and our jobs that you'd like to check out loud?"
+    "en": "Which AI prediction about our jobs do you take seriously?"
   },
   "ai-10": {
-    "en": "One task you would happily hand to AI tomorrow?"
+    "en": "Does AI make you feel smarter or more replaceable?"
   },
   "ai-11": {
-    "en": "One task you would never want to hand over, no matter how good the tools get?"
+    "en": "Is your AI worry about money, status, or meaning?"
   },
   "ai-12": {
-    "en": "Which part of your work tires you out but doesn't really need you?"
+    "en": "Does using AI ever feel like cheating?"
   },
   "ai-13": {
-    "en": "Where in your week do you feel most irreplaceable?"
+    "en": "Which AI buzzword should we retire?"
   },
   "ai-14": {
-    "en": "What does a good day at work actually look like for you, minute to minute?"
+    "en": "What worries you more: AI, or people who use it better?"
   },
   "ai-15": {
-    "en": "Which of your skills are about judgement, and which are about effort?"
+    "en": "If AI did your job, what would you miss most?"
   },
   "ai-16": {
-    "en": "What do people come to you for that a tool couldn't give them?"
+    "en": "Whose job changes first: yours or your manager's?"
   },
   "ai-17": {
-    "en": "Where do you secretly suspect we're doing work that doesn't need doing at all?"
+    "en": "Will AI bring this team closer, or push us apart?"
   },
   "ai-18": {
-    "en": "What part of your job carries meaning for you beyond getting it done?"
+    "en": "What task would you hand to AI tomorrow?"
   },
   "ai-19": {
-    "en": "If the boring 30% of your job disappeared, what would you do with that time?"
+    "en": "What task would you never hand over?"
   },
   "ai-20": {
-    "en": "What have you always wanted to do here but never had the hours for?"
+    "en": "What part of your job is mostly waiting?"
   },
   "ai-21": {
-    "en": "If you could redesign your role from scratch, what would you keep?"
+    "en": "What do people come to you for that AI can't fake?"
   },
   "ai-22": {
-    "en": "What would make you feel like you were growing again, not just keeping up?"
+    "en": "Which hour of your week matters most?"
   },
   "ai-23": {
-    "en": "What's a skill you'd want to build if the work shifted under you?"
+    "en": "Which part of your job is judgement, and which is just effort?"
   },
   "ai-24": {
-    "en": "Where could you bring more of yourself to the work if the busywork were gone?"
+    "en": "What work should we delete instead of automating?"
   },
   "ai-25": {
-    "en": "What would 'the best version of this job' look like a year from now?"
+    "en": "What would break first if you took a month off?"
   },
   "ai-26": {
-    "en": "What's one thing you want to learn from someone else on this team?"
+    "en": "Where does AI show up in your week, if anywhere?"
   },
   "ai-27": {
-    "en": "If we got an extra hour back each week, what would be the best way to spend it together?"
+    "en": "What do you know that's written down nowhere?"
   },
   "ai-28": {
-    "en": "When is it not okay to let AI do the work for us?"
+    "en": "What part of your job looks easy but isn't?"
   },
   "ai-29": {
-    "en": "What do we owe each other to be honest about when we use these tools?"
+    "en": "Which meeting could a bot sit in for you?"
   },
   "ai-30": {
-    "en": "Where should a human always be the one to decide?"
+    "en": "What takes you an hour that should take five minutes?"
   },
   "ai-31": {
-    "en": "What would make you trust a teammate's work even if a machine helped make it?"
+    "en": "Whose work does yours depend on most?"
   },
   "ai-32": {
-    "en": "When something goes wrong with AI-assisted work, how do we want to handle it as a team?"
+    "en": "What mistake in your work would only a human catch?"
   },
   "ai-33": {
-    "en": "What's a fear about AI you'd want this team to never dismiss?"
+    "en": "What busywork do you like?"
   },
   "ai-34": {
-    "en": "How do we make sure no one feels they have to hide that they're struggling to keep up?"
+    "en": "Where is AI worse than the hype?"
   },
   "ai-35": {
-    "en": "What should we promise each other before any of this changes how we work?"
+    "en": "If the boring third of your job vanished, what fills it?"
   },
   "ai-36": {
-    "en": "Six months from now, how will we know we handled this change well?"
+    "en": "What would you get worse at if AI did it for you?"
   },
   "ai-37": {
-    "en": "What's one small agreement we could make today that would help right now?"
+    "en": "Are you learning at work, or just keeping up?"
+  },
+  "ai-38": {
+    "en": "What skill would you bet your career on now?"
+  },
+  "ai-39": {
+    "en": "What could someone here teach you?"
+  },
+  "ai-40": {
+    "en": "Which work habit are you ready to drop?"
+  },
+  "ai-41": {
+    "en": "What will your job title be in three years?"
+  },
+  "ai-42": {
+    "en": "How should your work be measured once AI helps?"
+  },
+  "ai-43": {
+    "en": "What do you want to be known for here?"
+  },
+  "ai-44": {
+    "en": "If you had an AI intern, what would you teach it first?"
+  },
+  "ai-45": {
+    "en": "Would you rather be faster, or better?"
+  },
+  "ai-46": {
+    "en": "What would you try at work if failing were free?"
+  },
+  "ai-47": {
+    "en": "What part of someone else's job would you like to try?"
+  },
+  "ai-48": {
+    "en": "What job on this team doesn't exist yet, but should?"
+  },
+  "ai-49": {
+    "en": "Do you want to edit AI's work, or make your own?"
+  },
+  "ai-50": {
+    "en": "Should we share our prompts, or keep them to ourselves?"
+  },
+  "ai-51": {
+    "en": "Should we tell each other when AI wrote it?"
+  },
+  "ai-52": {
+    "en": "Which decisions should always stay human?"
+  },
+  "ai-53": {
+    "en": "Do you trust work less when you know AI made it?"
+  },
+  "ai-54": {
+    "en": "AI gets it wrong and it ships. Whose mistake is it?"
+  },
+  "ai-55": {
+    "en": "Which fear about AI should this team never laugh off?"
+  },
+  "ai-56": {
+    "en": "What do we do when someone says \"I'm lost\"?"
+  },
+  "ai-57": {
+    "en": "Should AI ever write feedback for a teammate?"
+  },
+  "ai-58": {
+    "en": "Who gets the credit when AI did half the work?"
+  },
+  "ai-59": {
+    "en": "What should never go into an AI tool?"
+  },
+  "ai-60": {
+    "en": "Is it rude to send a teammate an unedited AI draft?"
+  },
+  "ai-61": {
+    "en": "Should everyone here have to use AI?"
+  },
+  "ai-62": {
+    "en": "Should customers know when AI did the work?"
+  },
+  "ai-63": {
+    "en": "How will new people learn if AI does the easy work?"
+  },
+  "ai-64": {
+    "en": "If AI makes us faster, who gets the time back?"
+  },
+  "ai-65": {
+    "en": "In six months, how will we know we got this right?"
+  },
+  "ai-66": {
+    "en": "What can we agree on before we leave this room?"
   }
 }
