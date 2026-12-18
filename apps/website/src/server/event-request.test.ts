@@ -38,7 +38,7 @@ describe('event request', () => {
     expect(send).toHaveBeenCalledWith(
       expect.objectContaining({
         from: 'WhoCards forms <forms@whocards.cc>',
-        to: ['hello@whocards.cc', 'tamas@whocards.cc'],
+        to: ['hello@whocards.cc'],
         replyTo: 'ann@example.com',
         subject: 'Event request: Example Fest 2027',
         text: expect.stringContaining(

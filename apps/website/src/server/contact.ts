@@ -8,7 +8,7 @@ import type {contactMessageSchema, eventRequestSchema, offerInterestSchema} from
 
 // Not From hello@: that Google Group bounces mail sent From its own address.
 const FROM = 'WhoCards forms <forms@whocards.cc>'
-const INBOX = ['hello@whocards.cc', 'tamas@whocards.cc']
+const INBOX = 'hello@whocards.cc'
 
 export const submitContact = (data: z.infer<typeof contactMessageSchema>, locals?: App.Locals) => {
   const message = {...data, about: CONTACT_ABOUT[data.about]}

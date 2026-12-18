@@ -7,14 +7,14 @@ export type SendEmailInput = Readonly<{
   html: ReactElement
   subject: string
   text: string
-  to: string | string[]
+  to: string
   replyTo?: string
 }>
 
 /** Send one transactional email. Callers own env validation and recipient selection. */
 export async function sendEmail({apiKey, from, html, subject, text, to, replyTo}: SendEmailInput) {
   const resend = new Resend(apiKey)
-  return resend.emails.send({from, react: html, subject, text, to, replyTo})
+  return resend.emails.send({from, react: html, subject, text, to: [to], replyTo})
 }
 
 export type BatchEmail = Readonly<{
