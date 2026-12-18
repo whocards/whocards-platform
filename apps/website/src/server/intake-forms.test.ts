@@ -107,13 +107,16 @@ describe('contact', () => {
     version: '1.1.0',
   }
 
-  it('sends the copy to avi@ and the intake email, even when the copy fails', async () => {
+  it('sends the copy to hello@ and tamas@ and the intake email, even when the copy fails', async () => {
     const {submitContact, contactMessageSchema} = await load()
     mocks.sendContactMessage.mockResolvedValueOnce({error: {message: 'bounced'}})
     const result = await submitContact(contactMessageSchema.parse(form), locals)
     expect(result.error).toEqual({message: 'bounced'})
     expect(mocks.sendContactMessage).toHaveBeenCalledWith(
-      expect.objectContaining({to: 'avi@whocards.cc'})
+      expect.objectContaining({
+        from: 'WhoCards forms <forms@whocards.cc>',
+        to: ['hello@whocards.cc', 'tamas@whocards.cc'],
+      })
     )
     expect(await intakeSends()).toEqual([
       expect.objectContaining({
@@ -267,11 +270,14 @@ describe('newsletter-subscribe source', () => {
 describe('offer-interest', () => {
   const body = {offer: 'practitioner-pack', email: 'tom@example.com', note: 'For my group.'}
 
-  it('sends the copy to avi@ and one intake email with the offer and its live price', async () => {
+  it('sends the copy to hello@ and tamas@ and one intake email with the offer and its live price', async () => {
     const response = await post('offer-interest', body)
     expect(response.status).toBe(200)
     expect(mocks.sendContactMessage).toHaveBeenCalledWith(
-      expect.objectContaining({to: 'avi@whocards.cc', subject: 'Offer interest: For practitioners'})
+      expect.objectContaining({
+        to: ['hello@whocards.cc', 'tamas@whocards.cc'],
+        subject: 'Offer interest: For practitioners',
+      })
     )
     expect(await intakeSends()).toEqual([
       expect.objectContaining({

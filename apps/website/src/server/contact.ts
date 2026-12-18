@@ -6,15 +6,16 @@ import {notifyIntake} from '~server/intake'
 import {OFFERS} from '~constants/offers'
 import type {contactMessageSchema, eventRequestSchema, offerInterestSchema} from '~utils/schemas'
 
-// Not hello@: that Google Group bounces mail sent From its own address via Resend.
-const INBOX = 'avi@whocards.cc'
+// Not From hello@: that Google Group bounces mail sent From its own address.
+const FROM = 'WhoCards forms <forms@whocards.cc>'
+const INBOX = ['hello@whocards.cc', 'tamas@whocards.cc']
 
 export const submitContact = (data: z.infer<typeof contactMessageSchema>, locals?: App.Locals) => {
   const message = {...data, about: CONTACT_ABOUT[data.about]}
   void notifyIntake('contact', message, locals)
   return sendContactMessage({
     apiKey: env.RESEND_API_KEY,
-    from: env.RESEND_FROM_EMAIL,
+    from: FROM,
     to: INBOX,
     ...message,
   })
@@ -36,7 +37,7 @@ export const submitEventRequest = (
     .map(([label, value]) => `${label}: ${value}`)
   return sendContactMessage({
     apiKey: env.RESEND_API_KEY,
-    from: env.RESEND_FROM_EMAIL,
+    from: FROM,
     to: INBOX,
     ...contact,
     about: 'Event request',
@@ -55,7 +56,7 @@ export const submitOfferInterest = (
   void notifyIntake('offer-interest', {email, offer, price: `${price} EUR`, message: note}, locals)
   return sendContactMessage({
     apiKey: env.RESEND_API_KEY,
-    from: env.RESEND_FROM_EMAIL,
+    from: FROM,
     to: INBOX,
     name: email,
     email,

@@ -12,8 +12,8 @@ export type SendContactMessageInput = ContactMessageProps &
   Readonly<{
     apiKey: string
     from: string
-    /** Inbox the contact form delivers to (e.g. hello@whocards.cc). */
-    to: string
+    /** Inboxes the contact form delivers to (e.g. hello@whocards.cc). */
+    to: string | string[]
     subject?: string
   }>
 
