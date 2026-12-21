@@ -21,24 +21,24 @@
   },
   "dependencies": {
     "@react-email/components": "^1.0.12",
-    "@react-email/render": "^2.3.1",
+    "@react-email/render": "^2.3.2",
     "@whocards/app-store": "workspace:*",
     "@whocards/env": "workspace:*",
     "@whocards/tokens": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "resend": "^6.41.0",
+    "resend": "^6.50.0",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.1",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@whocards/typescript-config": "workspace:*",
     "dotenv-cli": "^11.1.0",
-    "react-email": "^6.11.18",
-    "tsx": "^4.23.15",
+    "react-email": "^6.11.21",
+    "tsx": "^4.23.16",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }
