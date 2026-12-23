@@ -35,6 +35,11 @@ npx skills add whocards/whocards-platform --skill whocards-questions
 
 - **[whocards-questions](skills/whocards-questions/README.md)** — write or revise questions and writing prompts in the WhoCards voice. See its README for installation from this checkout and its [evals](evals/whocards-questions/README.md) for the scenarios, the review rubric, and the recorded runs.
 
+## Licence
+
+Code is [MIT](./LICENSE). Question content (the Pool and the Decks in `packages/decks`, every language) is [CC BY 4.0](./packages/decks/LICENSE-QUESTIONS).
+To use the Questions, credit them as "Questions by WhoCards, whocards.cc".
+
 ## Toolchain
 
 - **pnpm** workspaces + version catalog
