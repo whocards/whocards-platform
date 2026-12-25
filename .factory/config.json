@@ -3,8 +3,12 @@
   "configVersion": 2,
   "departments": ["app", "mobile", "website"],
   "steps": {
+    "claim": 6,
+    "decide": 3,
     "gate": "none",
-    "merge": "none"
+    "grade": 4,
+    "merge": "none",
+    "performance-review": 2
   },
   "paperTrail": {
     "repo": "whocards/factory-log"
