@@ -3,7 +3,7 @@ import {Icon} from 'astro-icon/components'
 import NavLink from './Buttons/NavLink.astro'
 import {eventLinks} from '~constants/navigation'
 import type {Link} from '~constants/navigation'
-import {websiteNextUrl} from '~constants/urls'
+import {APP_SIGN_IN_URL} from '~constants/urls'
 const isQuestionPage = Astro.url.pathname.includes('question')
 
 type Props = {
@@ -156,7 +156,7 @@ const inlineLinks = links.filter((link) => link.href !== '/app' && !link.button)
       <NavLink
         selected={false}
         title='Login'
-        href={websiteNextUrl}
+        href={APP_SIGN_IN_URL}
         external
         class='mt-auto'
         variant='secondary'
