@@ -2,7 +2,7 @@ import {env} from '~env'
 
 import {APP_VISIBLE} from './app'
 import {supportLinks} from './support'
-import {websiteNextUrl} from './urls'
+import {APP_SIGN_IN_URL} from './urls'
 
 export type Link = {
   href: string
@@ -60,5 +60,5 @@ export const legalLinks: Link[] = [
   {title: 'Contact', href: '/contact'},
   {title: 'Privacy Policy', href: '/legal/pp'},
   {title: 'Stats', href: '/stats'},
-  {title: 'Login', href: websiteNextUrl},
+  {title: 'Login', href: APP_SIGN_IN_URL},
 ]
