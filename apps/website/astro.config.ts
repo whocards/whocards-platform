@@ -54,6 +54,7 @@ export default defineConfig({
           'arrow-up',
           'apple',
           'google-play',
+          'play',
         ],
         'fa-solid': ['clone', 'external-link-alt'],
         ic: [
