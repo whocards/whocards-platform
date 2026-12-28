@@ -15,9 +15,9 @@ type HubCopy = {
 // shortcut: "66" is written into each string because number agreement differs per language; the test fails if the pool size changes.
 export const HUB_COPY: Record<Language, HubCopy> = {
   en: {
-    title: '66 Conversation Starters',
+    title: 'Conversation Cards: 66 Conversation Starters',
     description:
-      '66 deep conversation starters and icebreaker questions that move past small talk, for friends, family, dates and teams. Free to play online in 14 languages.',
+      'Free online conversation cards: 66 deep conversation starters and icebreaker questions for friends, family, dates and teams, in 14 languages.',
     intro:
       'Honest, open-ended questions that move a conversation past small talk. Use them with friends, family, on a date, or as a check-in with your team. There are no right answers: ask one, then listen.',
     play: 'Play them online',
