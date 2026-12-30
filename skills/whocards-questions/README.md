@@ -37,7 +37,7 @@ A host app or agent can pass the optional `recent_questions` input with the ques
 ## What's included
 
 - `SKILL.md`: generation and editing instructions.
-- `references/`: mission and selected editorial comparisons, including direct maintainer feedback.
+- `references/`: mission, selected editorial comparisons including direct maintainer feedback, and the full record of a four-model council that rewrote the AI Check-In deck.
 - `assets/pool-en.json`: the English deck snapshot used to avoid duplicates outside this repository.
 - `agents/openai.yaml`: Codex display metadata.
 - `LICENSE`: MIT license, included so a copied folder retains its terms.

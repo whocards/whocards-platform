@@ -29,6 +29,11 @@ const facilitator = createCallerFactory(questionReviewRouter)({
 const repoRoot = new URL('../../../../../../', import.meta.url)
 const deckSlug = 'ai-at-work'
 const questionId = 'ai-1'
+const shippedJson = readFileSync(
+  new URL('packages/decks/src/decks/ai-at-work.questions.json', repoRoot),
+  'utf8'
+)
+const shippedText = (id: string): string => JSON.parse(shippedJson)[id].en
 
 beforeAll(async () => {
   const statements = await generateMigration(generateDrizzleJson({}), generateDrizzleJson(schema))
@@ -39,19 +44,16 @@ beforeAll(async () => {
 }, 60_000)
 
 describe('question review comments', () => {
-  it('serves every variant of a Question and keeps each comment on its own variant', async () => {
+  it('serves one wording per Question, the shipped text, and keeps comments apart', async () => {
     const [question] = await caller.variants({deckSlug})
-    const slugs = Object.keys(question?.variants ?? {})
-    expect(slugs.length).toBeGreaterThan(1)
+    expect(question?.variants).toEqual({current: shippedText(questionId)})
 
-    for (const variant of slugs) {
-      await caller.comments.add({deckSlug, questionId, variant, body: `on ${variant}`})
-    }
+    await caller.comments.add({deckSlug, questionId, variant: 'current', body: 'on the wording'})
     await caller.comments.add({deckSlug, questionId, body: 'on the Question'})
 
     const comments = await caller.comments.list({deckSlug, questionId})
     expect(comments.map(({variant, body}) => ({variant, body}))).toEqual([
-      ...slugs.map((variant) => ({variant, body: `on ${variant}`})),
+      {variant: 'current', body: 'on the wording'},
       {variant: null, body: 'on the Question'},
     ])
   })
@@ -63,31 +65,26 @@ describe('question review comments', () => {
   })
 })
 
-describe('approving a variant', () => {
+describe('approving a wording', () => {
   it('yields a diff that applies cleanly to packages/decks', async () => {
-    const variant = 'ai-at-work-human'
-    await facilitator.approve({deckSlug, questionId, variant})
+    const newText = 'What would you never let AI say in your name?'
+    await db.insert(schema.questionReview).values({deckSlug, questionId, currentText: newText})
+    await facilitator.approve({deckSlug, questionId, variant: 'current'})
 
     const [question] = await caller.variants({deckSlug})
-    const approvedText = question?.variants[variant]
-    expect(question?.review).toMatchObject({status: 'approved', currentText: approvedText})
+    expect(question?.review).toMatchObject({status: 'approved', currentText: newText})
 
     const {patch} = await facilitator.emitDiff()
     execFileSync('git', ['apply', '--check', '-'], {cwd: repoRoot, input: patch})
 
-    const shipped = readFileSync(
-      new URL('packages/decks/src/decks/ai-at-work.questions.json', repoRoot),
-      'utf8'
-    )
-    const applied = applyPatch(shipped, patch)
+    const applied = applyPatch(shippedJson, patch)
     if (applied === false) throw new Error('patch did not apply')
-    expect(JSON.parse(applied)[questionId]).toEqual({en: approvedText})
-    expect(approvedText).not.toBe(JSON.parse(shipped)[questionId].en)
+    expect(JSON.parse(applied)[questionId]).toEqual({en: newText})
   })
 
   it('refuses a variant the Question does not have', async () => {
     await expect(
-      facilitator.approve({deckSlug, questionId, variant: 'constructor'})
+      facilitator.approve({deckSlug, questionId, variant: 'ai-at-work-human'})
     ).rejects.toThrow('No variant')
   })
 })

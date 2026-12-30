@@ -2,7 +2,7 @@
 // a database (see question-review.test.ts). question-review.ts wires this up to
 // Drizzle queries and the tRPC procedures.
 
-/** The one deck imported from PR #144's variant pick (see decks.ts's
+/** The AI Check-In deck (see decks.ts's
  *  `ensureAiAtWorkDeck` for where the `deck`/`deck_question` rows get seeded).
  *  Lives here (not question-review.ts) so route files and decks.ts can import
  *  it without pulling in DB code — question-review.ts re-exports it for the
@@ -10,13 +10,13 @@
 export const DECK_SLUG = 'ai-at-work'
 
 export const ACTS = [
-  {label: 'Act 1 — Name the fear', range: [1, 9]},
-  {label: 'Act 2 — Map the work', range: [10, 18]},
-  {label: 'Act 3 — Redesign the role', range: [19, 27]},
-  {label: 'Act 4 — Team norms', range: [28, 37]},
+  {label: 'Act 1 — Name the fear', range: [1, 17]},
+  {label: 'Act 2 — Map the work', range: [18, 34]},
+  {label: 'Act 3 — Redesign the role', range: [35, 49]},
+  {label: 'Act 4 — Team norms', range: [50, 66]},
 ] as const
 
-export const QUESTION_IDS = Array.from({length: 37}, (_, i) => `ai-${i + 1}`)
+export const QUESTION_IDS = Array.from({length: 66}, (_, i) => `ai-${i + 1}`)
 
 /** Which act a question id (e.g. 'ai-14') falls into, by its numeric suffix. */
 export const actLabelFor = (questionId: string): string => {
@@ -42,7 +42,7 @@ export const tallyVotesForQuestion = (
 export type ApprovedText = ReadonlyMap<string, string>
 
 /**
- * The 37-question deck as it stands right now: approved text where a question
+ * The 66-question deck as it stands right now: approved text where a question
  * has been decided, the shipped baseline everywhere else. This is what
  * `emitDiff` compares against the shipped JSON, and what `approve` incrementally
  * builds toward as more questions get decided.

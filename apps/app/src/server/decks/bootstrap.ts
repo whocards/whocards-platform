@@ -14,7 +14,7 @@ const AI_AT_WORK_DESCRIPTION =
   'A 20-minute team check-in for talking honestly about AI at work — the fear, what stays human, and the norms you want to live by.'
 
 /**
- * Idempotently seeds the `deck` row + its 37-question `deckQuestion` roster
+ * Idempotently seeds the `deck` row + its 66-question `deckQuestion` roster
  * for the ai-at-work deck (founder ask: "the current AI Check-In question set
  * becomes ONE deck with status in_review"). Same "ensure it exists, call it on
  * every relevant request" pattern as auth/bootstrap.ts's

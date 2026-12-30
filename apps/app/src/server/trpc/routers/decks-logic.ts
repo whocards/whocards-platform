@@ -79,14 +79,6 @@ export type NewQuestionRecord = {
  * id-generation rules are unit-testable without a DB; decks.ts calls this
  * then does the two inserts. `generateId` is injected (rather than calling
  * `crypto.randomUUID()` here) so tests can pass a deterministic id.
- *
- * Decision (flagged for founder confirmation): a manually added question gets
- * exactly one wording, not the 5-way variant set the imported ai-at-work
- * questions have — that variant set is a one-time artifact of PR #144's
- * candidate-wording pick, not a general feature. A facilitator can still
- * comment/vote/approve/edit the single wording via the existing flow; if you
- * want real multi-variant authoring for new questions too, that's a
- * reasonably-sized follow-up (a `question_variant` table), not a redesign.
  */
 export const buildNewQuestion = (
   input: NewQuestionInput,

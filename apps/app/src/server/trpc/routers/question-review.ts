@@ -8,18 +8,8 @@ import {LIBRARY_DECK} from '../../decks/bootstrap-logic'
 import {db} from '../../db'
 import {appUser, deckQuestion, questionComment, questionReview, questionVote} from '../../db/schema'
 import {createTRPCRouter, roleProcedure} from '../trpc'
-import {assembleDeck, DECK_SLUG, QUESTION_IDS, tallyVotesForQuestion} from './question-review-logic'
+import {assembleDeck, DECK_SLUG, tallyVotesForQuestion} from './question-review-logic'
 
-// The 5 candidate variants (PR #144's HITL pick) plus the currently shipped
-// baseline. Reaching into apps/website's data dir is a deliberate exception
-// (per the overnight app-foundation plan, which names this exact path) rather
-// than a new shared package — revisit if more surfaces need these variants.
-import aiAtWorkBase from '../../../../../website/src/data/decks/ai-at-work.questions.json'
-import aiAtWorkHuman from '../../../../../website/src/data/decks/ai-at-work-human.questions.json'
-import aiAtWorkOpen from '../../../../../website/src/data/decks/ai-at-work-open.questions.json'
-import aiAtWorkStories from '../../../../../website/src/data/decks/ai-at-work-stories.questions.json'
-import aiAtWorkTogether from '../../../../../website/src/data/decks/ai-at-work-together.questions.json'
-// The shipped deck (source of truth) — a diff/PR target, per the plan.
 import shippedDeck from '../../../../../../packages/decks/src/decks/ai-at-work.questions.json'
 
 // Re-exported for existing import sites (discussion-agent.ts) — the constant
@@ -27,35 +17,13 @@ import shippedDeck from '../../../../../../packages/decks/src/decks/ai-at-work.q
 // files / decks.ts can use it without pulling in Drizzle.
 export {DECK_SLUG}
 
-export const VARIANTS = {
-  'ai-at-work': aiAtWorkBase,
-  'ai-at-work-human': aiAtWorkHuman,
-  'ai-at-work-open': aiAtWorkOpen,
-  'ai-at-work-stories': aiAtWorkStories,
-  'ai-at-work-together': aiAtWorkTogether,
-} as const
-
-export type VariantSlug = keyof typeof VARIANTS
-
 const shippedTextFor = (questionId: string): string =>
   (shippedDeck as Record<string, {en: string}>)[questionId]?.en ?? ''
 
-/** True for the 37 questions imported from PR #144's variant pick — these have
- *  5 parallel wordings to vote on (see VARIANTS above). Any other question
- *  (added via decks.ts's `addQuestion`) has exactly one wording, keyed
- *  `'current'` — see decks-logic.ts's `buildNewQuestion` for that decision. */
-const hasLegacyVariants = (questionId: string): boolean =>
-  (QUESTION_IDS as readonly string[]).includes(questionId)
-
-const variantTextsFor = (questionId: string, currentText: string): Record<string, string> =>
-  hasLegacyVariants(questionId)
-    ? Object.fromEntries(
-        Object.entries(VARIANTS).map(([slug, deckData]): [string, string] => [
-          slug,
-          (deckData as Record<string, {en: string}>)[questionId]?.en ?? '',
-        ])
-      )
-    : {current: currentText}
+// Every Question has one wording, keyed 'current': its reviewed text, else the shipped text.
+const variantTextsFor = (questionId: string, currentText: string): Record<string, string> => ({
+  current: currentText || shippedTextFor(questionId),
+})
 
 /**
  * Guards vote/comments.add/approve against a client-supplied (deckSlug,
@@ -206,7 +174,7 @@ export const questionReviewRouter = createTRPCRouter({
       }),
   }),
 
-  /** facilitator+ picks one of a Question's variants as its text; emitDiff turns it into a patch. */
+  /** facilitator+ approves a Question's wording; emitDiff turns approved changes into a patch. */
   approve: roleProcedure('facilitator')
     .input(
       z.object({
@@ -273,7 +241,7 @@ export const questionReviewRouter = createTRPCRouter({
    *  the repo itself (see the plan's guardrails). Deliberately ai-at-work-only
    *  (no deckSlug input): it's the one deck with a shippable JSON file today
    *  (see decks.ts's `canEmitDiff`) — the question roster is read live from
-   *  `deck_question` (not the static 37-id list) so a question added to this
+   *  `deck_question` (not the static id list) so a question added to this
    *  deck via decks.ts's addQuestion flows into the diff too. */
   emitDiff: roleProcedure('facilitator').query(async () => {
     await ensureAiAtWorkDeck()
